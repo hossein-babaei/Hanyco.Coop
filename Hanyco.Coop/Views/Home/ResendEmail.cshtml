@@ -1,0 +1,29 @@
+﻿@model SendNewCodeVM
+@section Scripts{
+    <script>
+        function submitFunc() {
+            var form = $('#auth-form');
+            var isValid = form.valid();
+            if (isValid == true) {
+                $('#preloader').fadeIn(100);
+                form.submit();
+            } else {
+                UIkit.modal('#confirm-modal').hide();
+            }
+        }
+    </script>
+}
+<div class="uk-card uk-card-default uk-card-body uk-border-rounded">
+    <h3 class="uk-card-title">جهت ارسال ایمیل حاوی لینک فعالسازی، ایمیلی که با آن ثبت نام کرده اید را وارد کنید.</h3>
+    <hr />
+    <form id="auth-form" asp-action="ResendEmailConfirmation" method="post" class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+        <div>
+            <label asp-for="Email" class="uk-form-label"></label>
+            <input asp-for="Email" dir="ltr" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="Email" class="uk-text-danger"></span>
+        </div>
+    </form>
+    <div class="uk-margin-medium-top">
+        <button class="uk-button uk-button-primary uk-border-rounded">ارسال ایمیل فعالسازی</button>
+    </div>
+</div>

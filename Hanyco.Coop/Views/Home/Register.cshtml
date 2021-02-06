@@ -1,0 +1,95 @@
+﻿@model RegisterVM
+@using reCAPTCHA.AspNetCore
+@using reCAPTCHA.AspNetCore.Versions
+@using Microsoft.Extensions.Options
+@inject IOptions<RecaptchaSettings> RecaptchaSettings
+
+@section Scripts{
+    <script>
+        function submitForm() {
+            var form = $('#auth-form');
+            var email = form.find('#Email').val();
+            if (email != '') {
+                var isValid = form.valid();
+                if (isValid == true) {
+                    $('#confirm-modal #mail').text(email);
+                    UIkit.modal('#confirm-modal').show();
+                }
+            } else {
+                UIkit.notification({ message: 'لطفا ایمیل خود را وارد کنید.', status: 'danger', pos: 'bottom-left', timeout: 5000 });
+                $('#Email').focus();
+            }
+        }
+        function submitFunc() {
+            var form = $('#auth-form');
+            var isValid = form.valid();
+            if (isValid == true) {
+                $('#preloader').fadeIn(100);
+                form.submit();
+            } else {
+                UIkit.modal('#confirm-modal').hide();
+            }
+        }
+    </script>
+}
+<div class="uk-card uk-card-default uk-card-body uk-border-rounded">
+    <h3 class="uk-card-title">جهت تکمیل فرم همکاری با ما و مراجعات بعدی در سیستم ثبت نام کنید.</h3>
+    <hr />
+    <form id="auth-form" autocomplete="off" asp-action="Register" method="post" class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m" data-uk-grid>
+        <input name="returnUrl" type="hidden" value="@ViewBag.returnUrl" />
+        <div>
+            <label asp-for="Firstname" class="uk-form-label"></label>
+            <input asp-for="Firstname" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="Firstname" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Lastname" class="uk-form-label"></label>
+            <input asp-for="Lastname" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="Lastname" class="uk-text-danger"></span>
+        </div>
+        <div class="uk-width-1-1">
+            <label asp-for="Email" class="uk-form-label"></label>
+            <input asp-for="Email" dir="ltr" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="Email" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Password" class="uk-form-label"></label>
+            <input asp-for="Password" dir="ltr" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="Password" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="ConfirmPassword" class="uk-form-label"></label>
+            <input asp-for="ConfirmPassword" dir="ltr" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="ConfirmPassword" class="uk-text-danger"></span>
+        </div>
+        <div class="uk-width-1-1">
+            <label asp-for="Gender" class="uk-form-label"></label>
+            <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                <label><input class="uk-radio" type="radio" name="Gender" value="true" checked /> مرد</label>
+                <label><input class="uk-radio" type="radio" name="Gender" value="false" /> زن</label>
+            </div>
+            <span asp-validation-for="Gender" class="uk-text-danger"></span>
+        </div>
+
+        @(Html.Recaptcha<RecaptchaV3HiddenInput>(RecaptchaSettings?.Value, new RecaptchaV3HiddenInput { Language = "fa", Settings = RecaptchaSettings?.Value }))
+    </form>
+    <div class="uk-margin-medium-top">
+        <button onclick="submitForm()" class="uk-button uk-button-primary uk-border-rounded">ثبت نام</button>
+    </div>
+    <div class="uk-margin-medium-top">
+        جهت ارسال مجدد لینک فعالسازی <a class="uk-button uk-button-text lg" asp-action="ResendEmail">اینجا کلیک کنید</a>.
+    </div>
+    <div class="uk-margin-small-top">
+        اگر قبلا ثبت نام کرده اید، می توانید از <a class="uk-button uk-button-text lg" asp-action="Login">ایـنجا</a> وارد حساب خود شوید.
+    </div>
+</div>
+<div id="confirm-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical rad-ten">
+        <h4>در مرحله بعدی ثبت نام یک ایمیل حاوی لینک فعالسازی برای <span id="mail" class="uk-text-bold"></span> ارسال می شود.</h4>
+        <p class="uk-text-danger uk-text-bold">آیا از صحت ایمیل وارد شده اطمینان دارید؟</p>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-primary uk-border-rounded" onclick="submitFunc()" type="button">بلی</button>
+            <button class="uk-button uk-button-secondary uk-border-rounded uk-modal-close" type="button">خیر</button>
+        </div>
+    </div>
+</div>

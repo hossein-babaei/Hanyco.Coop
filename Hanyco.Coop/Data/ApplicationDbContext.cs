@@ -1,0 +1,43 @@
+﻿using Helpers;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace Hanyco.Coop.Data
+{
+    public class ApplicationDbContext : IdentityDbContext
+    {
+        public ApplicationDbContext()
+        {
+        }
+
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+
+        public DbSet<ApplicantInfo> ApplicantInfo { get; set; }
+        public DbSet<ApplicationUser> ApplicationUser { get; set; }
+        public DbSet<EducationInfo> EducationInfo { get; set; }
+        public DbSet<FamilyInformation> FamilyInformation { get; set; }
+        public DbSet<LanguageSkill> LanguageSkill { get; set; }
+        public DbSet<Skills> Skills { get; set; }
+        public DbSet<WorkExperience> WorkExperience { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.HasDefaultSchema("dbo");
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder builder)
+        {
+            if (!builder.IsConfigured)
+            {
+                builder.UseSqlServer(ConfigurationManager.AppSetting["ConnectionStrings:DefaultConnection"]);
+            }
+
+            base.OnConfiguring(builder);
+        }
+    }
+}
