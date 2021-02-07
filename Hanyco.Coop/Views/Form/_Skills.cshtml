@@ -1,0 +1,60 @@
+﻿@model IEnumerable<Skills>
+
+    <h1 class="uk-text-center uk-h4 uk-text-bold">مهارت ها / کارآموزی</h1>
+    <hr />
+
+    @if (Model.Any())
+    {
+        int i = 1;
+        <div class="uk-overflow-auto">
+            <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+                <thead>
+                    <tr>
+                        <th width="50">ردیف</th>
+                        <th>@Html.DisplayNameFor(model => model.SkillName)</th>
+                        <th>@Html.DisplayNameFor(model => model.SkillLevel)</th>
+                        <th>@Html.DisplayNameFor(model => model.StudyLocation)</th>
+                        <th width="50">حذف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="tr-@item.Id" class="uk-text-center">
+                            <td>@i</td>
+                            <td>@item.SkillName</td>
+                            <td>@item.SkillLevel</td>
+                            <td>@item.StudyLocation</td>
+                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id, '@Url.Action("DeleteSkill")')"><i class="fas fa-trash-alt"></i></a></td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="uk-margin-medium-top uk-margin-medium-bottom">
+            <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+                <div><i class="uk-text-danger" data-uk-icon="icon: info; ratio: 3"></i></div>
+                <div>
+                    <h4>هنوز موردی درج نشده است.</h4>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="uk-padding-small uk-text-center">
+        <button class="uk-button uk-button-secondary uk-border-rounded" onclick="getCreateForm('@Url.Action("CreateSkill")')">مورد جدید</button>
+    </div>
+    <hr />
+    <div class="uk-text-center">
+        <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+            <div class="uk-width-auto@s">
+                <button class="uk-button uk-button-primary uk-border-rounded" onclick="nextStep(6)">ثبت و مرحله بعدی</button>
+            </div>
+            <div class="uk-width-expand@s uk-text-left@s">
+                <button class="uk-button uk-button-default uk-border-rounded" onclick="prevStep(6)">بازگشت</button>
+            </div>
+        </div>
+    </div>

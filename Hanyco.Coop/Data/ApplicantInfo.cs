@@ -12,7 +12,7 @@ namespace Hanyco.Coop.Data
 
         [Required]
         [StringLength(10)]
-        public string NantionalCode { get; set; }
+        public string NationalCode { get; set; }
 
         [Required]
         [StringLength(64)]
@@ -30,7 +30,7 @@ namespace Hanyco.Coop.Data
 
         [Required]
         [StringLength(50)]
-        public string BithLocation { get; set; }
+        public string BirthLocation { get; set; }
 
         [Required]
         [StringLength(50)]
@@ -53,7 +53,6 @@ namespace Hanyco.Coop.Data
         [StringLength(11)]
         public string TelNumber { get; set; }
         public byte MilitaryServiceStatus { get; set; }
-        public byte ExemptionType { get; set; }
 
         [Required]
         public string Address { get; set; }
@@ -71,6 +70,8 @@ namespace Hanyco.Coop.Data
         public string FamiliarPeopleNames { get; set; }
 
         public bool IsCompleted { get; set; } = false;
+        public DateTime LastEdit { get; set; } = DateTime.Now;
+        public DateTime LastSeen { get; set; } = DateTime.Now;
 
 
         [Required]
@@ -79,6 +80,10 @@ namespace Hanyco.Coop.Data
         public string UserId { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
 
-        public ICollection<FamilyInformation> FamilyInformation { get; set; }
+        public ICollection<EducationInfo> EducationInfos { get; set; }
+        public ICollection<FamilyInformation> FamilyInformations { get; set; }
+        public ICollection<LanguageSkill> LanguageSkills { get; set; }
+        public ICollection<Skills> Skills { get; set; }
+        public ICollection<WorkExperience> WorkExperiences { get; set; }
     }
 }

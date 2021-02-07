@@ -1,0 +1,49 @@
+﻿@model EducationInfo
+
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">افزودن جدید</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="create-form" method="post">
+            <input asp-for="FormId" type="hidden" value="@ViewBag.FormId" />
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label asp-for="EducationLevel" class="uk-form-label"></label>
+                    <input asp-for="EducationLevel" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="EducationLevel" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="FieldOfStudy" class="uk-form-label"></label>
+                    <input asp-for="FieldOfStudy" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="FieldOfStudy" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="AcademicOrientation" class="uk-form-label"></label>
+                    <input asp-for="AcademicOrientation" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="AcademicOrientation" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Location" class="uk-form-label"></label>
+                    <input asp-for="Location" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Location" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Date" class="uk-form-label"></label>
+                    <input name="dateString" class="uk-input uk-border-rounded date-picker" />
+                    <span asp-validation-for="Date" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="AverageScore" class="uk-form-label"></label>
+                    <input asp-for="AverageScore" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="AverageScore" class="uk-text-danger"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-primary" type="button" onclick="submitCreate('@Url.Action("CreateEducationInformation")')">ثبت اطلاعات</button>
+        <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

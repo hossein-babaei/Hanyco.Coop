@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using reCAPTCHA.AspNetCore;
-using reCAPTCHA.AspNetCore.Attributes;
 using System;
 using System.Diagnostics;
 using System.Text;

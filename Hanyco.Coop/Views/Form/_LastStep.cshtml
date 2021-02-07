@@ -1,0 +1,92 @@
+﻿@model LastStepVM
+<h1 class="uk-text-center uk-h4 uk-text-bold">اطلاعات تکمیلی</h1>
+<hr />
+<form asp-action="FinalizeForm" method="post">
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+        <div>
+            <label asp-for="KnowledgeOfTheOrganization" class="uk-form-label"></label>
+            <input asp-for="KnowledgeOfTheOrganization" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="KnowledgeOfTheOrganization" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="SpecialDisease" class="uk-form-label"></label>
+            <input asp-for="SpecialDisease" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="SpecialDisease" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="HistoryOfMembershipInScientificCenters" class="uk-form-label"></label>
+            <input asp-for="HistoryOfMembershipInScientificCenters" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="HistoryOfMembershipInScientificCenters" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="DetentionHistory" class="uk-form-label"></label>
+            <input asp-for="DetentionHistory" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="DetentionHistory" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="NgoMembershipHistory" class="uk-form-label"></label>
+            <input asp-for="NgoMembershipHistory" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="NgoMembershipHistory" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="FamiliarPeopleNames" class="uk-form-label"></label>
+            <input asp-for="FamiliarPeopleNames" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="FamiliarPeopleNames" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="PossibilityOfGuarantee" class="uk-form-label"></label>
+            <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee" value="افراد حقیقی" @if (Model.PossibilityOfGuarantee.Contains("افراد حقیقی")) { <text> checked</text> }> افراد حقیقی</label>
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee" value="افراد حقوقی" @if (Model.PossibilityOfGuarantee.Contains("افراد حقوقی")) { <text> checked</text> }> افراد حقوقی</label>
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee" value="چک" @if (Model.PossibilityOfGuarantee.Contains("چک")) { <text> checked</text> }> چک</label>
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee" value="سفته" @if (Model.PossibilityOfGuarantee.Contains("سفته")) { <text> checked</text> }> سفته</label>
+            </div>
+            <span asp-validation-for="PossibilityOfGuarantee" class="uk-text-danger"></span>
+        </div>
+        <div class="uk-width-1-3@m">
+            <label asp-for="PossibilityOfPermanentWork" class="uk-form-label"></label>
+            <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
+                <label><input class="uk-radio" type="radio" name="PossibilityOfPermanentWork" value="true" @if (Model.PossibilityOfPermanentWork) { <text> checked</text> }> بله</label>
+                <label><input class="uk-radio" type="radio" name="PossibilityOfPermanentWork" value="false" @if (!Model.PossibilityOfPermanentWork) { <text> checked</text> }> خیر</label>
+            </div>
+            <span asp-validation-for="PossibilityOfPermanentWork" class="uk-text-danger"></span>
+        </div>
+        <div class="uk-width-1-3@m">
+            <label asp-for="MissionPreparation" class="uk-form-label"></label>
+            <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
+                <label><input class="uk-radio" type="radio" name="MissionPreparation" value="true" @if (Model.MissionPreparation) { <text> checked</text> }> بله</label>
+                <label><input class="uk-radio" type="radio" name="MissionPreparation" value="false" @if (!Model.MissionPreparation) { <text> checked</text> }> خیر</label>
+            </div>
+            <span asp-validation-for="MissionPreparation" class="uk-text-danger"></span>
+        </div>
+        <div class="uk-width-1-3@m">
+            <label asp-for="RequestedSalary" class="uk-form-label"></label>
+            <input asp-for="RequestedSalary" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="RequestedSalary" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="DrivingLicense" class="uk-form-label"></label>
+            <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense" value="خیر" @if (Model.PossibilityOfGuarantee.Contains("خیر")) { <text> checked</text> }> خیر</label>
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense" value="موتور سیکلت" @if (Model.PossibilityOfGuarantee.Contains("موتور سیکلت")) { <text> checked</text> }> موتور سیکلت</label>
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense" value="پایه یک" @if (Model.PossibilityOfGuarantee.Contains("پایه یک")) { <text> checked</text> }> پایه یک</label>
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense" value="پایه دو" @if (Model.PossibilityOfGuarantee.Contains("پایه دو")) { <text> checked</text> }> پایه دو</label>
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense" value="لیفتراک" @if (Model.PossibilityOfGuarantee.Contains("لیفتراک")) { <text> checked</text> }> لیفتراک</label>
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense" value="جرثقیل" @if (Model.PossibilityOfGuarantee.Contains("جرثقیل")) { <text> checked</text> }> جرثقیل</label>
+                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense" value="ماشین آلات راه سازی" @if (Model.PossibilityOfGuarantee.Contains("ماشین آلات راه سازی")) { <text> checked</text> }> ماشین آلات راه سازی</label>
+            </div>
+            <span asp-validation-for="DrivingLicense" class="uk-text-danger"></span>
+        </div>
+    </div>
+</form>
+<hr />
+<div class="uk-text-center">
+    <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+        <div class="uk-width-auto@s">
+            <button class="uk-button uk-button-primary uk-border-rounded" onclick="finalStep()">ثبت و پایان</button>
+        </div>
+        <div class="uk-width-expand@s uk-text-left@s">
+            <button class="uk-button uk-button-default uk-border-rounded" onclick="prevStep(7)">بازگشت</button>
+        </div>
+    </div>
+</div>

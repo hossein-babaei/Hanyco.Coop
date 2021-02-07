@@ -34,7 +34,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<DateTime>("Birth")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("BithLocation")
+                    b.Property<string>("BirthLocation")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -44,9 +44,6 @@ namespace Hanyco.Coop.Data.Migrations
 
                     b.Property<string>("DrivingLicense")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte>("ExemptionType")
-                        .HasColumnType("tinyint");
 
                     b.Property<string>("FamiliarPeopleNames")
                         .HasColumnType("nvarchar(max)");
@@ -78,6 +75,12 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<string>("KnowledgeOfTheOrganization")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("LastEdit")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("LastSeen")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Lastname")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -92,7 +95,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<bool>("MissionPreparation")
                         .HasColumnType("bit");
 
-                    b.Property<string>("NantionalCode")
+                    b.Property<string>("NationalCode")
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
@@ -589,7 +592,7 @@ namespace Hanyco.Coop.Data.Migrations
             modelBuilder.Entity("Hanyco.Coop.Data.EducationInfo", b =>
                 {
                     b.HasOne("Hanyco.Coop.Data.ApplicantInfo", "ApplicantInfo")
-                        .WithMany()
+                        .WithMany("EducationInfos")
                         .HasForeignKey("FormId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -600,7 +603,7 @@ namespace Hanyco.Coop.Data.Migrations
             modelBuilder.Entity("Hanyco.Coop.Data.FamilyInformation", b =>
                 {
                     b.HasOne("Hanyco.Coop.Data.ApplicantInfo", "ApplicantInfo")
-                        .WithMany("FamilyInformation")
+                        .WithMany("FamilyInformations")
                         .HasForeignKey("FormId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -611,7 +614,7 @@ namespace Hanyco.Coop.Data.Migrations
             modelBuilder.Entity("Hanyco.Coop.Data.LanguageSkill", b =>
                 {
                     b.HasOne("Hanyco.Coop.Data.ApplicantInfo", "ApplicantInfo")
-                        .WithMany()
+                        .WithMany("LanguageSkills")
                         .HasForeignKey("FormId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -622,7 +625,7 @@ namespace Hanyco.Coop.Data.Migrations
             modelBuilder.Entity("Hanyco.Coop.Data.Skills", b =>
                 {
                     b.HasOne("Hanyco.Coop.Data.ApplicantInfo", "ApplicantInfo")
-                        .WithMany()
+                        .WithMany("Skills")
                         .HasForeignKey("FormId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -633,7 +636,7 @@ namespace Hanyco.Coop.Data.Migrations
             modelBuilder.Entity("Hanyco.Coop.Data.WorkExperience", b =>
                 {
                     b.HasOne("Hanyco.Coop.Data.ApplicantInfo", "ApplicantInfo")
-                        .WithMany()
+                        .WithMany("WorkExperiences")
                         .HasForeignKey("FormId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -694,7 +697,15 @@ namespace Hanyco.Coop.Data.Migrations
 
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicantInfo", b =>
                 {
-                    b.Navigation("FamilyInformation");
+                    b.Navigation("EducationInfos");
+
+                    b.Navigation("FamilyInformations");
+
+                    b.Navigation("LanguageSkills");
+
+                    b.Navigation("Skills");
+
+                    b.Navigation("WorkExperiences");
                 });
 
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicationUser", b =>

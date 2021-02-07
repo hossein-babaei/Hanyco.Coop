@@ -186,12 +186,25 @@ main > div > div {
     color: #761d1b
 }
 
-.field-validation-error{
+.field-validation-error {
     font-size: 12px
+}
+
+#content-wrapper {
+    margin: 35px 0;
+    padding: 25px;
+    border-radius: 10px;
+    background: #fafafa;
+    border: 1px solid #ccc
 }
 
 @media(max-width:960px) {
     .uk-logo {
         font-size: 0.9rem
+    }
+
+    #content-wrapper {
+        margin: 25px 0;
+        padding: 15px
     }
 }
