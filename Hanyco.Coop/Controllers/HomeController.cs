@@ -129,7 +129,7 @@ namespace Hanyco.Coop.Controllers
                             protocol: Request.Scheme);
 
                         await _emailSender.SendEmailAsync(Input.Email, "تایید حساب",
-                            $"لطفا جهت تایید حساب کاربری خود <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>اینجا را کلیک کنید</a>.");
+                            $"<div dir='rtl'>لطفا جهت تایید حساب کاربری خود <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>اینجا را کلیک کنید</a>.</div>");
 
                         if (_userManager.Options.SignIn.RequireConfirmedAccount)
                         {
@@ -234,7 +234,7 @@ namespace Hanyco.Coop.Controllers
                 protocol: Request.Scheme);
 
             await _emailSender.SendEmailAsync(m.Email, "تایید حساب",
-                $"لطفا جهت تایید حساب کاربری خود <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>اینجا را کلیک کنید</a>.");
+                $"<div dir='rtl'>لطفا جهت تایید حساب کاربری خود <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>اینجا را کلیک کنید</a>.</div>");
 
             TempData["msg"] = "لینک فعالسازی برای شما ارسال شد. لطفا ایمیل خود را بررسی کنید. |success";
             return View();
@@ -285,7 +285,7 @@ namespace Hanyco.Coop.Controllers
                 await _emailSender.SendEmailAsync(
                     Input.Email,
                     "بازیابی کلمه عبور",
-                    $"جهت بازیابی کلمه عبور و تنظیم نمودن کلمه عبور جدید <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>اینجا کلیک کنید</a>.");
+                    $"<div dir='rtl'>جهت بازیابی کلمه عبور و تنظیم نمودن کلمه عبور جدید <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>اینجا کلیک کنید</a>.</div>");
             }
             return View();
         }

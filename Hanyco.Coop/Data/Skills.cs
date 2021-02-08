@@ -15,7 +15,7 @@ namespace Hanyco.Coop.Data
 
         [Display(Name = "میزان تبحر")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        [StringLength(50, MinimumLength = 2, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
+        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
         public string SkillLevel { get; set; }
 
         [Display(Name = "محل یادگیری")]

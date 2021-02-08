@@ -18,7 +18,7 @@ namespace Hanyco.Coop.Data
         [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
         public string OrganizationalPosition { get; set; }
 
-        [Display(Name = "آخرین حقوق دریافتی")]
+        [Display(Name = "آخرین حقوق دریافتی (ریال)")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
         public string Salary { get; set; }

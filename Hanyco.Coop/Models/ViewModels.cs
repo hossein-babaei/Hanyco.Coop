@@ -78,6 +78,9 @@ namespace Hanyco.Coop.Models
 
     public class LastStepVM
     {
+        [Required]
+        public int Id { get; set; }
+
         [Display(Name = "چه شناختی از سازمان دارید؟")]
         [StringLength(512, MinimumLength = 5, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
         public string KnowledgeOfTheOrganization { get; set; }
@@ -104,7 +107,6 @@ namespace Hanyco.Coop.Models
         public string FamiliarPeopleNames { get; set; }
 
         [Display(Name = "چنانچه سازمان برای شغل مورد تقاضای شما نیاز به ضمانت داشته باشد، کدام مورد برای شما امکان پذیر است:")]
-        [StringLength(512, MinimumLength = 5, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
         public string[] PossibilityOfGuarantee { get; set; }
 
         [Display(Name = "آیا امکان کار دائم در شهرستان کاشان را دارید؟")]

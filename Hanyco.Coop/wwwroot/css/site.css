@@ -8,7 +8,7 @@
     height: 100%;
     position: fixed;
     z-index: 1039;
-    background-color: rgba(0, 167, 141, 0.2);
+    background-color: rgba(118, 29, 27, 0.20);
     top: 0;
     left: 0;
     display: none;
@@ -186,17 +186,41 @@ main > div > div {
     color: #761d1b
 }
 
+.uk-modal-dialog {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.uk-modal-header {
+    background: #761d1b
+}
+
 .field-validation-error {
     font-size: 12px
 }
 
 #content-wrapper {
+    width: 100%;
+    display: flow-root;
+    box-sizing: border-box;
     margin: 35px 0;
     padding: 25px;
     border-radius: 10px;
     background: #fafafa;
     border: 1px solid #ccc
 }
+
+.uk-table {
+    background: #fff;
+}
+
+    .uk-table th {
+        text-align: center
+    }
+
+    .uk-table .uk-button-small {
+        border-radius: 5px
+    }
 
 @media(max-width:960px) {
     .uk-logo {

@@ -58,8 +58,8 @@ namespace Hanyco.Coop.Data
         public string Address { get; set; }
 
         public string KnowledgeOfTheOrganization { get; set; }
-        public bool PossibilityOfPermanentWork { get; set; }
-        public bool MissionPreparation { get; set; }
+        public bool PossibilityOfPermanentWork { get; set; } = true;
+        public bool MissionPreparation { get; set; } = true;
         public string SpecialDisease { get; set; }
         public string PossibilityOfGuarantee { get; set; }
         public string HistoryOfMembershipInScientificCenters { get; set; }

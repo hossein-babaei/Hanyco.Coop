@@ -25,7 +25,7 @@
     </environment>
     <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
 </head>
-<body>
+<body class="uk-height-1-1">
     <nav class="uk-navbar-container">
         <div class="uk-container uk-container-expand">
             <div uk-navbar>
@@ -46,133 +46,142 @@
         </div>
     </nav>
 
-    <div class="uk-container uk-container-large">
-        <div id="content-wrapper">
-            <h1 class="uk-text-center uk-h4 uk-text-bold">همکاری با هامون نایزه</h1>
-            <hr />
-            <form>
-                <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@s uk-child-width-1-4@m" data-uk-grid>
-                    <div>
-                        <label asp-for="Firstname" class="uk-form-label"></label>
-                        <input asp-for="Firstname" class="uk-input uk-border-rounded" />
-                        <span asp-validation-for="Firstname" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="Lastname" class="uk-form-label"></label>
-                        <input asp-for="Lastname" class="uk-input uk-border-rounded" />
-                        <span asp-validation-for="Lastname" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="FatherName" class="uk-form-label"></label>
-                        <input asp-for="FatherName" class="uk-input uk-border-rounded" />
-                        <span asp-validation-for="FatherName" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="Gender" class="uk-form-label"></label>
-                        <select asp-for="Gender" class="uk-select uk-border-rounded">
-                            <!option @if (Model.Gender) { <text> selected="selected" </text> } value="true">آقا</!option>
-                            <!option @if (!Model.Gender) { <text> selected="selected" </text> } value="false">خانم</!option>
-                        </select>
-                        <span asp-validation-for="Gender" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="Birthday" class="uk-form-label"></label>
-                        <input asp-for="Birthday" dir="ltr" class="uk-input uk-border-rounded date-picker" readonly />
-                        <span asp-validation-for="Birthday" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="BirthLocation" class="uk-form-label"></label>
-                        <input asp-for="BirthLocation" class="uk-input uk-border-rounded" />
-                        <span asp-validation-for="BirthLocation" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="NationalCode" class="uk-form-label"></label>
-                        <input asp-for="NationalCode" dir="ltr" class="uk-input uk-border-rounded" />
-                        <span asp-validation-for="NationalCode" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="Nationality" class="uk-form-label"></label>
-                        <input asp-for="Nationality" class="uk-input uk-border-rounded" />
-                        <span asp-validation-for="Nationality" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="Religion" class="uk-form-label"></label>
-                        <input asp-for="Religion" class="uk-input uk-border-rounded" />
-                        <span asp-validation-for="Religion" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="MaritalStatus" class="uk-form-label"></label>
-                        <select asp-for="MaritalStatus" class="uk-select uk-border-rounded">
-                            <!option @if (Model.MaritalStatus) { <text> selected="selected" </text> } value="true">متاهل</!option>
-                            <!option @if (!Model.MaritalStatus) { <text> selected="selected" </text> } value="false">مجرد</!option>
-                        </select>
-                        <span asp-validation-for="MaritalStatus" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="TelNumber" class="uk-form-label"></label>
-                        <input asp-for="TelNumber" dir="ltr" class="uk-input uk-border-rounded" />
-                        <span asp-validation-for="TelNumber" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="Phonenumber" class="uk-form-label"></label>
-                        <input asp-for="Phonenumber" dir="ltr" class="uk-input uk-border-rounded" />
-                        <span asp-validation-for="Phonenumber" class="uk-text-danger"></span>
-                    </div>
-                    <div>
-                        <label asp-for="MilitaryServiceStatus" class="uk-form-label"></label>
-                        <select asp-for="MilitaryServiceStatus" class="uk-select uk-border-rounded">
-                            <!option value="@((byte)MilitaryServiceEnum.Completed)"
-                                     @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.Completed)) { <text> selected="selected" </text> }>
-                                دارای کارت پایان خدمت
-                            </!option>
+    <main>
+        <div class="uk-container uk-container-large">
+            <div class="uk-flex uk-flex-middle uk-flex-center">
+                <div id="content-wrapper" data-step="@if (ViewBag.step != null) { <text>@ViewBag.step</text> } else { <text>0</text> }">
+                    <h1 class="uk-text-center uk-h4 uk-text-bold">همکاری با هامون نایزه</h1>
+                    <hr />
+                    <form>
+                        <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@s uk-child-width-1-4@m" data-uk-grid>
+                            <div>
+                                <label asp-for="Firstname" class="uk-form-label"></label>
+                                <input asp-for="Firstname" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="Firstname" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Lastname" class="uk-form-label"></label>
+                                <input asp-for="Lastname" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="Lastname" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="FatherName" class="uk-form-label"></label>
+                                <input asp-for="FatherName" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="FatherName" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Gender" class="uk-form-label"></label>
+                                <select asp-for="Gender" class="uk-select uk-border-rounded">
+                                    <!option @if (Model.Gender) { <text> selected="selected" </text> } value="true">آقا</!option>
+                                    <!option @if (!Model.Gender) { <text> selected="selected" </text> } value="false">خانم</!option>
+                                </select>
+                                <span asp-validation-for="Gender" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Birthday" class="uk-form-label"></label>
+                                <input asp-for="Birthday" dir="ltr" class="uk-input uk-border-rounded date-picker" readonly />
+                                <span asp-validation-for="Birthday" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="BirthLocation" class="uk-form-label"></label>
+                                <input asp-for="BirthLocation" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="BirthLocation" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="NationalCode" class="uk-form-label"></label>
+                                <input asp-for="NationalCode" dir="ltr" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="NationalCode" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="IdentitySerialNumber" class="uk-form-label"></label>
+                                <input asp-for="IdentitySerialNumber" dir="ltr" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="IdentitySerialNumber" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Nationality" class="uk-form-label"></label>
+                                <input asp-for="Nationality" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="Nationality" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Religion" class="uk-form-label"></label>
+                                <input asp-for="Religion" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="Religion" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="MaritalStatus" class="uk-form-label"></label>
+                                <select asp-for="MaritalStatus" class="uk-select uk-border-rounded">
+                                    <!option @if (Model.MaritalStatus) { <text> selected="selected" </text> } value="true">متاهل</!option>
+                                    <!option @if (!Model.MaritalStatus) { <text> selected="selected" </text> } value="false">مجرد</!option>
+                                </select>
+                                <span asp-validation-for="MaritalStatus" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="TelNumber" class="uk-form-label"></label>
+                                <input asp-for="TelNumber" dir="ltr" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="TelNumber" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Phonenumber" class="uk-form-label"></label>
+                                <input asp-for="Phonenumber" dir="ltr" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="Phonenumber" class="uk-text-danger"></span>
+                            </div>
+                            <div>
+                                <label asp-for="MilitaryServiceStatus" class="uk-form-label"></label>
+                                <select asp-for="MilitaryServiceStatus" class="uk-select uk-border-rounded">
+                                    <!option value="@((byte)MilitaryServiceEnum.Completed)"
+                                             @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.Completed)) { <text> selected="selected" </text> }>
+                                        دارای کارت پایان خدمت
+                                    </!option>
 
-                            <!option value="@((byte)MilitaryServiceEnum.EducationalExemption)"
-                                     @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.EducationalExemption)) { <text> selected="selected" </text> }>
-                                معافیت تحصیلی
-                            </!option>
+                                    <!option value="@((byte)MilitaryServiceEnum.EducationalExemption)"
+                                             @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.EducationalExemption)) { <text> selected="selected" </text> }>
+                                        معافیت تحصیلی
+                                    </!option>
 
-                            <!option value="@((byte)MilitaryServiceEnum.ExemptionForSpecialCases)"
-                                     @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.ExemptionForSpecialCases)) { <text> selected="selected" </text> }>
-                                معافیت موارد خاص
-                            </!option>
+                                    <!option value="@((byte)MilitaryServiceEnum.ExemptionForSpecialCases)"
+                                             @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.ExemptionForSpecialCases)) { <text> selected="selected" </text> }>
+                                        معافیت موارد خاص
+                                    </!option>
 
-                            <!option value="@((byte)MilitaryServiceEnum.MedicalExemption)"
-                                     @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.MedicalExemption)) { <text> selected="selected" </text> }>
-                                معافیت پزشکی
-                            </!option>
+                                    <!option value="@((byte)MilitaryServiceEnum.MedicalExemption)"
+                                             @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.MedicalExemption)) { <text> selected="selected" </text> }>
+                                        معافیت پزشکی
+                                    </!option>
 
-                            <!option value="@((byte)MilitaryServiceEnum.NoLiability)"
-                                     @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.NoLiability)) { <text> selected="selected" </text> }>
-                                مشمول نیستم (خانم ها)
-                            </!option>
+                                    <!option value="@((byte)MilitaryServiceEnum.NoLiability)"
+                                             @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.NoLiability)) { <text> selected="selected" </text> }>
+                                        مشمول نیستم (خانم ها)
+                                    </!option>
 
-                            <!option value="@((byte)MilitaryServiceEnum.UnCompleted)"
-                                     @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.UnCompleted)) { <text> selected="selected" </text> }>
-                                هنوز اعزام نشده ام
-                            </!option>
-                        </select>
-                        <span asp-validation-for="MilitaryServiceStatus" class="uk-text-danger"></span>
-                    </div>
-                    <div class="uk-width-1-1">
-                        <label asp-for="Address" class="uk-form-label"></label>
-                        <input asp-for="Address" class="uk-input uk-border-rounded" />
-                        <span asp-validation-for="Address" class="uk-text-danger"></span>
-                    </div>
-                </div>
-            </form>
-            <hr />
-            <div class="uk-text-center">
-                <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
-                    <div class="uk-width-auto@s">
-                        <button class="uk-button uk-button-primary uk-border-rounded" onclick="nextStep(1)">ثبت و مرحله بعدی</button>
-                    </div>
-                    <div class="uk-width-expand@s uk-text-left@s">
-                        <button class="uk-button uk-button-default uk-border-rounded" disabled>بازگشت</button>
+                                    <!option value="@((byte)MilitaryServiceEnum.UnCompleted)"
+                                             @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.UnCompleted)) { <text> selected="selected" </text> }>
+                                        هنوز اعزام نشده ام
+                                    </!option>
+                                </select>
+                                <span asp-validation-for="MilitaryServiceStatus" class="uk-text-danger"></span>
+                            </div>
+                            <div class="uk-width-1-1">
+                                <label asp-for="Address" class="uk-form-label"></label>
+                                <input asp-for="Address" class="uk-input uk-border-rounded" />
+                                <span asp-validation-for="Address" class="uk-text-danger"></span>
+                            </div>
+                        </div>
+                    </form>
+                    <hr />
+                    <div class="uk-text-center">
+                        <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                            <div class="uk-width-auto@s">
+                                <button class="uk-button uk-button-primary uk-border-rounded" onclick="nextStep(1)">ثبت و مرحله بعدی</button>
+                            </div>
+                            <div class="uk-width-expand@s uk-text-left@s">
+                                <a asp-action="Index" asp-controller="Home" class="uk-button uk-button-secondary uk-border-rounded">خروج</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <div id="append-modal" uk-modal="bg-close: false"></div>
 
@@ -203,9 +212,12 @@
     }
     <script src="~/lib/persian-date/persian-date.min.js"></script>
     <script src="~/lib/persian-date/persian-datepicker.min.js"></script>
-    <script src="~/js/form.min.js" asp-append-version="true"></script>
+    <environment include="Development">
+        <script src="~/js/form.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/form.min.js" asp-append-version="true"></script>
+    </environment>
     <partial name="_Preloader" />
 </body>
 </html>
-
-

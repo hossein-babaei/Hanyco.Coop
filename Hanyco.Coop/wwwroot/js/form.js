@@ -16,24 +16,30 @@ function uiAlert(msg, status) {
 
 function getStepContent(step) {
     var url = '';
+    var hasForm = false;
     switch (step) {
+        case 1:
+            url = '/Form/Index';
+            hasForm = true;
+            break;
         case 2:
-            url = '/Form/FamilyInformation'
+            url = '/Form/FamilyInformation';
             break;
         case 3:
-            url = '/Form/EducationInformation'
+            url = '/Form/EducationInformation';
             break;
         case 4:
-            url = '/Form/WorkExprience'
+            url = '/Form/WorkExprience';
             break;
         case 5:
-            url = '/Form/LanguageSkill'
+            url = '/Form/LanguageSkill';
             break;
         case 6:
-            url = '/Form/Skills'
+            url = '/Form/Skills';
             break;
         case 7:
-            url = '/Form/LastStep'
+            url = '/Form/LastStep';
+            hasForm = true;
             break;
         default:
             break;
@@ -54,17 +60,62 @@ function getStepContent(step) {
             uiAlert(e.responseText, 'danger')
         },
         complete: function () {
+            if (hasForm) {
+                parseValidator(page + ' form');
+            }
             preloader();
         }
     });
 }
 
 function nextStep(currentStep) {
-    var nStep = currentStep + 1;
-    if (nStep > lastStep) {
-        return false;
+    if (currentStep == 1) {
+        var form = $(page).find('form');
+        if (form.valid() == true) {
+            $.ajax({
+                type: 'POST',
+                url: '/Form/SaveFirstStep',
+                data: form.serialize(),
+                dataType: 'json',
+                beforeSend: function () {
+                    preloader();
+                },
+                success: function (r) {
+                    uiAlert(r.msg, r.status);
+                    $.ajax({
+                        type: 'POST',
+                        url: '/Form/FamilyInformation',
+                        data: {},
+                        dataType: 'html',
+                        beforeSend: function () {
+                            $('#preloader').fadeIn();
+                        },
+                        success: function (r) {
+                            $(page).html(r);
+                        },
+                        error: function (e) {
+                            uiAlert(e.responseText, 'danger')
+                        },
+                        complete: function () {
+                            $('#preloader').fadeOut();
+                        }
+                    });
+                },
+                error: function (e) {
+                    uiAlert(e.responseText, 'danger')
+                },
+                complete: function () {
+                    $('#preloader').fadeOut();
+                }
+            });
+        }
+    } else {
+        var nStep = currentStep + 1;
+        if (nStep > lastStep) {
+            return false;
+        }
+        getStepContent(nStep);
     }
-    getStepContent(nStep);
 }
 
 function prevStep(currentStep) {
@@ -78,8 +129,33 @@ function prevStep(currentStep) {
 function finalStep() {
     var form = $(page).find('form');
     if (form.valid() == true) {
-        preloader();
-        form.submit();
+
+        var DrivingLicenses = $('input[name="DrivingLicense[]"]');
+        var $checked = DrivingLicenses.filter(":checked"),
+            checkedValues = $checked.map(function () {
+                return this.value;
+            }).get();
+
+        if (checkedValues.length > 0) {
+
+            var Guarantees = $('input[name="PossibilityOfGuarantee[]"]');
+            $checked = Guarantees.filter(":checked"),
+                checkedValues = $checked.map(function () {
+                    return this.value;
+                }).get();
+
+            if (checkedValues.length > 0) {
+                preloader();
+                form.submit();
+            } else {
+                $('input[name="PossibilityOfGuarantee[]"]').focus();
+                uiAlert('لطفا به سوال "ضمانت" پاسخ دهید.', 'danger');
+            }
+
+        } else {
+            $('input[name="DrivingLicense[]"]').focus();
+            uiAlert('لطفا به سوال "آیا گواهینامه دارید:" پاسخ دهید.', 'danger');
+        }
     }
 }
 
@@ -93,7 +169,7 @@ function getCreateForm(action) {
             preloader();
         },
         success: function (r) {
-            $(page).html(r);
+            $(modal).html(r);
         },
         error: function (e) {
             uiAlert(e.responseText, 'danger')
@@ -152,7 +228,7 @@ function submitDelete() {
         },
         success: function (r) {
             uiAlert(r.msg, r.status);
-            $('tr-' + id).fadeOut(200);
+            $('#tr-' + id).fadeOut(200);
         },
         error: function (e) {
             uiAlert(e.responseText, 'danger')
@@ -185,6 +261,7 @@ function getdate() {
 function initializeDatePicker() {
     $('.date-picker').persianDatepicker({
         initialValue: true,
+        initialValueType: 'persian',
         autoClose: true,
         timePicker: {
             enabled: false
@@ -223,4 +300,8 @@ $(document).ready(function () {
     getdate();
 
     initializeDatePicker();
+
+    if ($(page).data('step') > 0) {
+        getStepContent($(page).data('step'));
+    }
 });
