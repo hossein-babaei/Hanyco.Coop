@@ -14,6 +14,7 @@
                     <th>@Html.DisplayNameFor(model => model.SkillName)</th>
                     <th>@Html.DisplayNameFor(model => model.SkillLevel)</th>
                     <th>@Html.DisplayNameFor(model => model.StudyLocation)</th>
+                    <th width="50">ویرایش</th>
                     <th width="50">حذف</th>
                 </tr>
             </thead>
@@ -25,6 +26,7 @@
                         <td>@item.SkillName</td>
                         <td>@item.SkillLevel</td>
                         <td>@item.StudyLocation</td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="getEditForm(@item.Id, '@Url.Action("EditSkill")')" data-uk-icon="pencil"></a></td>
                         <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id, '@Url.Action("DeleteSkill")')" data-uk-icon="trash"></a></td>
                     </tr>
                     i++;

@@ -1,0 +1,39 @@
+﻿@model Skills
+
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">فرم ویرایش مهارت/کارآموزی</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="edit-form" method="post">
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="FormId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label asp-for="SkillName" class="uk-form-label"></label>
+                    <input asp-for="SkillName" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="SkillName" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="SkillLevel" class="uk-form-label"></label>
+                    <select asp-for="SkillLevel" class="uk-select uk-border-rounded">
+                        <!option value="آشنایی" @if (Model.SkillLevel.Equals("آشنایی")) { <text>selected="selected"</text> }>آشنایی</!option>
+                        <!option value="متوسط" @if (Model.SkillLevel.Equals("متوسط")) { <text>selected="selected"</text> }>متوسط</!option>
+                        <!option value="مسلط" @if (Model.SkillLevel.Equals("مسلط")) { <text>selected="selected"</text> }>مسلط</!option>
+                    </select>
+                    <span asp-validation-for="SkillLevel" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="StudyLocation" class="uk-form-label"></label>
+                    <input asp-for="StudyLocation" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="StudyLocation" class="uk-text-danger"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-primary uk-border-rounded" type="button" onclick="submitEdit('@Url.Action("EditSkill")')">ثبت اطلاعات</button>
+        <button class="uk-button uk-button-secondary uk-border-rounded uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-﻿const firstStep = 1, lastStep = 7, modal = '#append-modal', page = '#content-wrapper', createForm = '#create-form';
+﻿const firstStep = 1, lastStep = 7, modal = '#append-modal', page = '#content-wrapper', createForm = '#create-form', editForm = '#edit-form';
 
 function preloader() {
     $('#preloader').fadeToggle();
@@ -170,17 +170,17 @@ function getCreateForm(action) {
         },
         success: function (r) {
             $(modal).html(r);
+            if ($(createForm).find('.date-picker').length > 0) {
+                initializeDatePicker();
+            }
+            parseValidator(createForm);
+            UIkit.modal(modal).show();
         },
         error: function (e) {
             uiAlert(e.responseText, 'danger')
         },
         complete: function () {
             preloader();
-            if ($(createForm).find('.date-picker').length > 0) {
-                initializeDatePicker();
-            }
-            parseValidator(createForm);
-            UIkit.modal(modal).show();
         }
     });
 }
@@ -191,6 +191,56 @@ function submitCreate(action) {
             type: 'POST',
             url: action,
             data: $(createForm).serialize(),
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $(page).html(r);
+            },
+            error: function (e) {
+                uiAlert(e.responseText, 'danger')
+            },
+            complete: function () {
+                preloader();
+                UIkit.modal(modal).hide();
+            }
+        });
+    }
+}
+
+function getEditForm(id, action) {
+    $.ajax({
+        type: 'GET',
+        url: action,
+        data: { 'id': id },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $(modal).html(r);
+            if ($(editForm).find('.date-picker').length > 0) {
+                initializeDatePicker();
+            }
+            parseValidator(editForm);
+            UIkit.modal(modal).show();
+        },
+        error: function (e) {
+            uiAlert(e.responseText, 'danger')
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+function submitEdit(action) {
+    if ($(editForm).valid() == true) {
+        $.ajax({
+            type: 'POST',
+            url: action,
+            data: $(editForm).serialize(),
             dataType: 'html',
             beforeSend: function () {
                 preloader();

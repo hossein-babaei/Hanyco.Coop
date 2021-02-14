@@ -17,6 +17,7 @@
                     <th>@Html.DisplayNameFor(model => model.Location)</th>
                     <th>@Html.DisplayNameFor(model => model.Date)</th>
                     <th>@Html.DisplayNameFor(model => model.AverageScore)</th>
+                    <th width="50">ویرایش</th>
                     <th width="50">حذف</th>
                 </tr>
             </thead>
@@ -31,6 +32,7 @@
                         <td>@item.Location</td>
                         <td>@(new PersianDateTime(item.Date).ToShortDateString())</td>
                         <td>@item.AverageScore</td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="getEditForm(@item.Id, '@Url.Action("EditEducationInformation")')" data-uk-icon="pencil"></a></td>
                         <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id, '@Url.Action("DeleteEducationInformation")')" data-uk-icon="trash"></a></td>
                     </tr>
                     i++;

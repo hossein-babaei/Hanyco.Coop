@@ -17,6 +17,7 @@
                     <th>@Html.DisplayNameFor(model => model.DurationOfEmployment)</th>
                     <th>@Html.DisplayNameFor(model => model.TerminationReasons)</th>
                     <th>@Html.DisplayNameFor(model => model.Tel)</th>
+                    <th width="50">ویرایش</th>
                     <th width="50">حذف</th>
                 </tr>
             </thead>
@@ -31,7 +32,8 @@
                         <td>@item.DurationOfEmployment</td>
                         <td>@item.TerminationReasons</td>
                         <td>@(string.IsNullOrWhiteSpace(item.Tel) ? "---" : item.Tel)</td>
-                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id, , '@Url.Action("DeleteWorkExprience")')" data-uk-icon="trash"></a></td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="getEditForm(@item.Id, '@Url.Action("EditWorkExprience")')" data-uk-icon="pencil"></a></td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id, '@Url.Action("DeleteWorkExprience")')" data-uk-icon="trash"></a></td>
                     </tr>
                     i++;
                 }

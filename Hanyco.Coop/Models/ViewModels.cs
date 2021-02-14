@@ -1,7 +1,96 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Hanyco.Coop.Data;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Hanyco.Coop.Models
 {
+    public class ReviewVM
+    {
+        [Display(Name = "نام")]
+        public string Firstname { get; set; }
+
+        [Display(Name = "نام خانوادگی")]
+        public string Lastname { get; set; }
+
+        [Display(Name = "نام پدر")]
+        public string FatherName { get; set; }
+
+        [Display(Name = "تاریخ تولد")]
+        public string Birthday { get; set; }
+
+        [Display(Name = "جنسیت")]
+        public bool Gender { get; set; }
+
+        [Display(Name = "محل تولد")]
+        public string BirthLocation { get; set; }
+
+        [Display(Name = "کد ملی")]
+        public string NationalCode { get; set; }
+
+        [Display(Name = "شماره شناسنامه")]
+        public string IdentitySerialNumber { get; set; }
+
+        [Display(Name = "ملیت")]
+        public string Nationality { get; set; }
+
+        [Display(Name = "مذهب")]
+        public string Religion { get; set; }
+
+        [Display(Name = "وضعیت تاهل")]
+        public bool MaritalStatus { get; set; }
+
+        [Display(Name = "تلفن همراه")]
+        public string Phonenumber { get; set; }
+
+        [Display(Name = "تلفن منزل")]
+        public string TelNumber { get; set; }
+
+        [Display(Name = "وضعیت نظام وظیفه")]
+        public byte MilitaryServiceStatus { get; set; }
+
+        [Display(Name = "آدرس")]
+        public string Address { get; set; }
+
+        [Display(Name = "چه شناختی از سازمان دارید؟")]
+        public string KnowledgeOfTheOrganization { get; set; }
+
+        [Display(Name = "آیا بیماری خاصی دارید که بخواهید راجب آن توضیح دهید؟ در صورت پاسخ آری توضیحات لازم را مرقوم فرمائید:")]
+        public string SpecialDisease { get; set; }
+
+        [Display(Name = "آیا سابقه عضویت در انجمن ها و مراکز علمی و تحقیقاتی را دارید؟ در صورت پاسخ بلی مرقوم فرمائید:")]
+        public string HistoryOfMembershipInScientificCenters { get; set; }
+
+        [Display(Name = "آیا سابقه بازداشت یا زندان داشته اید؟ در صورت پاسخ بلی دلیل یا دلایل آن را بیاورید:")]
+        public string DetentionHistory { get; set; }
+
+        [Display(Name = "آیا سابقه عضویت موظف و یا داوطلب در سازمان های غیر دولتی مردم نهاد (NGO) را دارید؟ در صورت پاسخ مثبت لطفا نام ببرید:")]
+        public string NgoMembershipHistory { get; set; }
+
+        [Display(Name = "نام سه نفر که می شناسید + نوع آشنایی + مدت آشنایی + شماره تماس یا آدرس:")]
+        public string FamiliarPeopleNames { get; set; }
+
+        [Display(Name = "چنانچه سازمان برای شغل مورد تقاضای شما نیاز به ضمانت داشته باشد، کدام مورد برای شما امکان پذیر است:")]
+        public string PossibilityOfGuarantee { get; set; }
+
+        [Display(Name = "آیا امکان کار دائم در شهرستان کاشان را دارید؟")]
+        public bool PossibilityOfPermanentWork { get; set; }
+
+        [Display(Name = "آیا برای انجام ماموریت های داخلی و خارجی آمادگی دارید؟")]
+        public bool MissionPreparation { get; set; }
+
+        [Display(Name = "حقوق درخواستی (ریال):")]
+        public string RequestedSalary { get; set; }
+
+        [Display(Name = "آیا گواهینامه دارید:")]
+        public string DrivingLicense { get; set; }
+
+        public ICollection<FamilyInformation> FamilyInformation { get; set; }
+        public ICollection<EducationInfo> EducationInfos { get; set; }
+        public ICollection<WorkExperience> WorkExperiences { get; set; }
+        public ICollection<LanguageSkill> LanguageSkills { get; set; }
+        public ICollection<Skills> Skills { get; set; }
+    }
+
     public class StepOneVM
     {
         [Display(Name = "نام")]
@@ -101,7 +190,7 @@ namespace Hanyco.Coop.Models
         [StringLength(256, MinimumLength = 5, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
         public string NgoMembershipHistory { get; set; }
 
-        [Display(Name = "نام سه نفر که می شناسید + نوع آشنایی + مدت آنایی + شماره تماس یا آدرس:")]
+        [Display(Name = "نام سه نفر که می شناسید + نوع آشنایی + مدت آشنایی + شماره تماس یا آدرس:")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(512, MinimumLength = 8, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
         public string FamiliarPeopleNames { get; set; }

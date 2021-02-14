@@ -1,0 +1,50 @@
+﻿@model FamilyInformation
+
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">فرم ویرایش اطلاعات خانوادگی</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="edit-form" method="post">
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="FormId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label asp-for="Relationship" class="uk-form-label"></label>
+                    <input asp-for="Relationship" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Relationship" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Firstname" class="uk-form-label"></label>
+                    <input asp-for="Firstname" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Firstname" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Lastname" class="uk-form-label"></label>
+                    <input asp-for="Lastname" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Lastname" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Education" class="uk-form-label"></label>
+                    <input asp-for="Education" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Education" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Job" class="uk-form-label"></label>
+                    <input asp-for="Job" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Job" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Age" class="uk-form-label"></label>
+                    <input asp-for="Age" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Age" class="uk-text-danger"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-primary uk-border-rounded" type="button" onclick="submitEdit('@Url.Action("EditFamilyInformation")')">ثبت اطلاعات</button>
+        <button class="uk-button uk-button-secondary uk-border-rounded uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

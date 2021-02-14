@@ -1,0 +1,50 @@
+﻿@model WorkExperience
+
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">فرم ویرایش سابقه کار</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="edit-form" method="post">
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="FormId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label asp-for="CompanyName" class="uk-form-label"></label>
+                    <input asp-for="CompanyName" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="CompanyName" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="OrganizationalPosition" class="uk-form-label"></label>
+                    <input asp-for="OrganizationalPosition" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="OrganizationalPosition" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Salary" class="uk-form-label"></label>
+                    <input asp-for="Salary" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Salary" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="DurationOfEmployment" class="uk-form-label"></label>
+                    <input asp-for="DurationOfEmployment" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="DurationOfEmployment" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="TerminationReasons" class="uk-form-label"></label>
+                    <input asp-for="TerminationReasons" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="TerminationReasons" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Tel" class="uk-form-label"></label>
+                    <input asp-for="Tel" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Tel" class="uk-text-danger"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-primary uk-border-rounded" type="button" onclick="submitEdit('@Url.Action("EditWorkExprience")')">ثبت اطلاعات</button>
+        <button class="uk-button uk-button-secondary uk-border-rounded uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>
