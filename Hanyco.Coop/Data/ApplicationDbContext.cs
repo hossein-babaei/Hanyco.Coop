@@ -15,12 +15,16 @@ namespace Hanyco.Coop.Data
         {
         }
 
+        public DbSet<AcademicOrientation> AcademicOrientation { get; set; }
         public DbSet<ApplicantInfo> ApplicantInfo { get; set; }
         public DbSet<ApplicationUser> ApplicationUser { get; set; }
+        public DbSet<City> City { get; set; }
         public DbSet<EducationInfo> EducationInfo { get; set; }
         public DbSet<FamilyInformation> FamilyInformation { get; set; }
+        public DbSet<FieldOfStudy> FieldOfStudy { get; set; }
         public DbSet<LanguageSkill> LanguageSkill { get; set; }
         public DbSet<Skills> Skills { get; set; }
+        public DbSet<State> State { get; set; }
         public DbSet<WorkExperience> WorkExperience { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

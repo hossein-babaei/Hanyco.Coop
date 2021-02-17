@@ -20,6 +20,36 @@ namespace Hanyco.Coop.Data.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("ProductVersion", "5.0.2");
 
+            modelBuilder.Entity("Hanyco.Coop.Data.AcademicOrientation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<int?>("FieldOfStudyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FieldOfStudyName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("HRId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FieldOfStudyId");
+
+                    b.ToTable("AcademicOrientation");
+                });
+
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicantInfo", b =>
                 {
                     b.Property<int>("Id")
@@ -148,6 +178,36 @@ namespace Hanyco.Coop.Data.Migrations
                     b.ToTable("ApplicantInfo");
                 });
 
+            modelBuilder.Entity("Hanyco.Coop.Data.City", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<int>("HRId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int?>("StateId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StateName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StateId");
+
+                    b.ToTable("City");
+                });
+
             modelBuilder.Entity("Hanyco.Coop.Data.EducationInfo", b =>
                 {
                     b.Property<int>("Id")
@@ -236,6 +296,23 @@ namespace Hanyco.Coop.Data.Migrations
                     b.ToTable("FamilyInformation");
                 });
 
+            modelBuilder.Entity("Hanyco.Coop.Data.FieldOfStudy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FieldOfStudy");
+                });
+
             modelBuilder.Entity("Hanyco.Coop.Data.LanguageSkill", b =>
                 {
                     b.Property<int>("Id")
@@ -308,6 +385,23 @@ namespace Hanyco.Coop.Data.Migrations
                     b.HasIndex("FormId");
 
                     b.ToTable("Skills");
+                });
+
+            modelBuilder.Entity("Hanyco.Coop.Data.State", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("State");
                 });
 
             modelBuilder.Entity("Hanyco.Coop.Data.WorkExperience", b =>
@@ -578,6 +672,15 @@ namespace Hanyco.Coop.Data.Migrations
                     b.HasDiscriminator().HasValue("ApplicationUser");
                 });
 
+            modelBuilder.Entity("Hanyco.Coop.Data.AcademicOrientation", b =>
+                {
+                    b.HasOne("Hanyco.Coop.Data.FieldOfStudy", "FieldOfStudy")
+                        .WithMany("AcademicOrientations")
+                        .HasForeignKey("FieldOfStudyId");
+
+                    b.Navigation("FieldOfStudy");
+                });
+
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicantInfo", b =>
                 {
                     b.HasOne("Hanyco.Coop.Data.ApplicationUser", "ApplicationUser")
@@ -587,6 +690,15 @@ namespace Hanyco.Coop.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("Hanyco.Coop.Data.City", b =>
+                {
+                    b.HasOne("Hanyco.Coop.Data.State", "State")
+                        .WithMany("Cities")
+                        .HasForeignKey("StateId");
+
+                    b.Navigation("State");
                 });
 
             modelBuilder.Entity("Hanyco.Coop.Data.EducationInfo", b =>
@@ -706,6 +818,16 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Navigation("Skills");
 
                     b.Navigation("WorkExperiences");
+                });
+
+            modelBuilder.Entity("Hanyco.Coop.Data.FieldOfStudy", b =>
+                {
+                    b.Navigation("AcademicOrientations");
+                });
+
+            modelBuilder.Entity("Hanyco.Coop.Data.State", b =>
+                {
+                    b.Navigation("Cities");
                 });
 
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicationUser", b =>
