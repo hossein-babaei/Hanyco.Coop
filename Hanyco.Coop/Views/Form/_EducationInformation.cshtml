@@ -12,8 +12,8 @@
                 <tr>
                     <th width="50">ردیف</th>
                     <th>@Html.DisplayNameFor(model => model.EducationLevel)</th>
-                    <th>@Html.DisplayNameFor(model => model.FieldOfStudy)</th>
-                    <th>@Html.DisplayNameFor(model => model.AcademicOrientation)</th>
+                    <th>@Html.DisplayNameFor(model => model.FieldOfStudyId)</th>
+                    <th>@Html.DisplayNameFor(model => model.AcademicOrientationId)</th>
                     <th>@Html.DisplayNameFor(model => model.Location)</th>
                     <th>@Html.DisplayNameFor(model => model.Date)</th>
                     <th>@Html.DisplayNameFor(model => model.AverageScore)</th>
@@ -27,8 +27,8 @@
                     <tr id="tr-@item.Id" class="uk-text-center">
                         <td>@i</td>
                         <td>@item.EducationLevel</td>
-                        <td>@item.FieldOfStudy</td>
-                        <td>@item.AcademicOrientation</td>
+                        <td>@item.FieldOfStudy.Name</td>
+                        <td>@item.AcademicOrientation.Name</td>
                         <td>@item.Location</td>
                         <td>@(new PersianDateTime(item.Date).ToShortDateString())</td>
                         <td>@item.AverageScore</td>

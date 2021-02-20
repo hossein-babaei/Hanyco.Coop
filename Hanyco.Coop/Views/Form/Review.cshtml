@@ -50,14 +50,7 @@
         </div>
         <div>
             <label asp-for="Gender" class="uk-form-label"></label>
-            @if (Model.Gender)
-            {
-                <input class="uk-input uk-form-small uk-border-rounded" value="آقا" readonly />
-            }
-            else
-            {
-                <input class="uk-input uk-form-small uk-border-rounded" value="خانم" readonly />
-            }
+            <input asp-for="Gender" class="uk-input uk-form-small uk-border-rounded" readonly />
         </div>
         <div>
             <label asp-for="Birthday" class="uk-form-label"></label>
@@ -85,14 +78,7 @@
         </div>
         <div>
             <label asp-for="MaritalStatus" class="uk-form-label"></label>
-            @if (Model.MaritalStatus)
-            {
-                <input class="uk-input uk-form-small uk-border-rounded" value="متاهل" readonly />
-            }
-            else
-            {
-                <input class="uk-input uk-form-small uk-border-rounded" value="مجرد" readonly />
-            }
+            <input asp-for="MaritalStatus" class="uk-input uk-form-small uk-border-rounded" readonly />
         </div>
         <div>
             <label asp-for="TelNumber" class="uk-form-label"></label>
@@ -104,34 +90,11 @@
         </div>
         <div class="uk-width-2-5@m">
             <label asp-for="MilitaryServiceStatus" class="uk-form-label"></label>
-            @if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.Completed))
-            {
-                <input class="uk-input uk-form-small uk-border-rounded" value="دارای کارت پایان خدمت" readonly />
-            }
-            else if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.EducationalExemption))
-            {
-                <input class="uk-input uk-form-small uk-border-rounded" value="معافیت تحصیلی" readonly />
-            }
-            else if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.ExemptionForSpecialCases))
-            {
-                <input class="uk-input uk-form-small uk-border-rounded" value="معافیت موارد خاص" readonly />
-            }
-            else if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.MedicalExemption))
-            {
-                <input class="uk-input uk-form-small uk-border-rounded" value="معافیت پزشکی" readonly />
-            }
-            else if (Model.MilitaryServiceStatus.Equals((byte)MilitaryServiceEnum.NoLiability))
-            {
-                <input class="uk-input uk-form-small uk-border-rounded" value="مشمول نیستم (خانم ها)" readonly />
-            }
-            else
-            {
-                <input class="uk-input uk-form-small uk-border-rounded" value="هنوز اعزام نشده ام" readonly />
-            }
+            <input asp-for="MilitaryServiceStatus" class="uk-input uk-form-small uk-border-rounded" readonly />
         </div>
         <div class="uk-width-1-1">
             <label asp-for="Address" class="uk-form-label"></label>
-            <input asp-for="Address" class="uk-input uk-form-small uk-border-rounded" readonly />
+            <input asp-for="Address" value="@Model.City - @Model.Address" class="uk-input uk-form-small uk-border-rounded" readonly />
         </div>
     </div>
     <hr />
@@ -183,18 +146,21 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in Model.EducationInfos)
+                @if (Model.EducationInfos.Any())
                 {
-                    <tr class="uk-text-center">
-                        <td>@i</td>
-                        <td>@item.EducationLevel</td>
-                        <td>@item.FieldOfStudy</td>
-                        <td>@item.AcademicOrientation</td>
-                        <td>@item.Location</td>
-                        <td>@(new PersianDateTime(item.Date).ToShortDateString())</td>
-                        <td>@item.AverageScore</td>
-                    </tr>
-                    i++;
+                    foreach (var item in Model.EducationInfos)
+                    {
+                        <tr class="uk-text-center">
+                            <td>@i</td>
+                            <td>@item.EducationLevel</td>
+                            <td>@item.FieldOfStudy.Name</td>
+                            <td>@item.AcademicOrientation.Name</td>
+                            <td>@item.Location</td>
+                            <td>@(new PersianDateTime(item.Date).ToShortDateString())</td>
+                            <td>@item.AverageScore</td>
+                        </tr>
+                        i++;
+                    }
                 }
                 @{ i = 1; }
             </tbody>
@@ -216,18 +182,21 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in Model.WorkExperiences)
+                @if (Model.WorkExperiences.Any())
                 {
-                    <tr class="uk-text-center">
-                        <td>@i</td>
-                        <td>@item.CompanyName</td>
-                        <td>@item.OrganizationalPosition</td>
-                        <td>@item.Salary</td>
-                        <td>@item.DurationOfEmployment</td>
-                        <td>@item.TerminationReasons</td>
-                        <td>@(string.IsNullOrWhiteSpace(item.Tel) ? "---" : item.Tel)</td>
-                    </tr>
-                    i++;
+                    foreach (var item in Model.WorkExperiences)
+                    {
+                        <tr class="uk-text-center">
+                            <td>@i</td>
+                            <td>@item.CompanyName</td>
+                            <td>@item.OrganizationalPosition</td>
+                            <td>@item.Salary</td>
+                            <td>@item.DurationOfEmployment</td>
+                            <td>@item.TerminationReasons</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Tel) ? "---" : item.Tel)</td>
+                        </tr>
+                        i++;
+                    }
                 }
                 @{ i = 1; }
             </tbody>
@@ -248,17 +217,20 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in Model.LanguageSkills)
+                @if (Model.LanguageSkills.Any())
                 {
-                    <tr class="uk-text-center">
-                        <td>@i</td>
-                        <td>@item.LanguageName</td>
-                        <td>@item.ReadingSkill</td>
-                        <td>@item.WritingSkill</td>
-                        <td>@item.SpeakingSkill</td>
-                        <td>@item.StudyLocation</td>
-                    </tr>
-                    i++;
+                    foreach (var item in Model.LanguageSkills)
+                    {
+                        <tr class="uk-text-center">
+                            <td>@i</td>
+                            <td>@item.LanguageName</td>
+                            <td>@item.ReadingSkill</td>
+                            <td>@item.WritingSkill</td>
+                            <td>@item.SpeakingSkill</td>
+                            <td>@item.StudyLocation</td>
+                        </tr>
+                        i++;
+                    }
                 }
                 @{ i = 1; }
             </tbody>
@@ -277,15 +249,18 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in Model.Skills)
+                @if (Model.Skills.Any())
                 {
-                    <tr class="uk-text-center">
-                        <td>@i</td>
-                        <td>@item.SkillName</td>
-                        <td>@item.SkillLevel</td>
-                        <td>@item.StudyLocation</td>
-                    </tr>
-                    i++;
+                    foreach (var item in Model.Skills)
+                    {
+                        <tr class="uk-text-center">
+                            <td>@i</td>
+                            <td>@item.SkillName</td>
+                            <td>@item.SkillLevel</td>
+                            <td>@item.StudyLocation</td>
+                        </tr>
+                        i++;
+                    }
                 }
             </tbody>
         </table>

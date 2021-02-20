@@ -16,13 +16,13 @@ namespace Hanyco.Coop.Data
 
         [Display(Name = "رشته تحصیلی")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
-        public string FieldOfStudy { get; set; }
+        public int FieldOfStudyId { get; set; }
+        public FieldOfStudy FieldOfStudy { get; set; }
 
         [Display(Name = "گرایش تحصیلی")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
-        public string AcademicOrientation { get; set; }
+        public int AcademicOrientationId { get; set; }
+        public AcademicOrientation AcademicOrientation { get; set; }
 
         [Display(Name = "محل تحصیل")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]

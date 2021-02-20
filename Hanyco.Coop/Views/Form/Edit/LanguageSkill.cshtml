@@ -19,8 +19,8 @@
                     <label asp-for="ReadingSkill" class="uk-form-label"></label>
                     <select asp-for="ReadingSkill" class="uk-select uk-border-rounded">
                         <!option value="آشنایی" @if (Model.ReadingSkill.Equals("آشنایی")) { <text> selected="selected" </text> }>آشنایی</!option>
-                        <!option value="متوسط" @if (Model.ReadingSkill.Equals("متوسط")) { <text> selected="selected" </text> }>متوسط</!option>
                         <!option value="مسلط" @if (Model.ReadingSkill.Equals("مسلط")) { <text> selected="selected" </text> }>مسلط</!option>
+                        <!option value="حرفه ای" @if (Model.ReadingSkill.Equals("حرفه ای")) { <text> selected="selected" </text> }>حرفه ای</!option>
                     </select>
                     <span asp-validation-for="ReadingSkill" class="uk-text-danger"></span>
                 </div>
@@ -28,8 +28,8 @@
                     <label asp-for="WritingSkill" class="uk-form-label"></label>
                     <select asp-for="WritingSkill" class="uk-select uk-border-rounded">
                         <!option value="آشنایی" @if (Model.WritingSkill.Equals("آشنایی")) { <text> selected="selected" </text> }>آشنایی</!option>
-                        <!option value="متوسط" @if (Model.WritingSkill.Equals("متوسط")) { <text> selected="selected" </text> }>متوسط</!option>
                         <!option value="مسلط" @if (Model.WritingSkill.Equals("مسلط")) { <text> selected="selected" </text> }>مسلط</!option>
+                        <!option value="حرفه ای" @if (Model.WritingSkill.Equals("حرفه ای")) { <text> selected="selected" </text> }>حرفه ای</!option>
                     </select>
                     <span asp-validation-for="WritingSkill" class="uk-text-danger"></span>
                 </div>
@@ -37,8 +37,8 @@
                     <label asp-for="SpeakingSkill" class="uk-form-label"></label>
                     <select asp-for="SpeakingSkill" class="uk-select uk-border-rounded">
                         <!option value="آشنایی" @if (Model.SpeakingSkill.Equals("آشنایی")) { <text> selected="selected" </text> }>آشنایی</!option>
-                        <!option value="متوسط" @if (Model.SpeakingSkill.Equals("متوسط")) { <text> selected="selected" </text> }>متوسط</!option>
                         <!option value="مسلط" @if (Model.SpeakingSkill.Equals("مسلط")) { <text> selected="selected" </text> }>مسلط</!option>
+                        <!option value="حرفه ای" @if (Model.SpeakingSkill.Equals("حرفه ای")) { <text> selected="selected" </text> }>حرفه ای</!option>
                     </select>
                     <span asp-validation-for="SpeakingSkill" class="uk-text-danger"></span>
                 </div>

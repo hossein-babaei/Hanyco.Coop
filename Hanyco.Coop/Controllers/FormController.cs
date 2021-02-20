@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -31,6 +32,7 @@ namespace Hanyco.Coop.Controllers
         public async Task<IActionResult> Index(int? step)
         {
             var user = await _userManager.GetUserAsync(User);
+            var states = await db.State.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
             var data = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(user.Id));
 
             var model = new StepOneVM();
@@ -39,14 +41,17 @@ namespace Hanyco.Coop.Controllers
             {
                 model.Firstname = user.Firstname;
                 model.Lastname = user.Lastname;
-                model.Gender = true;
-                model.MaritalStatus = false;
+                model.Gender = "آقا";
+                model.MaritalStatus = "مجرد";
+                model.MilitaryServiceStatus = "خدمت کرده است";
+                model.BirthStateId = states.First().Id;
+                model.StateId = states.First().Id;
             }
             else
             {
                 model.Address = data.Address;
                 model.Birthday = new PersianDateTime(data.Birth).ToShortDateString();
-                model.BirthLocation = data.BirthLocation;
+                model.BirthLocation = data.BirthLocationId;
                 model.FatherName = data.Fathername;
                 model.Firstname = data.Firstname;
                 model.Gender = data.Gender;
@@ -59,7 +64,14 @@ namespace Hanyco.Coop.Controllers
                 model.Phonenumber = data.Phonenumber;
                 model.Religion = data.Religion;
                 model.TelNumber = data.TelNumber;
+                model.CityId = data.CityId;
+                model.BirthStateId = data.BirthStateId;
+                model.StateId = data.StateId;
             }
+
+            var stateIds = new List<int> { model.StateId.Value, model.BirthStateId.Value };
+            ViewData["Cities"] = await db.City.AsNoTracking().Where(a => stateIds.Contains(a.StateId.Value)).OrderBy(a => a.Name).ToListAsync();
+            ViewData["States"] = states;
 
             if (step.HasValue)
                 if (Request.Headers["Referer"].Count > 0)
@@ -93,7 +105,7 @@ namespace Hanyco.Coop.Controllers
                 var i = await db.ApplicantInfo.SingleAsync(a => a.UserId.Equals(userId));
                 i.Address = s.Address;
                 i.Birth = new PersianDateTime(Convert.ToInt32(birth[0]), Convert.ToInt32(birth[1]), Convert.ToInt32(birth[2])).ToDateTime();
-                i.BirthLocation = s.BirthLocation;
+                i.BirthLocationId = s.BirthLocation.Value;
                 i.Fathername = s.FatherName;
                 i.Firstname = s.Firstname;
                 i.Gender = s.Gender;
@@ -107,6 +119,9 @@ namespace Hanyco.Coop.Controllers
                 i.Religion = s.Religion;
                 i.TelNumber = s.TelNumber;
                 i.LastEdit = DateTime.Now;
+                i.CityId = s.CityId.Value;
+                i.StateId = s.StateId.Value;
+                i.BirthStateId = s.BirthStateId.Value;
 
                 db.Update(i);
             }
@@ -116,7 +131,7 @@ namespace Hanyco.Coop.Controllers
                 {
                     Address = s.Address,
                     Birth = new PersianDateTime(Convert.ToInt32(birth[0]), Convert.ToInt32(birth[1]), Convert.ToInt32(birth[2])).ToDateTime(),
-                    BirthLocation = s.BirthLocation,
+                    BirthLocationId = s.BirthLocation.Value,
                     Fathername = s.FatherName,
                     Firstname = s.Firstname,
                     Gender = s.Gender,
@@ -130,6 +145,7 @@ namespace Hanyco.Coop.Controllers
                     Religion = s.Religion,
                     TelNumber = s.TelNumber,
                     IsCompleted = false,
+                    CityId = s.CityId.Value,
                     UserId = _userManager.GetUserId(User)
                 });
             }
@@ -285,16 +301,18 @@ namespace Hanyco.Coop.Controllers
         {
             var data = await db.ApplicantInfo
                 .Include(a => a.FamilyInformations)
-                .Include(a => a.EducationInfos)
                 .Include(a => a.WorkExperiences)
                 .Include(a => a.LanguageSkills)
                 .Include(a => a.Skills)
+                .Include(a => a.City)
+                .Include(a => a.BirthLocation)
+                .Include(a => a.EducationInfos).ThenInclude(a => a.AcademicOrientation).ThenInclude(a => a.FieldOfStudy)
                 .Where(a => a.UserId.Equals(_userManager.GetUserId(User)))
                 .Select(a => new ReviewVM
                 {
                     Address = a.Address,
                     Birthday = new PersianDateTime(a.Birth).ToShortDateString(),
-                    BirthLocation = a.BirthLocation,
+                    BirthLocation = a.BirthLocation.Name,
                     DetentionHistory = a.DetentionHistory,
                     DrivingLicense = a.DrivingLicense,
                     EducationInfos = a.EducationInfos,
@@ -322,12 +340,19 @@ namespace Hanyco.Coop.Controllers
                     Skills = a.Skills,
                     SpecialDisease = a.SpecialDisease,
                     TelNumber = a.TelNumber,
-                    WorkExperiences = a.WorkExperiences
+                    WorkExperiences = a.WorkExperiences,
+                    City = a.City.Name
                 }).SingleOrDefaultAsync();
 
             if (data == null) return RedirectToAction(nameof(Index));
 
             return View(data);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetCities(int stateId)
+        {
+            return Json(await db.City.AsNoTracking().Where(a => a.StateId.Equals(stateId)).Select(a => new { a.Id, a.Name }).ToListAsync());
         }
 
         #region FamilyInformation
@@ -432,13 +457,18 @@ namespace Hanyco.Coop.Controllers
 
             if (form == null) return NotFound();
 
-            return PartialView("_EducationInformation", await db.EducationInfo.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Date).ToListAsync());
+            var data = await db.EducationInfo.Where(a => a.FormId.Equals(form.Id)).Include(a => a.AcademicOrientation).Include(a => a.FieldOfStudy).OrderBy(a => a.Date).ToListAsync();
+            return PartialView("_EducationInformation", data);
         }
 
         [HttpGet]
-        public IActionResult CreateEducationInformation()
+        public async Task<IActionResult> CreateEducationInformation()
         {
             ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
+
+            var fields = await db.FieldOfStudy.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+            ViewData["AcademicOrientations"] = await db.AcademicOrientation.AsNoTracking().Where(a => a.FieldOfStudyId.Equals(fields.First().Id)).OrderBy(a => a.Name).ToListAsync();
+            ViewData["FieldOfStudies"] = fields;
             return PartialView("~/Views/Form/Create/EducationInformation.cshtml");
         }
 
@@ -458,7 +488,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                return PartialView("_EducationInformation", await db.EducationInfo.AsNoTracking().Where(a => a.FormId.Equals(input.FormId)).ToListAsync());
+                return PartialView("_EducationInformation", await db.EducationInfo.Where(a => a.FormId.Equals(input.FormId)).Include(a => a.AcademicOrientation).Include(a => a.FieldOfStudy).OrderBy(a => a.Date).ToListAsync());
             }
             catch (Exception)
             {
@@ -469,7 +499,10 @@ namespace Hanyco.Coop.Controllers
         [HttpGet]
         public async Task<IActionResult> EditEducationInformation(int id)
         {
-            return PartialView("~/Views/Form/Edit/EducationInformation.cshtml", await db.EducationInfo.FindAsync(id));
+            var item = await db.EducationInfo.FindAsync(id);
+            ViewData["FieldOfStudies"] = await db.FieldOfStudy.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+            ViewData["AcademicOrientations"] = await db.AcademicOrientation.AsNoTracking().Where(a => a.FieldOfStudyId.Equals(item.FieldOfStudyId)).OrderBy(a => a.Name).ToListAsync();
+            return PartialView("~/Views/Form/Edit/EducationInformation.cshtml", item);
         }
 
         [HttpPost]
@@ -485,11 +518,11 @@ namespace Hanyco.Coop.Controllers
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
 
             var item = await db.EducationInfo.FindAsync(input.Id);
-            item.AcademicOrientation = input.AcademicOrientation;
+            item.AcademicOrientationId = input.AcademicOrientationId;
             item.AverageScore = input.AverageScore;
             item.Date = input.Date;
             item.EducationLevel = input.EducationLevel;
-            item.FieldOfStudy = input.FieldOfStudy;
+            item.FieldOfStudyId = input.FieldOfStudyId;
             item.Location = input.Location;
 
             db.Update(item);
@@ -521,6 +554,12 @@ namespace Hanyco.Coop.Controllers
             {
                 throw;
             }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetOrientations(int fieldId)
+        {
+            return Json(await db.AcademicOrientation.AsNoTracking().Where(a => a.FieldOfStudyId.Equals(fieldId)).Select(a => new { a.Id, a.Name }).ToListAsync());
         }
         #endregion
 

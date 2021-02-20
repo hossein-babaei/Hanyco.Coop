@@ -19,7 +19,7 @@ namespace Hanyco.Coop.Models
         public string Birthday { get; set; }
 
         [Display(Name = "جنسیت")]
-        public bool Gender { get; set; }
+        public string Gender { get; set; }
 
         [Display(Name = "محل تولد")]
         public string BirthLocation { get; set; }
@@ -37,7 +37,7 @@ namespace Hanyco.Coop.Models
         public string Religion { get; set; }
 
         [Display(Name = "وضعیت تاهل")]
-        public bool MaritalStatus { get; set; }
+        public string MaritalStatus { get; set; }
 
         [Display(Name = "تلفن همراه")]
         public string Phonenumber { get; set; }
@@ -46,7 +46,10 @@ namespace Hanyco.Coop.Models
         public string TelNumber { get; set; }
 
         [Display(Name = "وضعیت نظام وظیفه")]
-        public byte MilitaryServiceStatus { get; set; }
+        public string MilitaryServiceStatus { get; set; }
+
+        [Display(Name = "شهر")]
+        public string City { get; set; }
 
         [Display(Name = "آدرس")]
         public string Address { get; set; }
@@ -114,12 +117,15 @@ namespace Hanyco.Coop.Models
 
         [Display(Name = "جنسیت")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        public bool Gender { get; set; }
+        public string Gender { get; set; }
+
+        [Display(Name = "استان محل تولد")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public int? BirthStateId { get; set; }
 
         [Display(Name = "محل تولد")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [StringLength(50, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
-        public string BirthLocation { get; set; }
+        public int? BirthLocation { get; set; }
 
         [Display(Name = "کد ملی")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
@@ -143,7 +149,7 @@ namespace Hanyco.Coop.Models
 
         [Display(Name = "وضعیت تاهل")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        public bool MaritalStatus { get; set; }
+        public string MaritalStatus { get; set; }
 
         [Display(Name = "تلفن همراه")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
@@ -157,7 +163,15 @@ namespace Hanyco.Coop.Models
 
         [Display(Name = "وضعیت نظام وظیفه")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        public byte MilitaryServiceStatus { get; set; }
+        public string MilitaryServiceStatus { get; set; }
+
+        [Display(Name = "استان محل سکونت")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public int? StateId { get; set; }
+
+        [Display(Name = "شهر")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public int? CityId { get; set; }
 
         [Display(Name = "آدرس")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Hanyco.Coop.Data
 {
@@ -11,13 +12,11 @@ namespace Hanyco.Coop.Data
         [StringLength(256)]
         public string Name { get; set; }
 
-        [Required]
-        [StringLength(256)]
-        public string FieldOfStudyName { get; set; }
-
         public int HRId { get; set; }
 
         public int? FieldOfStudyId { get; set; }
         public FieldOfStudy FieldOfStudy { get; set; }
+
+        public ICollection<EducationInfo> EducationInfos { get; set; }
     }
 }

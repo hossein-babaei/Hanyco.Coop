@@ -32,6 +32,8 @@ namespace Hanyco.Coop.Data
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.HasDefaultSchema("dbo");
+
+            modelBuilder.Entity<ApplicantInfo>().HasOne(i => i.City).WithMany(a => a.ApplicantInfos).OnDelete(DeleteBehavior.NoAction);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

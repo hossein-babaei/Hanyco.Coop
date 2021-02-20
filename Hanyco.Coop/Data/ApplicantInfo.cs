@@ -25,12 +25,17 @@ namespace Hanyco.Coop.Data
         [Required]
         [StringLength(64)]
         public string Fathername { get; set; }
-        public bool Gender { get; set; }
+
+        [StringLength(5)]
+        public string Gender { get; set; }
         public DateTime Birth { get; set; }
 
+        public int BirthStateId { get; set; }
+
         [Required]
-        [StringLength(50)]
-        public string BirthLocation { get; set; }
+        [ForeignKey(nameof(BirthLocation))]
+        public int BirthLocationId { get; set; }
+        public City BirthLocation { get; set; }
 
         [Required]
         [StringLength(50)]
@@ -43,7 +48,10 @@ namespace Hanyco.Coop.Data
         [Required]
         [StringLength(50)]
         public string Religion { get; set; }
-        public bool MaritalStatus { get; set; }
+
+        [Required]
+        [StringLength(7)]
+        public string MaritalStatus { get; set; }
 
         [Required]
         [StringLength(11)]
@@ -52,7 +60,16 @@ namespace Hanyco.Coop.Data
         [Required]
         [StringLength(11)]
         public string TelNumber { get; set; }
-        public byte MilitaryServiceStatus { get; set; }
+
+        [Required]
+        [StringLength(15)]
+        public string MilitaryServiceStatus { get; set; }
+
+        public int StateId { get; set; }
+
+        [Required]
+        public int CityId { get; set; }
+        public City City { get; set; }
 
         [Required]
         public string Address { get; set; }

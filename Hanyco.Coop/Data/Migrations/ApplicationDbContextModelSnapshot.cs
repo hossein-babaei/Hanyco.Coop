@@ -30,11 +30,6 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int?>("FieldOfStudyId")
                         .HasColumnType("int");
 
-                    b.Property<string>("FieldOfStudyName")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
                     b.Property<int>("HRId")
                         .HasColumnType("int");
 
@@ -64,10 +59,14 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<DateTime>("Birth")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("BirthLocation")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<int>("BirthLocationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BirthStateId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CityId")
+                        .HasColumnType("int");
 
                     b.Property<string>("DetentionHistory")
                         .HasColumnType("nvarchar(max)");
@@ -88,8 +87,9 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
-                    b.Property<bool>("Gender")
-                        .HasColumnType("bit");
+                    b.Property<string>("Gender")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
 
                     b.Property<string>("HistoryOfMembershipInScientificCenters")
                         .HasColumnType("nvarchar(max)");
@@ -116,11 +116,15 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
-                    b.Property<bool>("MaritalStatus")
-                        .HasColumnType("bit");
+                    b.Property<string>("MaritalStatus")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
 
-                    b.Property<byte>("MilitaryServiceStatus")
-                        .HasColumnType("tinyint");
+                    b.Property<string>("MilitaryServiceStatus")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
 
                     b.Property<bool>("MissionPreparation")
                         .HasColumnType("bit");
@@ -160,6 +164,9 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<string>("SpecialDisease")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("StateId")
+                        .HasColumnType("int");
+
                     b.Property<string>("TelNumber")
                         .IsRequired()
                         .HasMaxLength(11)
@@ -171,6 +178,10 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BirthLocationId");
+
+                    b.HasIndex("CityId");
 
                     b.HasIndex("UserId")
                         .IsUnique();
@@ -196,11 +207,6 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int?>("StateId")
                         .HasColumnType("int");
 
-                    b.Property<string>("StateName")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
                     b.HasKey("Id");
 
                     b.HasIndex("StateId");
@@ -215,10 +221,8 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
-                    b.Property<string>("AcademicOrientation")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<int>("AcademicOrientationId")
+                        .HasColumnType("int");
 
                     b.Property<double>("AverageScore")
                         .HasColumnType("float");
@@ -231,10 +235,8 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("FieldOfStudy")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<int>("FieldOfStudyId")
+                        .HasColumnType("int");
 
                     b.Property<int>("FormId")
                         .HasColumnType("int");
@@ -245,6 +247,10 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AcademicOrientationId");
+
+                    b.HasIndex("FieldOfStudyId");
 
                     b.HasIndex("FormId");
 
@@ -683,6 +689,18 @@ namespace Hanyco.Coop.Data.Migrations
 
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicantInfo", b =>
                 {
+                    b.HasOne("Hanyco.Coop.Data.City", "BirthLocation")
+                        .WithMany()
+                        .HasForeignKey("BirthLocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Hanyco.Coop.Data.City", "City")
+                        .WithMany("ApplicantInfos")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.HasOne("Hanyco.Coop.Data.ApplicationUser", "ApplicationUser")
                         .WithOne("ApplicantInfo")
                         .HasForeignKey("Hanyco.Coop.Data.ApplicantInfo", "UserId")
@@ -690,6 +708,10 @@ namespace Hanyco.Coop.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("ApplicationUser");
+
+                    b.Navigation("BirthLocation");
+
+                    b.Navigation("City");
                 });
 
             modelBuilder.Entity("Hanyco.Coop.Data.City", b =>
@@ -703,13 +725,29 @@ namespace Hanyco.Coop.Data.Migrations
 
             modelBuilder.Entity("Hanyco.Coop.Data.EducationInfo", b =>
                 {
+                    b.HasOne("Hanyco.Coop.Data.AcademicOrientation", "AcademicOrientation")
+                        .WithMany()
+                        .HasForeignKey("AcademicOrientationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Hanyco.Coop.Data.FieldOfStudy", "FieldOfStudy")
+                        .WithMany()
+                        .HasForeignKey("FieldOfStudyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Hanyco.Coop.Data.ApplicantInfo", "ApplicantInfo")
                         .WithMany("EducationInfos")
                         .HasForeignKey("FormId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("AcademicOrientation");
+
                     b.Navigation("ApplicantInfo");
+
+                    b.Navigation("FieldOfStudy");
                 });
 
             modelBuilder.Entity("Hanyco.Coop.Data.FamilyInformation", b =>
@@ -818,6 +856,11 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Navigation("Skills");
 
                     b.Navigation("WorkExperiences");
+                });
+
+            modelBuilder.Entity("Hanyco.Coop.Data.City", b =>
+                {
+                    b.Navigation("ApplicantInfos");
                 });
 
             modelBuilder.Entity("Hanyco.Coop.Data.FieldOfStudy", b =>

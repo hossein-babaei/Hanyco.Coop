@@ -19,8 +19,8 @@
                     <label asp-for="SkillLevel" class="uk-form-label"></label>
                     <select asp-for="SkillLevel" class="uk-select uk-border-rounded">
                         <!option value="آشنایی" @if (Model.SkillLevel.Equals("آشنایی")) { <text>selected="selected"</text> }>آشنایی</!option>
-                        <!option value="متوسط" @if (Model.SkillLevel.Equals("متوسط")) { <text>selected="selected"</text> }>متوسط</!option>
                         <!option value="مسلط" @if (Model.SkillLevel.Equals("مسلط")) { <text>selected="selected"</text> }>مسلط</!option>
+                        <!option value="حرفه ای" @if (Model.SkillLevel.Equals("حرفه ای")) { <text>selected="selected"</text> }>حرفه ای</!option>
                     </select>
                     <span asp-validation-for="SkillLevel" class="uk-text-danger"></span>
                 </div>

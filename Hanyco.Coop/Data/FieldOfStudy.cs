@@ -12,6 +12,7 @@ namespace Hanyco.Coop.Data
         [StringLength(256)]
         public string Name { get; set; }
 
+        public ICollection<EducationInfo> EducationInfos { get; set; }
         public ICollection<AcademicOrientation> AcademicOrientations { get; set; }
     }
 }

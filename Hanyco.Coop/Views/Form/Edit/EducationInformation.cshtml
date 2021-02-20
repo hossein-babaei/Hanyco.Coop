@@ -1,5 +1,8 @@
 ﻿@model EducationInfo
-
+@{
+    var fields = (List<FieldOfStudy>)ViewData["FieldOfStudies"];
+    var orientations = (List<AcademicOrientation>)ViewData["AcademicOrientations"];
+}
 <div class="uk-modal-dialog">
     <div class="uk-modal-header uk-light">
         <h2 class="uk-modal-title">فرم ویرایش اطلاعات تحصیلی</h2>
@@ -13,18 +16,35 @@
             <div class="uk-grid-small uk-child-width-1-1" uk-grid>
                 <div>
                     <label asp-for="EducationLevel" class="uk-form-label"></label>
-                    <input asp-for="EducationLevel" class="uk-input uk-border-rounded" />
+                    <select asp-for="EducationLevel" class="uk-select uk-border-rounded">
+                        <!option value="سیکل" @if (Model.EducationLevel.Equals("سیکل")) { <text> selected="selected" </text> }>سیکل</!option>
+                        <!option value="دیپلم" @if (Model.EducationLevel.Equals("دیپلم")) { <text> selected="selected" </text> }>دیپلم</!option>
+                        <!option value="کاردانی" @if (Model.EducationLevel.Equals("کاردانی")) { <text> selected="selected" </text> }>کاردانی</!option>
+                        <!option value="کارشناسی" @if (Model.EducationLevel.Equals("کارشناسی")) { <text> selected="selected" </text> }>کارشناسی</!option>
+                        <!option value="کارشناسی ارشد" @if (Model.EducationLevel.Equals("کارشناسی ارشد")) { <text> selected="selected" </text> }>کارشناسی ارشد</!option>
+                        <!option value="دکترا" @if (Model.EducationLevel.Equals("دکترا")) { <text> selected="selected" </text> }>دکترا</!option>
+                    </select>
                     <span asp-validation-for="EducationLevel" class="uk-text-danger"></span>
                 </div>
                 <div>
-                    <label asp-for="FieldOfStudy" class="uk-form-label"></label>
-                    <input asp-for="FieldOfStudy" class="uk-input uk-border-rounded" />
-                    <span asp-validation-for="FieldOfStudy" class="uk-text-danger"></span>
+                    <label asp-for="FieldOfStudyId" class="uk-form-label"></label>
+                    <select asp-for="FieldOfStudyId" class="uk-select uk-border-rounded" onchange="getOrientations(this)">
+                        @foreach (var item in fields)
+                        {
+                            <!option value="@item.Id" @if (Model.FieldOfStudyId.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                        }
+                    </select>
+                    <span asp-validation-for="FieldOfStudyId" class="uk-text-danger"></span>
                 </div>
                 <div>
-                    <label asp-for="AcademicOrientation" class="uk-form-label"></label>
-                    <input asp-for="AcademicOrientation" class="uk-input uk-border-rounded" />
-                    <span asp-validation-for="AcademicOrientation" class="uk-text-danger"></span>
+                    <label asp-for="AcademicOrientationId" class="uk-form-label"></label>
+                    <select asp-for="AcademicOrientationId" class="uk-select uk-border-rounded">
+                        @foreach (var item in orientations)
+                        {
+                            <!option value="@item.Id" @if (Model.AcademicOrientationId.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                        }
+                    </select>
+                    <span asp-validation-for="AcademicOrientationId" class="uk-text-danger"></span>
                 </div>
                 <div>
                     <label asp-for="Location" class="uk-form-label"></label>

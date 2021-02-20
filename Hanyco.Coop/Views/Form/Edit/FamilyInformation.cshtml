@@ -12,7 +12,12 @@
             <div class="uk-grid-small uk-child-width-1-1" uk-grid>
                 <div>
                     <label asp-for="Relationship" class="uk-form-label"></label>
-                    <input asp-for="Relationship" class="uk-input uk-border-rounded" />
+                    <select asp-for="Relationship" class="uk-select uk-border-rounded">
+                        <!option value="همسر" @if (Model.Relationship.Equals("همسر")) { <text>selected="selected"</text> }>همسر</!option>
+                        <!option value="فرزند" @if (Model.Relationship.Equals("فرزند")) { <text>selected="selected"</text> }>فرزند</!option>
+                        <!option value="پدر" @if (Model.Relationship.Equals("پدر")) { <text>selected="selected"</text> }>پدر</!option>
+                        <!option value="مادر" @if (Model.Relationship.Equals("مادر")) { <text>selected="selected"</text> }>مادر</!option>
+                    </select>
                     <span asp-validation-for="Relationship" class="uk-text-danger"></span>
                 </div>
                 <div>

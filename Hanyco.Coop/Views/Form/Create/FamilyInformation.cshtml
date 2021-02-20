@@ -11,7 +11,12 @@
             <div class="uk-grid-small uk-child-width-1-1" uk-grid>
                 <div>
                     <label asp-for="Relationship" class="uk-form-label"></label>
-                    <input asp-for="Relationship" class="uk-input uk-border-rounded" />
+                    <select asp-for="Relationship" class="uk-select uk-border-rounded">
+                        <option value="همسر">همسر</option>
+                        <option value="فرزند">فرزند</option>
+                        <option value="پدر">پدر</option>
+                        <option value="مادر">مادر</option>
+                    </select>
                     <span asp-validation-for="Relationship" class="uk-text-danger"></span>
                 </div>
                 <div>

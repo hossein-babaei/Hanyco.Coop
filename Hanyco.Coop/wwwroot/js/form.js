@@ -14,6 +14,56 @@ function uiAlert(msg, status) {
     UIkit.notification({ message: msg, status: status, pos: 'bottom-right', timeout: 6000 });
 }
 
+function getCities(tag) {
+    $.ajax({
+        type: 'POST',
+        url: '/Form/GetCities',
+        data: { 'stateId': $(tag).val() },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            var appendTag = $(tag).data('append-tag');
+            $(appendTag).html('');
+            $.each(r, function (i, v) {
+                $(appendTag).append('<option value="' + v.id + '">' + v.name + '</option>');
+            })
+        },
+        error: function (e) {
+            uiAlert(e.responseText, 'danger')
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+function getOrientations(tag) {
+    $.ajax({
+        type: 'POST',
+        url: '/Form/GetOrientations',
+        data: { 'fieldId': $(tag).val() },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            var appendTag = $(modal).find('#AcademicOrientationId');
+            $(appendTag).html('');
+            $.each(r, function (i, v) {
+                $(appendTag).append('<option value="' + v.id + '">' + v.name + '</option>');
+            })
+        },
+        error: function (e) {
+            uiAlert(e.responseText, 'danger')
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
 function getStepContent(step) {
     var url = '';
     var hasForm = false;
