@@ -146,7 +146,9 @@ namespace Hanyco.Coop.Controllers
                     TelNumber = s.TelNumber,
                     IsCompleted = false,
                     CityId = s.CityId.Value,
-                    UserId = _userManager.GetUserId(User)
+                    UserId = _userManager.GetUserId(User),
+                    BirthStateId = s.BirthStateId.Value,
+                    StateId = s.StateId.Value
                 });
             }
 
@@ -265,16 +267,16 @@ namespace Hanyco.Coop.Controllers
                 TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
                 return RedirectToAction("Index", new { step = 4 });
             }
-            if (!await db.LanguageSkill.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
-            {
-                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
-                return RedirectToAction("Index", new { step = 5 });
-            }
-            if (!await db.Skills.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
-            {
-                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
-                return RedirectToAction("Index", new { step = 6 });
-            }
+            //if (!await db.LanguageSkill.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
+            //{
+            //    TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
+            //    return RedirectToAction("Index", new { step = 5 });
+            //}
+            //if (!await db.Skills.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
+            //{
+            //    TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
+            //    return RedirectToAction("Index", new { step = 6 });
+            //}
             //end of checking steps
 
             if (!form.IsCompleted)
@@ -341,10 +343,12 @@ namespace Hanyco.Coop.Controllers
                     SpecialDisease = a.SpecialDisease,
                     TelNumber = a.TelNumber,
                     WorkExperiences = a.WorkExperiences,
-                    City = a.City.Name
+                    City = a.City.Name,
+                    LastEdit = new PersianDateTime(a.LastEdit),
+                    IsCompleted = a.IsCompleted
                 }).SingleOrDefaultAsync();
 
-            if (data == null) return RedirectToAction(nameof(Index));
+            if (data == null || !data.IsCompleted) return RedirectToAction(nameof(Index));
 
             return View(data);
         }
@@ -379,8 +383,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
-            if (!await db.ApplicantInfo.AnyAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User))))
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
                 return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             db.Add(input);
             try
@@ -406,8 +414,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
-            if (!await db.ApplicantInfo.AnyAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User))))
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
                 return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             var item = await db.FamilyInformation.FindAsync(input.Id);
             item.Age = input.Age;
@@ -432,11 +444,14 @@ namespace Hanyco.Coop.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteFamilyInformation(int id)
         {
-            var formId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
-            var item = await db.FamilyInformation.SingleOrDefaultAsync(a => a.FormId.Equals(formId) && a.Id.Equals(id));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
+            var item = await db.FamilyInformation.SingleOrDefaultAsync(a => a.FormId.Equals(applicantInfo.Id) && a.Id.Equals(id));
 
             if (item == null) return NotFound();
             db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
             try
             {
                 await db.SaveChangesAsync();
@@ -478,8 +493,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
-            if (!await db.ApplicantInfo.AnyAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User))))
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
                 return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             var date = dateString.PersianToEnglish().Split('/');
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
@@ -511,8 +530,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
-            if (!await db.ApplicantInfo.AnyAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User))))
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
                 return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             var date = dateString.PersianToEnglish().Split('/');
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
@@ -529,7 +552,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                return PartialView("_EducationInformation", await db.EducationInfo.AsNoTracking().Where(a => a.FormId.Equals(item.FormId)).ToListAsync());
+                return PartialView("_EducationInformation", await db.EducationInfo.Where(a => a.FormId.Equals(item.FormId)).Include(a => a.AcademicOrientation).Include(a => a.FieldOfStudy).OrderBy(a => a.Date).ToListAsync());
             }
             catch (Exception)
             {
@@ -540,11 +563,14 @@ namespace Hanyco.Coop.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteEducationInformation(int id)
         {
-            var formId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
-            var item = await db.EducationInfo.SingleOrDefaultAsync(a => a.FormId.Equals(formId) && a.Id.Equals(id));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
+            var item = await db.EducationInfo.SingleOrDefaultAsync(a => a.FormId.Equals(applicantInfo.Id) && a.Id.Equals(id));
 
             if (item == null) return NotFound();
             db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
             try
             {
                 await db.SaveChangesAsync();
@@ -587,8 +613,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
-            if (!await db.ApplicantInfo.AnyAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User))))
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
                 return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             db.Add(input);
             try
@@ -614,8 +644,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
-            if (!await db.ApplicantInfo.AnyAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User))))
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
                 return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             var item = await db.WorkExperience.FindAsync(input.Id);
             item.CompanyName = input.CompanyName;
@@ -640,11 +674,14 @@ namespace Hanyco.Coop.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteWorkExprience(int id)
         {
-            var formId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
-            var item = await db.WorkExperience.SingleOrDefaultAsync(a => a.FormId.Equals(formId) && a.Id.Equals(id));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
+            var item = await db.WorkExperience.SingleOrDefaultAsync(a => a.FormId.Equals(applicantInfo.Id) && a.Id.Equals(id));
 
             if (item == null) return NotFound();
             db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
             try
             {
                 await db.SaveChangesAsync();
@@ -681,8 +718,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
-            if (!await db.ApplicantInfo.AnyAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User))))
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
                 return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             db.Add(input);
             try
@@ -708,8 +749,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
-            if (!await db.ApplicantInfo.AnyAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User))))
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
                 return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             var item = await db.LanguageSkill.FindAsync(input.Id);
             item.LanguageName = input.LanguageName;
@@ -733,11 +778,14 @@ namespace Hanyco.Coop.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteLanguageSkill(int id)
         {
-            var formId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
-            var item = await db.LanguageSkill.SingleOrDefaultAsync(a => a.FormId.Equals(formId) && a.Id.Equals(id));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
+            var item = await db.LanguageSkill.SingleOrDefaultAsync(a => a.FormId.Equals(applicantInfo.Id) && a.Id.Equals(id));
 
             if (item == null) return NotFound();
             db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
             try
             {
                 await db.SaveChangesAsync();
@@ -774,8 +822,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
-            if (!await db.ApplicantInfo.AnyAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User))))
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
                 return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             db.Add(input);
             try
@@ -801,8 +853,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
-            if (!await db.ApplicantInfo.AnyAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User))))
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
                 return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             var item = await db.Skills.FindAsync(input.Id);
             item.StudyLocation = input.StudyLocation;
@@ -824,11 +880,14 @@ namespace Hanyco.Coop.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteSkill(int id)
         {
-            var formId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
-            var item = await db.Skills.SingleOrDefaultAsync(a => a.FormId.Equals(formId) && a.Id.Equals(id));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
+            var item = await db.Skills.SingleOrDefaultAsync(a => a.FormId.Equals(applicantInfo.Id) && a.Id.Equals(id));
 
             if (item == null) return NotFound();
             db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
             try
             {
                 await db.SaveChangesAsync();

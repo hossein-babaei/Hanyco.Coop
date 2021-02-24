@@ -1,4 +1,5 @@
 ﻿using Hanyco.Coop.Data;
+using MD.PersianDateTime.Standard;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
@@ -82,10 +83,14 @@ namespace Hanyco.Coop.Models
         public bool MissionPreparation { get; set; }
 
         [Display(Name = "حقوق درخواستی (ریال):")]
-        public string RequestedSalary { get; set; }
+        public double RequestedSalary { get; set; }
 
         [Display(Name = "آیا گواهینامه دارید:")]
         public string DrivingLicense { get; set; }
+
+        public PersianDateTime LastEdit { get; set; }
+
+        public bool IsCompleted { get; set; }
 
         public ICollection<FamilyInformation> FamilyInformation { get; set; }
         public ICollection<EducationInfo> EducationInfos { get; set; }
@@ -222,8 +227,7 @@ namespace Hanyco.Coop.Models
 
         [Display(Name = "حقوق درخواستی (ریال):")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [StringLength(10, MinimumLength = 8, ErrorMessage = "{0} باید عددی بین {2} الی {1} رقم باشد.")]
-        public string RequestedSalary { get; set; }
+        public double RequestedSalary { get; set; }
 
         [Display(Name = "آیا گواهینامه دارید:")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]

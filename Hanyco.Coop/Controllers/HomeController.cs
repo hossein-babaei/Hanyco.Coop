@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 using reCAPTCHA.AspNetCore;
 using System;
 using System.Diagnostics;
@@ -18,17 +19,20 @@ namespace Hanyco.Coop.Controllers
     {
         private readonly IEmailSender _emailSender;
         private readonly IRecaptchaService _recaptcha;
+        private readonly ApplicationDbContext db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
 
         public HomeController(
             IEmailSender emailSender,
             IRecaptchaService recaptcha,
+            ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager)
         {
             _emailSender = emailSender;
             _recaptcha = recaptcha;
+            db = context;
             _userManager = userManager;
             _signInManager = signInManager;
         }
@@ -60,27 +64,48 @@ namespace Hanyco.Coop.Controllers
 
                 Input.Password = Input.Password.PersianToEnglish();
                 Input.Email = Input.Email.PersianToEnglish();
-                var user = await _userManager.FindByEmailAsync(Input.Email);
-                var result = await _signInManager.PasswordSignInAsync(userName: user.UserName, password: Input.Password, isPersistent: Input.RememberMe, lockoutOnFailure: false);
-                if (result.Succeeded)
+
+                var user = await _userManager.Users.SingleOrDefaultAsync(a => a.Email.Equals(Input.Email));
+
+                if (user != null)
                 {
-                    if (string.IsNullOrEmpty(returnUrl))
-                        return RedirectToAction("Index", "Home");
-                    else
-                        return LocalRedirect(returnUrl);
-                }
-                if (result.RequiresTwoFactor)
-                {
-                    return RedirectToAction("LoginWith2fa", new { Input.RememberMe });
-                }
-                else
-                {
-                    if (!await _userManager.IsEmailConfirmedAsync(user))
+                    if (user.IsBlocked)
                     {
-                        TempData["msg"] = "حساب کاربری شما فعال نشده است. |danger";
-                        return RedirectToAction(nameof(ResendEmail), new { Email = Input.Email });
+                        TempData["msg"] = $"حساب شما مسدود است. {user.BlockReason} |danger";
+                        return RedirectToAction("Index");
                     }
-                    ModelState.AddModelError(string.Empty, "خطای ورود به سیستم!ایمیل یا کلمه عبور را اشتباه وارد کرده باشید.");
+
+                    var result = await _signInManager.PasswordSignInAsync(userName: Input.Email, password: Input.Password, isPersistent: Input.RememberMe, lockoutOnFailure: true);
+                    if (result.Succeeded)
+                    {
+                        if (string.IsNullOrEmpty(returnUrl))
+                        {
+                            var applicantInfo = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(user.Id));
+                            if (applicantInfo != null && applicantInfo.IsCompleted)
+                                return RedirectToAction("Review", "Form");
+                            else
+                                return RedirectToAction("Index", "Form");
+                        }
+                        else
+                            return LocalRedirect(returnUrl);
+                    }
+                    else if (result.RequiresTwoFactor)
+                    {
+                        return RedirectToAction("LoginWith2fa", new { Input.RememberMe });
+                    }
+                    else if (result.IsLockedOut)
+                    {
+                        ModelState.AddModelError(string.Empty, $"به دلیل تلاش های نا موفق شما برای ورود به سیستم تا {user.LockoutEnd.Value.Minute} دقیقه دیگر حساب شما مسدود است");
+                    }
+                    else
+                    {
+                        if (!await _userManager.IsEmailConfirmedAsync(user))
+                        {
+                            TempData["msg"] = "حساب کاربری شما فعال نشده است. |danger";
+                            return RedirectToAction(nameof(ResendEmail), new { Email = Input.Email });
+                        }
+                        ModelState.AddModelError(string.Empty, "خطای ورود به سیستم! ایمیل یا کلمه عبور را اشتباه وارد کرده باشید.");
+                    }
                 }
             }
             return View();
@@ -113,7 +138,8 @@ namespace Hanyco.Coop.Controllers
                         Firstname = Input.Firstname,
                         Lastname = Input.Lastname,
                         RegisterDate = DateTime.Now,
-                        Email = Input.Email
+                        Email = Input.Email,
+                        IsBlocked = false
                     };
 
                     Input.Password = Input.Password.PersianToEnglish();

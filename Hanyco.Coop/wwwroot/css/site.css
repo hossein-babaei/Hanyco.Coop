@@ -178,6 +178,10 @@ main > div > div {
             background-color: #5a1210;
         }
 
+.uk-notification-message {
+    font-size: 0.95rem
+}
+
 .uk-button-text::before {
     border-color: #761d1b
 }
@@ -230,5 +234,11 @@ main > div > div {
     #content-wrapper {
         margin: 25px 0;
         padding: 15px
+    }
+}
+
+@media(max-width:500px) {
+    .uk-navbar-item {
+        padding: 0 10px
     }
 }

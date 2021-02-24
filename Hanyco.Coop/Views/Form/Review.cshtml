@@ -33,7 +33,7 @@
 }
 
 <div id="content-wrapper">
-    <h1 class="uk-text-center uk-h4 uk-text-bold">اطلاعات ثبت شده توسط شما</h1>
+    <h1 class="uk-text-center uk-h4 uk-text-bold">اطلاعات ثبت شده توسط شما <span class="sm">(آخرین ویرایش: <span dir="ltr">@Model.LastEdit.ToShortDateTimeString()</span>)</span></h1>
     <hr />
     <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-3@s uk-child-width-1-5@m" data-uk-grid>
         <div>
@@ -294,10 +294,10 @@
         <div>
             <label asp-for="PossibilityOfGuarantee" class="uk-form-label"></label>
             <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee[]" value="افراد حقیقی" @if (Model.PossibilityOfGuarantee.Contains("افراد حقیقی")) { <text> checked</text> }> افراد حقیقی</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee[]" value="افراد حقوقی" @if (Model.PossibilityOfGuarantee.Contains("افراد حقوقی")) { <text> checked</text> }> افراد حقوقی</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee[]" value="چک" @if (Model.PossibilityOfGuarantee.Contains("چک")) { <text> checked</text> }> چک</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee[]" value="سفته" @if (Model.PossibilityOfGuarantee.Contains("سفته")) { <text> checked</text> }> سفته</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee[]" value="افراد حقیقی" @if (Model.PossibilityOfGuarantee.Contains("افراد حقیقی")) { <text> checked</text> }> افراد حقیقی</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee[]" value="افراد حقوقی" @if (Model.PossibilityOfGuarantee.Contains("افراد حقوقی")) { <text> checked</text> }> افراد حقوقی</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee[]" value="چک" @if (Model.PossibilityOfGuarantee.Contains("چک")) { <text> checked</text> }> چک</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee[]" value="سفته" @if (Model.PossibilityOfGuarantee.Contains("سفته")) { <text> checked</text> }> سفته</label>
             </div>
         </div>
         <div class="uk-width-1-3@m">
@@ -321,13 +321,13 @@
         <div>
             <label asp-for="DrivingLicense" class="uk-form-label"></label>
             <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="خیر" @if (Model.DrivingLicense.Contains("خیر")) { <text> checked</text> }> خیر</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="موتور سیکلت" @if (Model.DrivingLicense.Contains("موتور سیکلت")) { <text> checked</text> }> موتور سیکلت</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="پایه یک" @if (Model.DrivingLicense.Contains("پایه یک")) { <text> checked</text> }> پایه یک</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="پایه دو" @if (Model.DrivingLicense.Contains("پایه دو")) { <text> checked</text> }> پایه دو</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="لیفتراک" @if (Model.DrivingLicense.Contains("لیفتراک")) { <text> checked</text> }> لیفتراک</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="جرثقیل" @if (Model.DrivingLicense.Contains("جرثقیل")) { <text> checked</text> }> جرثقیل</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="ماشین آلات راه سازی" @if (Model.DrivingLicense.Contains("ماشین آلات راه سازی")) { <text> checked</text> }> ماشین آلات راه سازی</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="خیر" @if (Model.DrivingLicense.Contains("خیر")) { <text> checked</text> }> خیر</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="موتور سیکلت" @if (Model.DrivingLicense.Contains("موتور سیکلت")) { <text> checked</text> }> موتور سیکلت</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="پایه یک" @if (Model.DrivingLicense.Contains("پایه یک")) { <text> checked</text> }> پایه یک</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="پایه دو" @if (Model.DrivingLicense.Contains("پایه دو")) { <text> checked</text> }> پایه دو</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="لیفتراک" @if (Model.DrivingLicense.Contains("لیفتراک")) { <text> checked</text> }> لیفتراک</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="جرثقیل" @if (Model.DrivingLicense.Contains("جرثقیل")) { <text> checked</text> }> جرثقیل</label>
+                <label><input onclick="return false;" class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="ماشین آلات راه سازی" @if (Model.DrivingLicense.Contains("ماشین آلات راه سازی")) { <text> checked</text> }> ماشین آلات راه سازی</label>
             </div>
         </div>
     </div>

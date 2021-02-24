@@ -44,6 +44,8 @@ namespace Hanyco.Coop
                 options.Password.RequireLowercase = true;
                 options.Password.RequireNonAlphanumeric = false;
                 options.User.RequireUniqueEmail = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = System.TimeSpan.FromMinutes(5);
             }).AddEntityFrameworkStores<ApplicationDbContext>();
 
             services.AddControllersWithViews();

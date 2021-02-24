@@ -1,26 +1,23 @@
-﻿@using Microsoft.AspNetCore.Identity
-@inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
 
-<ul class="navbar-nav">
-@if (SignInManager.IsSignedIn(User))
+@if (User.Identity.IsAuthenticated)
 {
-    <li class="nav-item">
-        <a  class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity.Name!</a>
-    </li>
-    <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button  type="submit" class="nav-link btn btn-link text-dark">Logout</button>
-        </form>
-    </li>
+    var fullName = HttpContextAccessor.HttpContext.Session.GetString("Name");
+
+    <div class="uk-navbar-item">
+        <a class="uk-button uk-button-primary uk-button-small uk-border-rounded" asp-action="Review" asp-controller="Form">
+            <span class="uk-visible@s">@fullName</span>
+            <span class="uk-hidden@s" data-uk-icon="user"></span>
+        </a>
+    </div>
+    <div class="uk-navbar-item">
+        <a class="uk-button uk-button-secondary uk-button-small uk-border-rounded" asp-action="Logout" data-uk-icon="sign-out"></a>
+    </div>
 }
 else
 {
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
-    </li>
+    <div class="uk-navbar-item">
+        <a class="uk-button uk-button-secondary uk-button-small uk-border-rounded" asp-action="Login">ورود</a>
+    </div>
 }
-</ul>

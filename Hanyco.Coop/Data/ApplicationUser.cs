@@ -16,6 +16,10 @@ namespace Hanyco.Coop.Data
 
         public DateTime RegisterDate { get; set; } = DateTime.Now;
 
+        public bool IsBlocked { get; set; } = false;
+
+        public string BlockReason { get; set; }
+
         public ApplicantInfo ApplicantInfo { get; set; }
     }
 }

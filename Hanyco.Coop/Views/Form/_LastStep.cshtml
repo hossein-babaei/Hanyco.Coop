@@ -67,13 +67,13 @@
         <div>
             <label asp-for="DrivingLicense" class="uk-form-label"></label>
             <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="خیر" @if (Model.DrivingLicense.Contains("خیر")) { <text> checked</text> }> خیر</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="موتور سیکلت" @if (Model.DrivingLicense.Contains("موتور سیکلت")) { <text> checked</text> }> موتور سیکلت</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="پایه یک" @if (Model.DrivingLicense.Contains("پایه یک")) { <text> checked</text> }> پایه یک</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="پایه دو" @if (Model.DrivingLicense.Contains("پایه دو")) { <text> checked</text> }> پایه دو</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="لیفتراک" @if (Model.DrivingLicense.Contains("لیفتراک")) { <text> checked</text> }> لیفتراک</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="جرثقیل" @if (Model.DrivingLicense.Contains("جرثقیل")) { <text> checked</text> }> جرثقیل</label>
-                <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="DrivingLicense[]" value="ماشین آلات راه سازی" @if (Model.DrivingLicense.Contains("ماشین آلات راه سازی")) { <text> checked</text> }> ماشین آلات راه سازی</label>
+                <label><input class="uk-checkbox uk-border-rounded DrivingLicense" type="checkbox" name="DrivingLicense[]" value="خیر" @if (Model.DrivingLicense.Contains("خیر")) { <text> checked</text> }> خیر</label>
+                <label><input class="uk-checkbox uk-border-rounded DrivingLicense" type="checkbox" name="DrivingLicense[]" value="موتور سیکلت" @if (Model.DrivingLicense.Contains("موتور سیکلت")) { <text> checked</text> }> موتور سیکلت</label>
+                <label><input class="uk-checkbox uk-border-rounded DrivingLicense" type="checkbox" name="DrivingLicense[]" value="پایه یک" @if (Model.DrivingLicense.Contains("پایه یک")) { <text> checked</text> }> پایه یک</label>
+                <label><input class="uk-checkbox uk-border-rounded DrivingLicense" type="checkbox" name="DrivingLicense[]" value="پایه دو" @if (Model.DrivingLicense.Contains("پایه دو")) { <text> checked</text> }> پایه دو</label>
+                <label><input class="uk-checkbox uk-border-rounded DrivingLicense" type="checkbox" name="DrivingLicense[]" value="لیفتراک" @if (Model.DrivingLicense.Contains("لیفتراک")) { <text> checked</text> }> لیفتراک</label>
+                <label><input class="uk-checkbox uk-border-rounded DrivingLicense" type="checkbox" name="DrivingLicense[]" value="جرثقیل" @if (Model.DrivingLicense.Contains("جرثقیل")) { <text> checked</text> }> جرثقیل</label>
+                <label><input class="uk-checkbox uk-border-rounded DrivingLicense" type="checkbox" name="DrivingLicense[]" value="ماشین آلات راه سازی" @if (Model.DrivingLicense.Contains("ماشین آلات راه سازی")) { <text> checked</text> }> ماشین آلات راه سازی</label>
             </div>
             <span asp-validation-for="DrivingLicense" class="uk-text-danger"></span>
         </div>

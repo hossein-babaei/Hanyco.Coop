@@ -113,6 +113,14 @@ function getStepContent(step) {
             if (hasForm) {
                 parseValidator(page + ' form');
             }
+            if (step == 7) {
+                if ($('input.DrivingLicense').not('input.DrivingLicense[value="خیر"]').is(':checked')) {
+                    $('input.DrivingLicense[value="خیر"]').attr('disabled', true);
+                }
+                if ($('input.DrivingLicense[value="خیر"]').is(':checked')) {
+                    $('input.DrivingLicense').not('input.DrivingLicense[value="خیر"]').attr('disabled', true);
+                }
+            }
             preloader();
         }
     });
@@ -213,7 +221,7 @@ function getCreateForm(action) {
     $.ajax({
         type: 'GET',
         url: action,
-        data: { },
+        data: {},
         dataType: 'html',
         beforeSend: function () {
             preloader();
@@ -403,5 +411,23 @@ $(document).ready(function () {
 
     if ($(page).data('step') > 0) {
         getStepContent($(page).data('step'));
+    }
+});
+
+$(document).on('change', 'input.DrivingLicense', function () {
+    if ($(this).val() == 'خیر') {
+        if (this.checked) {
+            $('input.DrivingLicense').not(this).attr('disabled', true);
+        } else {
+            $('input.DrivingLicense').not(this).attr('disabled', false);
+        }
+    } else {
+        if (this.checked) {
+            $('input.DrivingLicense[value="خیر"]').attr('disabled', true);
+        } else {
+            if (!$('input.DrivingLicense').not('input.DrivingLicense[value="خیر"]').is(':checked')) {
+                $('input.DrivingLicense[value="خیر"]').attr('disabled', false);
+            }
+        }
     }
 });

@@ -158,8 +158,8 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("RequestedSalary")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("RequestedSalary")
+                        .HasColumnType("float");
 
                     b.Property<string>("SpecialDisease")
                         .HasColumnType("nvarchar(max)");
@@ -433,10 +433,8 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("Salary")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<double>("Salary")
+                        .HasColumnType("float");
 
                     b.Property<string>("Tel")
                         .HasMaxLength(50)
@@ -664,9 +662,15 @@ namespace Hanyco.Coop.Data.Migrations
                 {
                     b.HasBaseType("Microsoft.AspNetCore.Identity.IdentityUser");
 
+                    b.Property<string>("BlockReason")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Firstname")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
+
+                    b.Property<bool>("IsBlocked")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Lastname")
                         .HasMaxLength(128)
@@ -726,13 +730,13 @@ namespace Hanyco.Coop.Data.Migrations
             modelBuilder.Entity("Hanyco.Coop.Data.EducationInfo", b =>
                 {
                     b.HasOne("Hanyco.Coop.Data.AcademicOrientation", "AcademicOrientation")
-                        .WithMany()
+                        .WithMany("EducationInfos")
                         .HasForeignKey("AcademicOrientationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Hanyco.Coop.Data.FieldOfStudy", "FieldOfStudy")
-                        .WithMany()
+                        .WithMany("EducationInfos")
                         .HasForeignKey("FieldOfStudyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -845,6 +849,11 @@ namespace Hanyco.Coop.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Hanyco.Coop.Data.AcademicOrientation", b =>
+                {
+                    b.Navigation("EducationInfos");
+                });
+
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicantInfo", b =>
                 {
                     b.Navigation("EducationInfos");
@@ -866,6 +875,8 @@ namespace Hanyco.Coop.Data.Migrations
             modelBuilder.Entity("Hanyco.Coop.Data.FieldOfStudy", b =>
                 {
                     b.Navigation("AcademicOrientations");
+
+                    b.Navigation("EducationInfos");
                 });
 
             modelBuilder.Entity("Hanyco.Coop.Data.State", b =>

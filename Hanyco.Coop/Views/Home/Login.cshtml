@@ -3,7 +3,9 @@
 <div class="uk-card uk-card-default uk-card-body uk-border-rounded">
     <h3 class="uk-card-title">جهت ورود به سیستم ایمیل و کلمه عبور خود را وارد نمائید.</h3>
     <hr />
-    <form id="auth-form" asp-action="login" method="post" class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+    <form id="auth-form" asp-action="login" method="post" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+
+        <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
         <input name="returnUrl" type="hidden" value="@ViewBag.returnUrl" />
         <div>
             <label asp-for="Email" class="uk-form-label"></label>
@@ -23,6 +25,9 @@
         </div>
         <div>
             <button class="uk-button uk-button-primary uk-border-rounded">ورود</button>
+        </div>
+        <div>
+            <p>اگر حساب کاربری ندارید، می توانید از <a class="uk-button uk-button-text lg" asp-action="Register">ایـنجـا</a> ثبت نام کنید.</p>
         </div>
     </form>
 </div>

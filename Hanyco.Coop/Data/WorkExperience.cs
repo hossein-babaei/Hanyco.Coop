@@ -20,8 +20,7 @@ namespace Hanyco.Coop.Data
 
         [Display(Name = "آخرین حقوق دریافتی (ریال)")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
-        public string Salary { get; set; }
+        public double Salary { get; set; }
 
         [Display(Name = "مدت اشتغال به ماه")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]

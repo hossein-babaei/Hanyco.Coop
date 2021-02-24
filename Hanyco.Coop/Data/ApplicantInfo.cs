@@ -83,7 +83,7 @@ namespace Hanyco.Coop.Data
         public string DrivingLicense { get; set; }
         public string DetentionHistory { get; set; }
         public string NgoMembershipHistory { get; set; }
-        public string RequestedSalary { get; set; }
+        public double RequestedSalary { get; set; }
         public string FamiliarPeopleNames { get; set; }
 
         public bool IsCompleted { get; set; } = false;
