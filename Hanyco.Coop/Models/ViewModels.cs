@@ -92,6 +92,8 @@ namespace Hanyco.Coop.Models
 
         public bool IsCompleted { get; set; }
 
+        public int ApplicantStatus { get; set; }
+
         public ICollection<FamilyInformation> FamilyInformation { get; set; }
         public ICollection<EducationInfo> EducationInfos { get; set; }
         public ICollection<WorkExperience> WorkExperiences { get; set; }

@@ -56,6 +56,9 @@ namespace Hanyco.Coop.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ApplicantStatus")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Birth")
                         .HasColumnType("datetime2");
 

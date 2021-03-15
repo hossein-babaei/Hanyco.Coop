@@ -86,6 +86,7 @@ namespace Hanyco.Coop.Data
         public double RequestedSalary { get; set; }
         public string FamiliarPeopleNames { get; set; }
 
+        public int ApplicantStatus { get; set; } = 0;
         public bool IsCompleted { get; set; } = false;
         public DateTime LastEdit { get; set; } = DateTime.Now;
         public DateTime LastSeen { get; set; } = DateTime.Now;
