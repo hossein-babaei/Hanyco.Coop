@@ -11,8 +11,34 @@
 <div id="content-wrapper" data-step="@if (ViewBag.step != null) { <text>@ViewBag.step</text> } else { <text>0</text> }">
     <h1 class="uk-text-center uk-h4 uk-text-bold">همکاری با هامون نایزه</h1>
     <hr />
-    <form autocomplete="off">
+    <form autocomplete="off" enctype="multipart/form-data">
         <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@s uk-child-width-1-4@m" data-uk-grid>
+            <div>
+                <label class="uk-form-label">انتخاب تصویر پرسنلی</label>
+                <input type="file" name="files" id="imageUploadBox" multiple asp-for="PersonnelImage" class="uk-form-controls" />
+            </div>
+            <div>
+                <label class="uk-form-label"></label>
+                @{
+                    string sourceImage = @"\img\Female.jpg";
+                    if (Model.Gender.Equals("آقا"))
+                    {
+                        sourceImage = @"\img\Male.jpg";
+                    }
+                }
+                <img src="@sourceImage" id="personnelImageBox" style="object-fit:cover;width:100px;" />
+            </div>
+
+            <div></div>
+            <div></div>
+            <div>
+                <label asp-for="Gender" class="uk-form-label"></label>
+                <select asp-for="Gender" class="uk-select uk-border-rounded" id="Gender">
+                    <!option @if (Model.Gender.Equals("آقا")) { <text> selected="selected" </text> } value="آقا">آقا</!option>
+                    <!option @if (Model.Gender.Equals("خانم")) { <text> selected="selected" </text> } value="خانم">خانم</!option>
+                </select>
+                <span asp-validation-for="Gender" class="uk-text-danger"></span>
+            </div>
             <div>
                 <label asp-for="Firstname" class="uk-form-label"></label>
                 <input asp-for="Firstname" class="uk-input uk-border-rounded" />
@@ -28,14 +54,7 @@
                 <input asp-for="FatherName" class="uk-input uk-border-rounded" />
                 <span asp-validation-for="FatherName" class="uk-text-danger"></span>
             </div>
-            <div>
-                <label asp-for="Gender" class="uk-form-label"></label>
-                <select asp-for="Gender" class="uk-select uk-border-rounded">
-                    <!option @if (Model.Gender.Equals("آقا")) { <text> selected="selected" </text> } value="آقا">آقا</!option>
-                    <!option @if (Model.Gender.Equals("خانم")) { <text> selected="selected" </text> } value="خانم">خانم</!option>
-                </select>
-                <span asp-validation-for="Gender" class="uk-text-danger"></span>
-            </div>
+
             <div>
                 <label asp-for="Birthday" class="uk-form-label"></label>
                 <input asp-for="Birthday" dir="ltr" class="uk-input uk-border-rounded date-picker" readonly />
@@ -149,6 +168,8 @@
                 </select>
                 <span asp-validation-for="CityId" class="uk-text-danger"></span>
             </div>
+
+
             <div class="uk-width-1-1">
                 <label asp-for="Address" class="uk-form-label"></label>
                 <input asp-for="Address" class="uk-input uk-border-rounded" />
@@ -194,4 +215,37 @@
     <environment exclude="Development">
         <script src="~/js/form.min.js" asp-append-version="true"></script>
     </environment>
+    <script type="text/javascript">
+
+        function readURL(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+
+                reader.onload = function (e) {
+                    $('#personnelImageBox').attr('src', e.target.result);
+                }
+
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        function changeAvatar() {
+            if (document.getElementById("imageUploadBox").files.length == 0) {
+                if ($('#Gender').val() == 'آقا')
+                    $('#personnelImageBox').attr('src', "/img/Male.jpg");
+                else
+                    $('#personnelImageBox').attr('src', "/img/Female.jpg");
+            }
+        }
+
+
+        $("#imageUploadBox").change(function () {
+            readURL(this);
+        });
+        $("#Gender").change(function () {
+            changeAvatar(this);
+        });
+
+
+
+    </script>
 }

@@ -145,6 +145,9 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<string>("NgoMembershipHistory")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PersonnelImage")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Phonenumber")
                         .IsRequired()
                         .HasMaxLength(11)

@@ -3,12 +3,14 @@ using Hanyco.Coop.Models;
 using Helpers;
 using MD.PersianDateTime.Standard;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -20,12 +22,14 @@ namespace Hanyco.Coop.Controllers
         private readonly ApplicationDbContext db;
         private readonly IEmailSender _emailSender;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public FormController(ApplicationDbContext context, IEmailSender emailSender, UserManager<ApplicationUser> userManager)
+        public FormController(ApplicationDbContext context, IEmailSender emailSender, UserManager<ApplicationUser> userManager, IWebHostEnvironment webHostEnvironment)
         {
             db = context;
             _emailSender = emailSender;
             _userManager = userManager;
+            _webHostEnvironment = webHostEnvironment;
         }
 
         [Route("{controller}/{action}/{step?}")]
@@ -67,6 +71,8 @@ namespace Hanyco.Coop.Controllers
                 model.CityId = data.CityId;
                 model.BirthStateId = data.BirthStateId;
                 model.StateId = data.StateId;
+                model.PersonnelImage = data.PersonnelImage;
+
             }
 
             var stateIds = new List<int> { model.StateId.Value, model.BirthStateId.Value };
@@ -122,12 +128,17 @@ namespace Hanyco.Coop.Controllers
                 i.CityId = s.CityId.Value;
                 i.StateId = s.StateId.Value;
                 i.BirthStateId = s.BirthStateId.Value;
+                if (HttpContext.Request.Form.Files != null && HttpContext.Request.Form.Files.Count > 0)
+                {
+                    Helpers.ImageFileHelper.Delete(_webHostEnvironment.WebRootPath, i.PersonnelImage);
+                    i.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, HttpContext.Request.Form.Files);
+                }
 
                 db.Update(i);
             }
             else
             {
-                db.Add(new ApplicantInfo
+                ApplicantInfo applicantInfo = new ApplicantInfo
                 {
                     Address = s.Address,
                     Birth = new PersianDateTime(Convert.ToInt32(birth[0]), Convert.ToInt32(birth[1]), Convert.ToInt32(birth[2])).ToDateTime(),
@@ -149,7 +160,11 @@ namespace Hanyco.Coop.Controllers
                     UserId = _userManager.GetUserId(User),
                     BirthStateId = s.BirthStateId.Value,
                     StateId = s.StateId.Value
-                });
+                };
+
+                applicantInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, HttpContext.Request.Form.Files);
+
+                db.Add(applicantInfo);
             }
 
             try
@@ -197,13 +212,14 @@ namespace Hanyco.Coop.Controllers
             }
 
             var form = await db.ApplicantInfo.FindAsync(l.Id);
-            if (form == null) 
+            if (form == null)
             {
                 TempData["msg"] = "عملیات با خطا مواجه شد. لطفا دوباره وارد شوید. |danger";
                 return RedirectToAction("Index", new { step = 7 });
             }
 
-            if (l.DrivingLicense.Length == 0) {
+            if (l.DrivingLicense.Length == 0)
+            {
                 TempData["msg"] = "عملیات با خطا مواجه شد. لطفا یکی از گزینه های گواهینامه را انتخاب نمائید. |danger";
                 return RedirectToAction("Index", new { step = 7 });
             }

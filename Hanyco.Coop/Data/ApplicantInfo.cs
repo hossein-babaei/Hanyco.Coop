@@ -71,6 +71,8 @@ namespace Hanyco.Coop.Data
         public int CityId { get; set; }
         public City City { get; set; }
 
+        public String PersonnelImage { get; set; }
+
         [Required]
         public string Address { get; set; }
 

@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <Folder Include="Views\Form\Edit\" />
+    <Folder Include="wwwroot\img\personnelImage\" />
   </ItemGroup>
 
 </Project>

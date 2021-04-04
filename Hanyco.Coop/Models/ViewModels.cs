@@ -52,6 +52,9 @@ namespace Hanyco.Coop.Models
         [Display(Name = "شهر")]
         public string City { get; set; }
 
+        [Display(Name = "تصویر")]
+        public string PersonnelImage { get; set; }
+
         [Display(Name = "آدرس")]
         public string Address { get; set; }
 
@@ -179,6 +182,9 @@ namespace Hanyco.Coop.Models
         [Display(Name = "شهر")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         public int? CityId { get; set; }
+        
+        [Display(Name = "تصویر")]
+        public string PersonnelImage { get; set; }
 
         [Display(Name = "آدرس")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
