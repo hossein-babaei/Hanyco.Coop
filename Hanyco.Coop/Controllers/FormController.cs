@@ -4,6 +4,7 @@ using Helpers;
 using MD.PersianDateTime.Standard;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -50,6 +51,7 @@ namespace Hanyco.Coop.Controllers
                 model.MilitaryServiceStatus = "خدمت کرده است";
                 model.BirthStateId = states.First().Id;
                 model.StateId = states.First().Id;
+                model.PersonnelImage = user.PersonnelImage;
             }
             else
             {
@@ -71,7 +73,7 @@ namespace Hanyco.Coop.Controllers
                 model.CityId = data.CityId;
                 model.BirthStateId = data.BirthStateId;
                 model.StateId = data.StateId;
-                model.PersonnelImage = data.PersonnelImage;
+                model.PersonnelImage = user.PersonnelImage;
 
             }
 
@@ -87,6 +89,32 @@ namespace Hanyco.Coop.Controllers
                 return PartialView("_FirstStep", model);
             else
                 return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UploadPersonnelPic(IFormFile file)
+        {
+            if (file == null)
+                return StatusCode(500);
+
+            string userId = _userManager.GetUserId(User);
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (!string.IsNullOrEmpty(user.PersonnelImage))
+                Helpers.ImageFileHelper.Delete(_webHostEnvironment.WebRootPath, user.PersonnelImage);
+
+            var uploadResult = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, file, userId);
+
+            if (string.IsNullOrEmpty(uploadResult))
+                return StatusCode(500);
+            else
+                user.PersonnelImage = uploadResult;
+
+            var updateResult = await _userManager.UpdateAsync(user);
+            if (updateResult.Succeeded)
+                return Ok();
+
+            return StatusCode(500);
         }
 
         [HttpPost]
@@ -128,11 +156,11 @@ namespace Hanyco.Coop.Controllers
                 i.CityId = s.CityId.Value;
                 i.StateId = s.StateId.Value;
                 i.BirthStateId = s.BirthStateId.Value;
-                if (HttpContext.Request.Form.Files != null && HttpContext.Request.Form.Files.Count > 0)
-                {
-                    Helpers.ImageFileHelper.Delete(_webHostEnvironment.WebRootPath, i.PersonnelImage);
-                    i.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, HttpContext.Request.Form.Files);
-                }
+                //if (HttpContext.Request.Form.Files != null && HttpContext.Request.Form.Files.Count > 0)
+                //{
+                //    Helpers.ImageFileHelper.Delete(_webHostEnvironment.WebRootPath, i.PersonnelImage);
+                //    i.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, HttpContext.Request.Form.Files);
+                //}
 
                 db.Update(i);
             }
@@ -162,7 +190,7 @@ namespace Hanyco.Coop.Controllers
                     StateId = s.StateId.Value
                 };
 
-                applicantInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, HttpContext.Request.Form.Files);
+                //applicantInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, HttpContext.Request.Form.Files);
 
                 db.Add(applicantInfo);
             }

@@ -8,16 +8,16 @@
     <script>
         function submitForm() {
             var form = $('#auth-form');
-            var email = form.find('#Email').val();
-            if (email != '') {
+            var mobile = form.find('#PhoneNumber').val();
+            if ($.trim(mobile) != '') {
                 var isValid = form.valid();
                 if (isValid == true) {
-                    $('#confirm-modal #mail').text(email);
+                    $('#confirm-modal #mobile').text(mobile);
                     UIkit.modal('#confirm-modal').show();
                 }
             } else {
-                UIkit.notification({ message: 'لطفا ایمیل خود را وارد کنید.', status: 'danger', pos: 'bottom-left', timeout: 5000 });
-                $('#Email').focus();
+                UIkit.notification({ message: 'لطفا شماره تلفن همراه خود را وارد کنید.', status: 'danger', pos: 'bottom-left', timeout: 5000 });
+                $('#PhoneNumber').focus();
             }
         }
         function submitFunc() {
@@ -48,9 +48,9 @@
             <span asp-validation-for="Lastname" class="uk-text-danger"></span>
         </div>
         <div class="uk-width-1-1">
-            <label asp-for="Email" class="uk-form-label"></label>
-            <input asp-for="Email" dir="ltr" class="uk-input uk-border-rounded" />
-            <span asp-validation-for="Email" class="uk-text-danger"></span>
+            <label asp-for="PhoneNumber" class="uk-form-label"></label>
+            <input asp-for="PhoneNumber" maxlength="11" dir="ltr" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="PhoneNumber" class="uk-text-danger"></span>
         </div>
         <div>
             <label asp-for="Password" class="uk-form-label"></label>
@@ -77,7 +77,7 @@
         <button onclick="submitForm()" class="uk-button uk-button-primary uk-border-rounded">ثبت نام</button>
     </div>
     <div class="uk-margin-medium-top">
-        جهت ارسال مجدد لینک فعالسازی <a class="uk-button uk-button-text lg" asp-action="ResendEmail">اینجا کلیک کنید</a>.
+        جهت ارسال مجدد کد فعالسازی <a class="uk-button uk-button-text lg" asp-action="SendNewCode">اینجا کلیک کنید</a>.
     </div>
     <div class="uk-margin-small-top">
         اگر قبلا ثبت نام کرده اید، می توانید از <a class="uk-button uk-button-text lg" asp-action="Login">ایـنجا</a> وارد حساب خود شوید.
@@ -85,8 +85,8 @@
 </div>
 <div id="confirm-modal" class="uk-flex-top" uk-modal>
     <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical rad-ten">
-        <h4>در مرحله بعدی ثبت نام یک ایمیل حاوی لینک فعالسازی برای <span id="mail" class="uk-text-bold"></span> ارسال می شود.</h4>
-        <p class="uk-text-danger uk-text-bold">آیا از صحت ایمیل وارد شده اطمینان دارید؟</p>
+        <h4>در مرحله بعدی ثبت نام یک پیامک حاوی کد فعالسازی برای <span id="mobile" class="uk-text-bold"></span> ارسال می شود.</h4>
+        <p class="uk-text-danger uk-text-bold">آیا از صحت شماره تلفن همراه وارد شده اطمینان دارید؟</p>
         <div class="uk-modal-footer uk-text-center">
             <button class="uk-button uk-button-primary uk-border-rounded" onclick="submitFunc()" type="button">بلی</button>
             <button class="uk-button uk-button-secondary uk-border-rounded uk-modal-close" type="button">خیر</button>

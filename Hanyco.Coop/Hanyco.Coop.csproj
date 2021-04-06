@@ -23,11 +23,12 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="5.0.2" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="5.0.2" />
     <PackageReference Include="reCAPTCHA.AspNetCore" Version="3.0.3" />
+    <PackageReference Include="SmsIrRestfulNetCore" Version="1.1.4" />
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="Views\Form\Edit\" />
-    <Folder Include="wwwroot\img\personnelImage\" />
+    <Folder Include="wwwroot\img\personnel-image\" />
   </ItemGroup>
 
 </Project>

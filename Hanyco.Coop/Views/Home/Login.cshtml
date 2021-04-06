@@ -1,16 +1,16 @@
 ﻿@model LoginVM
 
 <div class="uk-card uk-card-default uk-card-body uk-border-rounded">
-    <h3 class="uk-card-title">جهت ورود به سیستم ایمیل و کلمه عبور خود را وارد نمائید.</h3>
+    <h3 class="uk-card-title">جهت ورود به سیستم شماره تلفن همراه و کلمه عبور خود را وارد نمائید.</h3>
     <hr />
     <form id="auth-form" asp-action="login" method="post" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
 
         <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
         <input name="returnUrl" type="hidden" value="@ViewBag.returnUrl" />
         <div>
-            <label asp-for="Email" class="uk-form-label"></label>
-            <input asp-for="Email" dir="ltr" class="uk-input uk-border-rounded" />
-            <span asp-validation-for="Email" class="uk-text-danger"></span>
+            <label asp-for="PhoneNumber" class="uk-form-label"></label>
+            <input asp-for="PhoneNumber" maxlength="11" dir="ltr" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="PhoneNumber" class="uk-text-danger"></span>
         </div>
         <div>
             <label asp-for="Password" class="uk-form-label"></label>

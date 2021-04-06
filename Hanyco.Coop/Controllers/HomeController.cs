@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using reCAPTCHA.AspNetCore;
+using SmsIrRestfulNetCore;
 using System;
 using System.Diagnostics;
 using System.Text;
@@ -18,6 +20,7 @@ namespace Hanyco.Coop.Controllers
     public class HomeController : Controller
     {
         private readonly IEmailSender _emailSender;
+        private readonly IMemoryCache _memoryCache;
         private readonly IRecaptchaService _recaptcha;
         private readonly ApplicationDbContext db;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -25,12 +28,14 @@ namespace Hanyco.Coop.Controllers
 
         public HomeController(
             IEmailSender emailSender,
+            IMemoryCache memoryCache,
             IRecaptchaService recaptcha,
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager)
         {
             _emailSender = emailSender;
+            _memoryCache = memoryCache;
             _recaptcha = recaptcha;
             db = context;
             _userManager = userManager;
@@ -62,10 +67,10 @@ namespace Hanyco.Coop.Controllers
                 // This doesn't count login failures towards account lockout
                 // To enable password failures to trigger account lockout, set lockoutOnFailure: true
 
-                Input.Password = Input.Password.PersianToEnglish();
-                Input.Email = Input.Email.PersianToEnglish();
+                Input.Password = Input.Password.Trim().PersianToEnglish();
+                Input.PhoneNumber = Input.PhoneNumber.Trim().PersianToEnglish();
 
-                var user = await _userManager.Users.SingleOrDefaultAsync(a => a.Email.Equals(Input.Email));
+                var user = await _userManager.FindByNameAsync(Input.PhoneNumber);
 
                 if (user != null)
                 {
@@ -75,7 +80,7 @@ namespace Hanyco.Coop.Controllers
                         return RedirectToAction("Index");
                     }
 
-                    var result = await _signInManager.PasswordSignInAsync(userName: Input.Email, password: Input.Password, isPersistent: Input.RememberMe, lockoutOnFailure: true);
+                    var result = await _signInManager.PasswordSignInAsync(userName: Input.PhoneNumber, password: Input.Password, isPersistent: Input.RememberMe, lockoutOnFailure: true);
                     if (result.Succeeded)
                     {
                         if (string.IsNullOrEmpty(returnUrl))
@@ -99,10 +104,10 @@ namespace Hanyco.Coop.Controllers
                     }
                     else
                     {
-                        if (!await _userManager.IsEmailConfirmedAsync(user))
+                        if (!await _userManager.IsPhoneNumberConfirmedAsync(user))
                         {
                             TempData["msg"] = "حساب کاربری شما فعال نشده است. |danger";
-                            return RedirectToAction(nameof(ResendEmail), new { Email = Input.Email });
+                            return RedirectToAction(nameof(SendNewCode), new { phoneNumber = Input.PhoneNumber });
                         }
                         ModelState.AddModelError(string.Empty, "خطای ورود به سیستم! ایمیل یا کلمه عبور را اشتباه وارد کرده باشید.");
                     }
@@ -130,41 +135,41 @@ namespace Hanyco.Coop.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    Input.Email = Input.Email.PersianToEnglish();
+                    Input.PhoneNumber = Input.PhoneNumber.Trim().PersianToEnglish();
 
                     var user = new ApplicationUser
                     {
-                        UserName = Input.Email,
+                        UserName = Input.PhoneNumber,
                         Firstname = Input.Firstname,
                         Lastname = Input.Lastname,
                         RegisterDate = DateTime.Now,
-                        Email = Input.Email,
                         IsBlocked = false
                     };
 
-                    Input.Password = Input.Password.PersianToEnglish();
-                    Input.ConfirmPassword = Input.ConfirmPassword.PersianToEnglish();
+                    Input.Password = Input.Password.Trim().PersianToEnglish();
+                    Input.ConfirmPassword = Input.ConfirmPassword.Trim().PersianToEnglish();
                     var result = await _userManager.CreateAsync(user, Input.Password);
                     if (result.Succeeded)
                     {
-                        var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                        var callbackUrl = Url.Action(
-                            "ConfirmEmail", "Home",
-                            values: new { userId = user.Id, code = code, returnUrl = returnUrl },
-                            protocol: Request.Scheme);
+                        var code = await _userManager.GenerateChangePhoneNumberTokenAsync(user, Input.PhoneNumber);
 
-                        await _emailSender.SendEmailAsync(Input.Email, "تایید حساب",
-                            $"<div dir='rtl'>لطفا جهت تایید حساب کاربری خود <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>اینجا را کلیک کنید</a>.</div>");
-
-                        if (_userManager.Options.SignIn.RequireConfirmedAccount)
+                        var token = new Token().GetToken(ConfigurationManager.AppSetting["Sms:Key"], ConfigurationManager.AppSetting["Sms:Secret"]);
+                        var restVerificationCode = new RestVerificationCode()
                         {
-                            return RedirectToAction("RegisterConfirmation", new { email = Input.Email, returnUrl = returnUrl });
+                            Code = code,
+                            MobileNumber = user.PhoneNumber
+                        };
+                        var restVerificationCodeRespone = new VerificationCode().Send(token, restVerificationCode);
+                        if (restVerificationCodeRespone.IsSuccessful)
+                        {
+                            
+                            _memoryCache.Set("PhoneNumber", user.PhoneNumber, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
+                            return RedirectToAction(nameof(ConfirmPhoneNumber));
                         }
                         else
                         {
-                            await _signInManager.SignInAsync(user, isPersistent: false);
-                            return LocalRedirect(returnUrl);
+                            TempData["msg"] = $"{restVerificationCodeRespone.Message} |danger";
+                            return RedirectToAction(nameof(SendNewCode), new { phoneNumber = user.PhoneNumber });
                         }
                     }
                     foreach (var error in result.Errors)
@@ -187,82 +192,93 @@ namespace Hanyco.Coop.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> RegisterConfirmation(string email)
+        public IActionResult ConfirmPhoneNumber()
         {
-            if (email == null)
+            var mobile = _memoryCache.Get("PhoneNumber");
+            if (mobile != null)
             {
-                return RedirectToAction("Index");
-            }
-
-            var user = await _userManager.FindByEmailAsync(email);
-            if (user == null)
-            {
-                return NotFound($"Unable to load user with email '{email}'.");
-            }
-
-            return View();
-        }
-
-        public async Task<IActionResult> ConfirmEmail(string userId, string code)
-        {
-            if (userId == null || code == null)
-            {
-                return RedirectToAction(nameof(Index));
-            }
-
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
-            {
-                return NotFound($"Unable to load user with ID '{userId}'.");
-            }
-
-            code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
-            var result = await _userManager.ConfirmEmailAsync(user, code);
-            if (result.Succeeded)
-            {
-                TempData["msg"] = "حساب شما با موفقیت فعال شد. جهت ادامه وارد شوید. |success";
-                return RedirectToAction(nameof(Login));
+                ViewData["PhoneNumber"] = (string)mobile;
+                return View();
             }
             else
             {
-                TempData["msg"] = "هنگام فعالسازی حساب کاربری شما خطایی رخ داده است. |danger";
-                return RedirectToAction(nameof(ResendEmail));
+                return RedirectToAction("SendNewCode");
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ConfirmPhoneNumber(ConfirmPhoneNumberVM Input)
+        {
+            if (ModelState.IsValid)
+            {
+                Input.Code = Input.Code.Trim().PersianToEnglish();
+                Input.PhoneNumber = Input.PhoneNumber.Trim().PersianToEnglish();
+                var user = await _userManager.FindByNameAsync(Input.PhoneNumber);
+                var result = await _userManager.ChangePhoneNumberAsync(user, user.PhoneNumber, Input.Code);
+                if (result.Succeeded)
+                {
+                    user.ConfirmationDate = DateTime.Now;
+                    await _userManager.UpdateAsync(user);
+                    if (result.Succeeded)
+                    {
+                        TempData["msg"] = "شماره موبایل شما تایید شد. لطفا وارد شوید. |success";
+                        return RedirectToAction("Login");
+                    }
+                    else
+                    {
+                        TempData["msg"] = "عملیات با خطا مواجه شد. خطا در برقراری ارتباط با سرور. |danger";
+                    }
+                }
+                else
+                {
+                    TempData["msg"] = "عملیات با خطا مواجه شد. کد وارد شده صحیح نیست. |danger";
+                }
+            }
+            TempData["msg"] = "درخواست شما غیر مجاز است. |danger";
+
+            var mobile = _memoryCache.Get("PhoneNumber");
+            if (mobile != null)
+            {
+                ViewData["PhoneNumber"] = (string)mobile;
+                return View();
+            }
+            else
+            {
+                return RedirectToAction("SendNewCode");
             }
         }
 
         [HttpGet]
-        public IActionResult ResendEmail(SendNewCodeVM m)
+        public IActionResult SendNewCode(string phoneNumber)
         {
-            return View(m);
+            if (!string.IsNullOrWhiteSpace(phoneNumber))
+            {
+                ViewData["phoneNumber"] = phoneNumber;
+            }
+            return View();
         }
 
         [HttpPost]
-        public async Task<IActionResult> ResendEmailConfirmation(SendNewCodeVM m)
+        public async Task<IActionResult> SendNewCode(SendNewCodeVM Input)
         {
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                return View(m);
+                Input.PhoneNumber = Input.PhoneNumber.Trim().PersianToEnglish();
+                var user = await _userManager.FindByNameAsync(Input.PhoneNumber);
+                if (user != null)
+                {
+                    var code = await _userManager.GenerateChangePhoneNumberTokenAsync(user, user.PhoneNumber);
+
+                    var res = await _smsSender.SendPattern(user.PhoneNumber, code, "activate"); ;
+                    if (res.Equals("ok"))
+                    {
+                        _memoryCache.Set("PhoneNumber", user.PhoneNumber, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
+                        ViewData["PhoneNumber"] = Input.PhoneNumber;
+                        return RedirectToAction(nameof(ConfirmPhoneNumber));
+                    }
+                }
             }
-
-            var user = await _userManager.FindByEmailAsync(m.Email);
-            if (user == null)
-            {
-                ModelState.AddModelError(string.Empty, "Verification email sent. Please check your email.");
-                return View();
-            }
-
-            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-            var callbackUrl = Url.Page(
-                "/Home/ConfirmEmail",
-                pageHandler: null,
-                values: new { userId = user.Id, code = code },
-                protocol: Request.Scheme);
-
-            await _emailSender.SendEmailAsync(m.Email, "تایید حساب",
-                $"<div dir='rtl'>لطفا جهت تایید حساب کاربری خود <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>اینجا را کلیک کنید</a>.</div>");
-
-            TempData["msg"] = "لینک فعالسازی برای شما ارسال شد. لطفا ایمیل خود را بررسی کنید. |success";
+            TempData["msg"] = "درخواست شما غیر مجاز است. |danger";
             return View();
         }
 
@@ -276,7 +292,7 @@ namespace Hanyco.Coop.Controllers
             }
             else
             {
-                return RedirectToAction("Index");
+                return RedirectToAction(nameof(Index));
             }
         }
 
@@ -291,46 +307,41 @@ namespace Hanyco.Coop.Controllers
         {
             if (ModelState.IsValid)
             {
-                Input.Email = Input.Email.PersianToEnglish();
-                var user = await _userManager.FindByEmailAsync(Input.Email);
-                if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
+                Input.PhoneNumber = Input.PhoneNumber.PersianToEnglish();
+                var user = await _userManager.FindByNameAsync(Input.PhoneNumber);
+                if (user == null || !(await _userManager.IsPhoneNumberConfirmedAsync(user)))
                 {
                     // Don't reveal that the user does not exist or is not confirmed
-                    return RedirectToAction("ResetPassword");
+                    return RedirectToAction(nameof(ResetPassword));
                 }
                 var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+                var res = await _smsSender.SendPattern(user.PhoneNumber, code, "reset");
+                if (res.Equals("ok"))
+                {
+                    return RedirectToAction(nameof(ResetPassword));
+                }
 
                 // For more information on how to enable account confirmation and password reset please 
                 // visit https://go.microsoft.com/fwlink/?LinkID=532713
 
-                var callbackUrl = Url.Action(
-                    "ResetPassword", "Home",
-                    values: new { code },
-                    protocol: Request.Scheme);
+                //var callbackUrl = Url.Page(
+                //    "/Account/ResetPassword",
+                //    pageHandler: null,
+                //    values: new { code },
+                //    protocol: Request.Scheme);
 
-                await _emailSender.SendEmailAsync(
-                    Input.Email,
-                    "بازیابی کلمه عبور",
-                    $"<div dir='rtl'>جهت بازیابی کلمه عبور و تنظیم نمودن کلمه عبور جدید <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>اینجا کلیک کنید</a>.</div>");
+                //await _emailSender.SendEmailAsync(
+                //    Input.PhoneNumber,
+                //    "Reset Password",
+                //    $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
             }
             return View();
         }
 
         [HttpGet]
-        public IActionResult ResetPassword(string code = null)
+        public IActionResult ResetPassword()
         {
-            if (code == null)
-            {
-                return BadRequest("A code must be supplied for password reset.");
-            }
-            else
-            {
-                var model = new ResetPasswordVM
-                {
-                    Code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code))
-                };
-                return View(model);
-            }
+            return View();
         }
 
         [HttpPost]
@@ -341,11 +352,11 @@ namespace Hanyco.Coop.Controllers
                 return View();
             }
 
-            Input.Email = Input.Email.PersianToEnglish();
+            Input.PhoneNumber = Input.PhoneNumber.PersianToEnglish();
             Input.Code = Input.Code.PersianToEnglish();
             Input.Password = Input.Password.PersianToEnglish();
 
-            var user = await _userManager.FindByEmailAsync(Input.Email);
+            var user = await _userManager.FindByNameAsync(Input.PhoneNumber);
             if (user == null)
             {
                 // Don't reveal that the user does not exist

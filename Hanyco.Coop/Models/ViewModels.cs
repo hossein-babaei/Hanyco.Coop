@@ -244,10 +244,10 @@ namespace Hanyco.Coop.Models
 
     public class LoginVM
     {
-        [Display(Name = "ایمیل")]
+        [Display(Name = "شماره تلفن همراه")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [EmailAddress(ErrorMessage = "ایمیل وارد شده معتبر نمی باشد.")]
-        public string Email { get; set; }
+        [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
+        public string PhoneNumber { get; set; }
 
         [Display(Name = "کلمه عبور")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
@@ -268,10 +268,10 @@ namespace Hanyco.Coop.Models
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         public string Lastname { get; set; }
 
-        [Display(Name = "ایمیل")]
+        [Display(Name = "شماره تلفن همراه")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [EmailAddress(ErrorMessage = "ایمیل وارد شده معتبر نمی باشد.")]
-        public string Email { get; set; }
+        [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
+        public string PhoneNumber { get; set; }
 
         [Display(Name = "جنسیت")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
@@ -292,18 +292,18 @@ namespace Hanyco.Coop.Models
 
     public class SendNewCodeVM
     {
-        [Display(Name = "ایمیل")]
+        [Display(Name = "شماره تلفن همراه")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [EmailAddress(ErrorMessage = "ایمیل وارد شده معتبر نمی باشد.")]
-        public string Email { get; set; }
+        [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
+        public string PhoneNumber { get; set; }
     }
 
     public class ResetPasswordVM
     {
-        [Display(Name = "ایمیل")]
+        [Display(Name = "شماره تلفن همراه")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [EmailAddress(ErrorMessage = "ایمیل وارد شده معتبر نمی باشد.")]
-        public string Email { get; set; }
+        [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
+        public string PhoneNumber { get; set; }
 
         [Display(Name = "کلمه عبور")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
@@ -317,5 +317,19 @@ namespace Hanyco.Coop.Models
         [Compare("Password", ErrorMessage = "تکرار کلمه عبور با کلمه عبور وارد شده یکسان نیست.")]
         public string ConfirmPassword { get; set; }
         public string Code { get; set; }
+    }
+
+    public class ConfirmPhoneNumberVM
+    {
+        [Display(Name = "کد فعالسازی")]
+        [Required(ErrorMessage = "لطفا کد را وارد نمائید.")]
+        [RegularExpression(@"^[0-9]{6}$", ErrorMessage = "کد وارد شده صحیح نیست.")]
+        public string Code { get; set; }
+
+        [Display(Name = "شماره تلفن همراه")]
+        [Required(ErrorMessage = "لطفا شماره تلفن همراه خود را وارد نمائید.")]
+        [StringLength(11, MinimumLength = 11, ErrorMessage = "شماره تلفن همراه باید 11 رقم باشد.")]
+        [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
+        public string PhoneNumber { get; set; }
     }
 }

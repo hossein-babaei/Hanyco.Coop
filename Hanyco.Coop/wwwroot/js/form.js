@@ -128,7 +128,7 @@ function getStepContent(step) {
 
 function nextStep(currentStep) {
     if (currentStep == 1) {
-        var form = $(page).find('form');
+        var form = $(page).find('#first-form');
         if (form.valid() == true) {
             $.ajax({
                 type: 'POST',
@@ -431,3 +431,62 @@ $(document).on('change', 'input.DrivingLicense', function () {
         }
     }
 });
+
+function readURL(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+
+        reader.onload = function (e) {
+            $('#personnelImageBox').attr('src', e.target.result);
+        }
+
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function changeAvatar() {
+    if ($('#personnelImageBox').data('has-pic') == 0) {
+        if ($('#Gender').val() == 'آقا')
+            $('#personnelImageBox').attr('src', "/img/male.jpg");
+        else
+            $('#personnelImageBox').attr('src', "/img/female.jpg");
+    }
+}
+
+$("#imageUploadBox").change(function () {
+    readURL(this);
+});
+
+$("#Gender").change(function () {
+    changeAvatar(this);
+});
+
+$('#file-form').submit(function (e) {
+    e.preventDefault();
+    preloader();
+    $('#hb-progressbar').removeClass('uk-hidden');
+    var file = $(this).find('#imageUploadBox').val();
+    var formData = new FormData(e.target);
+    formData.append("file", file);
+    ajax = new XMLHttpRequest();
+    ajax.upload.addEventListener("progress", progressHandler, false);
+    ajax.addEventListener("load", completeHandler, false);
+    ajax.addEventListener("error", transferFailed);
+    ajax.open("POST", "/Form/UploadPersonnelPic");
+    ajax.send(formData);
+});
+function progressHandler(event) {
+    var percent = (event.loaded / event.total) * 100;
+    var bar = document.getElementById('hb-progressbar');
+    bar.value = percent;
+}
+function completeHandler() {
+    uiAlert('عملیات موفقیت آمیز بود.', 'success');
+    preloader();
+    $('#hb-progressbar').addClass('uk-hidden');
+}
+function transferFailed() {
+    uiAlert('An error occurred while transferring the file.', 'danger');
+    preloader();
+    $('#hb-progressbar').addClass('uk-hidden');
+}

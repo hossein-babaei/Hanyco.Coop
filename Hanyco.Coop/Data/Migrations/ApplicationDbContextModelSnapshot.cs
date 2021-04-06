@@ -145,9 +145,6 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<string>("NgoMembershipHistory")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PersonnelImage")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("Phonenumber")
                         .IsRequired()
                         .HasMaxLength(11)
@@ -671,6 +668,9 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<string>("BlockReason")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("ConfirmationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Firstname")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
@@ -681,6 +681,9 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<string>("Lastname")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("PersonnelImage")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("RegisterDate")
                         .HasColumnType("datetime2");

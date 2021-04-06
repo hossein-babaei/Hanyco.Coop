@@ -1,25 +1,29 @@
 ﻿using Microsoft.AspNetCore.Http;
 using System;
 using System.IO;
-using System.Linq;
 
 namespace Hanyco.Coop.Helpers
 {
     public static class ImageFileHelper
     {
-        public static string Save(string webRootPath, IFormFileCollection files)
+        public static string Save(string webRootPath, IFormFile file, string fileName = "")
         {
 
             string uploadPath = webRootPath + StaticContent.PersonnelImageFolder;
-            string fileName = Guid.NewGuid().ToString();
-            string extenstion = string.Empty;
-            if (files.Any())
+
+            if (!Directory.Exists(uploadPath))
+                Directory.CreateDirectory(uploadPath);
+
+            if (string.IsNullOrWhiteSpace(fileName)) 
+                fileName = Path.GetRandomFileName();
+
+            if (file != null)
             {
-                extenstion = Path.GetExtension(files[0].FileName);
+                string extenstion = Path.GetExtension(file.FileName);
 
                 using (var fileStream = new FileStream(Path.Combine(uploadPath, fileName + extenstion), FileMode.Create))
                 {
-                    files[0].CopyTo(fileStream);
+                    file.CopyTo(fileStream);
                 }
                 return fileName + extenstion;
             }
