@@ -4,15 +4,12 @@ using Helpers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using reCAPTCHA.AspNetCore;
 using SmsIrRestfulNetCore;
 using System;
 using System.Diagnostics;
-using System.Text;
-using System.Text.Encodings.Web;
 using System.Threading.Tasks;
 
 namespace Hanyco.Coop.Controllers
@@ -83,6 +80,10 @@ namespace Hanyco.Coop.Controllers
                     var result = await _signInManager.PasswordSignInAsync(userName: Input.PhoneNumber, password: Input.Password, isPersistent: Input.RememberMe, lockoutOnFailure: true);
                     if (result.Succeeded)
                     {
+                        if (await _userManager.IsInRoleAsync(user, "Admin"))
+                        {
+                            return RedirectToAction(nameof(Index));
+                        }
                         if (string.IsNullOrEmpty(returnUrl))
                         {
                             var applicantInfo = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(user.Id));
@@ -269,8 +270,14 @@ namespace Hanyco.Coop.Controllers
                 {
                     var code = await _userManager.GenerateChangePhoneNumberTokenAsync(user, user.PhoneNumber);
 
-                    var res = await _smsSender.SendPattern(user.PhoneNumber, code, "activate"); ;
-                    if (res.Equals("ok"))
+                    var token = new Token().GetToken(ConfigurationManager.AppSetting["Sms:Key"], ConfigurationManager.AppSetting["Sms:Secret"]);
+                    var restVerificationCode = new RestVerificationCode()
+                    {
+                        Code = code,
+                        MobileNumber = user.PhoneNumber
+                    };
+                    var restVerificationCodeRespone = new VerificationCode().Send(token, restVerificationCode);
+                    if (restVerificationCodeRespone.IsSuccessful)
                     {
                         _memoryCache.Set("PhoneNumber", user.PhoneNumber, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
                         ViewData["PhoneNumber"] = Input.PhoneNumber;
@@ -315,8 +322,15 @@ namespace Hanyco.Coop.Controllers
                     return RedirectToAction(nameof(ResetPassword));
                 }
                 var code = await _userManager.GeneratePasswordResetTokenAsync(user);
-                var res = await _smsSender.SendPattern(user.PhoneNumber, code, "reset");
-                if (res.Equals("ok"))
+
+                var token = new Token().GetToken(ConfigurationManager.AppSetting["Sms:Key"], ConfigurationManager.AppSetting["Sms:Secret"]);
+                var restVerificationCode = new RestVerificationCode()
+                {
+                    Code = code,
+                    MobileNumber = user.PhoneNumber
+                };
+                var restVerificationCodeRespone = new VerificationCode().Send(token, restVerificationCode);
+                if (restVerificationCodeRespone.IsSuccessful)
                 {
                     return RedirectToAction(nameof(ResetPassword));
                 }

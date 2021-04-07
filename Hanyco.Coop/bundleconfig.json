@@ -16,5 +16,11 @@
     "inputFiles": [
       "wwwroot/js/form.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/admin-form.min.js",
+    "inputFiles": [
+      "wwwroot/js/admin-form.js"
+    ]
   }
 ]

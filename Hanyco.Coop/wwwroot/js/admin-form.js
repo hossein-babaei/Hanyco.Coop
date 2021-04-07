@@ -1,0 +1,312 @@
+﻿const createForm = '#create-form', editForm = '#edit-form';
+
+function readURL(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+
+        reader.onload = function (e) {
+            $('#personnelImageBox').attr('src', e.target.result);
+        }
+
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function changeAvatar() {
+    if ($('#personnelImageBox').data('has-pic') == 0) {
+        if ($('#Gender').val() == 'آقا')
+            $('#personnelImageBox').attr('src', "/img/male.jpg");
+        else
+            $('#personnelImageBox').attr('src', "/img/female.jpg");
+    }
+}
+
+$('#imageUploadBox').change(function () {
+    readURL(this);
+});
+
+$('#Gender').change(function () {
+    changeAvatar(this);
+});
+
+function getdate() {
+    var today = new Date();
+    var h = today.getHours();
+    var m = today.getMinutes();
+    var s = today.getSeconds();
+    if (s < 10) {
+        s = "0" + s;
+    }
+    if (m < 10) {
+        m = "0" + m;
+    }
+    if (h < 10) {
+        h = "0" + h;
+    }
+    $(".main-clock").text(h + ":" + m + ":" + s);
+    setTimeout(function () { getdate() }, 500);
+}
+
+function initializeDatePicker() {
+    $('.date-picker').persianDatepicker({
+        initialValue: true,
+        initialValueType: 'persian',
+        autoClose: true,
+        timePicker: {
+            enabled: false
+        },
+        format: 'YYYY/MM/DD',
+        navigator: {
+            enabled: true,
+            scroll: {
+                "enabled": true
+            },
+            text: {
+                btnNextText: '>',
+                btnPrevText: '<'
+            }
+        },
+        toolbox: {
+            calendarSwitch: {
+                enabled: false
+            }
+        }
+    });
+}
+
+window.history.pushState(null, "", window.location.href);
+window.onpopstate = function () {
+    window.history.pushState(null, "", window.location.href);
+};
+function disableF(e) { if ((e.which || e.keyCode) == 116) e.preventDefault(); };
+$(document).on('contextmenu', function (e) {
+    e.preventDefault();
+});
+
+$(document).ready(function () {
+    $(document).on('keydown', disableF);
+
+    getdate();
+
+    initializeDatePicker();
+});
+
+$(document).on('change', 'input.DrivingLicense', function () {
+    if ($(this).val() == 'خیر') {
+        if (this.checked) {
+            $('input.DrivingLicense').not(this).attr('disabled', true);
+        } else {
+            $('input.DrivingLicense').not(this).attr('disabled', false);
+        }
+    } else {
+        if (this.checked) {
+            $('input.DrivingLicense[value="خیر"]').attr('disabled', true);
+        } else {
+            if (!$('input.DrivingLicense').not('input.DrivingLicense[value="خیر"]').is(':checked')) {
+                $('input.DrivingLicense[value="خیر"]').attr('disabled', false);
+            }
+        }
+    }
+});
+
+function preloader() {
+    $('#preloader').fadeToggle();
+}
+
+function parseValidator(t) {
+    $(t).data('validator', null);
+    $.validator.unobtrusive.parse($(t));
+}
+
+function uiAlert(msg, status) {
+    UIkit.notification.closeAll();
+    UIkit.notification({ message: msg, status: status, pos: 'bottom-right', timeout: 6000 });
+}
+
+function getCities(tag) {
+    $.ajax({
+        type: 'POST',
+        url: '/Form/GetCities',
+        data: { 'stateId': $(tag).val() },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            var appendTag = $(tag).data('append-tag');
+            $(appendTag).html('');
+            $.each(r, function (i, v) {
+                $(appendTag).append('<option value="' + v.id + '">' + v.name + '</option>');
+            })
+        },
+        error: function (e) {
+            uiAlert(e.responseText, 'danger')
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+function getOrientations(tag) {
+    $.ajax({
+        type: 'POST',
+        url: '/Form/GetOrientations',
+        data: { 'fieldId': $(tag).val() },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            var appendTag = $(modal).find('#AcademicOrientationId');
+            $(appendTag).html('');
+            $.each(r, function (i, v) {
+                $(appendTag).append('<option value="' + v.id + '">' + v.name + '</option>');
+            })
+        },
+        error: function (e) {
+            uiAlert(e.responseText, 'danger')
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+function submitFirstStep() {
+    if ($('#first-form').valid() == true) {
+        preloader();
+        $('#first-form').submit();
+    }
+}
+
+function getCreateForm(action) {
+    $.ajax({
+        type: 'GET',
+        url: action,
+        data: {},
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $(modal).html(r);
+            if ($(createForm).find('.date-picker').length > 0) {
+                initializeDatePicker();
+            }
+            parseValidator(createForm);
+            UIkit.modal(modal).show();
+        },
+        error: function (e) {
+            uiAlert(e.responseText, 'danger')
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+function submitCreate(action) {
+    if ($(createForm).valid() == true) {
+        $.ajax({
+            type: 'POST',
+            url: action,
+            data: $(createForm).serialize(),
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $(page).html(r);
+            },
+            error: function (e) {
+                uiAlert(e.responseText, 'danger')
+            },
+            complete: function () {
+                preloader();
+                UIkit.modal(modal).hide();
+            }
+        });
+    }
+}
+
+function getEditForm(id, action) {
+    $.ajax({
+        type: 'GET',
+        url: action,
+        data: { 'id': id },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $(modal).html(r);
+            if ($(editForm).find('.date-picker').length > 0) {
+                initializeDatePicker();
+            }
+            parseValidator(editForm);
+            UIkit.modal(modal).show();
+        },
+        error: function (e) {
+            uiAlert(e.responseText, 'danger')
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+function submitEdit(action) {
+    if ($(editForm).valid() == true) {
+        $.ajax({
+            type: 'POST',
+            url: action,
+            data: $(editForm).serialize(),
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $(page).html(r);
+            },
+            error: function (e) {
+                uiAlert(e.responseText, 'danger')
+            },
+            complete: function () {
+                preloader();
+                UIkit.modal(modal).hide();
+            }
+        });
+    }
+}
+
+function remove(id, action) {
+    $('#delete-modal input').val(id);
+    $('#delete-modal').data('action', action);
+    UIkit.modal('#delete-modal').show();
+}
+
+function submitDelete() {
+    var id = $('#delete-modal input').val();
+    var action = $('#delete-modal').data('action');
+    $.ajax({
+        type: 'POST',
+        url: action,
+        data: { 'id': id },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            uiAlert(r.msg, r.status);
+            $('#tr-' + id).fadeOut(200);
+        },
+        error: function (e) {
+            uiAlert(e.responseText, 'danger')
+        },
+        complete: function () {
+            preloader();
+            UIkit.modal('#delete-modal').hide();
+        }
+    });
+}

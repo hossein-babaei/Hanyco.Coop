@@ -453,11 +453,11 @@ function changeAvatar() {
     }
 }
 
-$("#imageUploadBox").change(function () {
+$('#imageUploadBox').change(function () {
     readURL(this);
 });
 
-$("#Gender").change(function () {
+$('#Gender').change(function () {
     changeAvatar(this);
 });
 
@@ -481,7 +481,7 @@ function progressHandler(event) {
     bar.value = percent;
 }
 function completeHandler() {
-    uiAlert('عملیات موفقیت آمیز بود.', 'success');
+    uiAlert('تصویر شما بارگزاری شد.', 'success');
     preloader();
     $('#hb-progressbar').addClass('uk-hidden');
 }

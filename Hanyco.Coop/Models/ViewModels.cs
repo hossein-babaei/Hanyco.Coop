@@ -5,6 +5,102 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Hanyco.Coop.Models
 {
+    public class CreateApplicantStepOne
+    {
+        public string UserId { get; set; }
+
+        [Display(Name = "شماره تلفن همراه")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
+        public string PhoneNumber { get; set; }
+
+        [Display(Name = "کلمه عبور")]
+        [StringLength(100, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.", MinimumLength = 6)]
+        [RegularExpression(@"((?=.*\d)(?=.*[a-z]).{6,100})", ErrorMessage = "کلمه عبور باید حداقل 6 کاراکتر طول داشته باشد و ترکیبی از اعداد ('0'-'9') و حروف انگلیسی کوچک ('a'-'z') باشد.")]
+        [DataType(DataType.Password)]
+        public string Password { get; set; }
+
+        [Display(Name = "نام")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string Firstname { get; set; }
+
+        [Display(Name = "نام خانوادگی")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string Lastname { get; set; }
+
+        [Display(Name = "نام پدر")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string FatherName { get; set; }
+
+        [Display(Name = "تاریخ تولد")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public string Birthday { get; set; }
+
+        [Display(Name = "جنسیت")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public string Gender { get; set; }
+
+        [Display(Name = "استان محل تولد")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public int? BirthStateId { get; set; }
+
+        [Display(Name = "محل تولد")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public int? BirthLocation { get; set; }
+
+        [Display(Name = "کد ملی")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(10, MinimumLength = 10, ErrorMessage = "{0} باید {1} رقم باشد.")]
+        public string NationalCode { get; set; }
+
+        [Display(Name = "شماره شناسنامه")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string IdentitySerialNumber { get; set; }
+
+        [Display(Name = "ملیت")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string Nationality { get; set; }
+
+        [Display(Name = "مذهب")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string Religion { get; set; }
+
+        [Display(Name = "وضعیت تاهل")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public string MaritalStatus { get; set; }
+
+        [Display(Name = "تلفن منزل")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(11, MinimumLength = 11, ErrorMessage = "{0} باید {1} رقم باشد.")]
+        public string TelNumber { get; set; }
+
+        [Display(Name = "وضعیت نظام وظیفه")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public string MilitaryServiceStatus { get; set; }
+
+        [Display(Name = "استان محل سکونت")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public int? StateId { get; set; }
+
+        [Display(Name = "شهر")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        public int? CityId { get; set; }
+
+        [Display(Name = "تصویر")]
+        public string PersonnelImage { get; set; }
+
+        [Display(Name = "آدرس")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(256, MinimumLength = 8, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string Address { get; set; }
+    }
+
     public class ReviewVM
     {
         [Display(Name = "نام")]

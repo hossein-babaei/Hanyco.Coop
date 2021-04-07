@@ -33,6 +33,38 @@ namespace Hanyco.Coop.Controllers
             _webHostEnvironment = webHostEnvironment;
         }
 
+        [Authorize(Roles = "Admin")]
+        [Route("{controller}/{action}/{step?}")]
+        public async Task<IActionResult> CreateApplicant(int? step)
+        {
+            var states = await db.State.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+
+            var model = new CreateApplicantStepOne
+            {
+                Gender = "آقا",
+                MaritalStatus = "مجرد",
+                MilitaryServiceStatus = "خدمت کرده است",
+                BirthStateId = states.First().Id,
+                StateId = states.First().Id
+            };
+
+            var cities = await db.City.AsNoTracking().Where(a => a.StateId.Value.Equals(states.First().Id)).OrderBy(a => a.Name).ToListAsync();
+            model.CityId = cities.First().Id;
+            model.BirthLocation = cities.First().Id;
+
+            ViewData["Cities"] = cities;
+            ViewData["States"] = states;
+
+            if (step.HasValue)
+                if (Request.Headers["Referer"].Count > 0)
+                    ViewBag.step = step.Value;
+
+            if (Request.IsAjaxRequest())
+                return PartialView("_CreateApplicant", model);
+            else
+                return View(model);
+        }
+
         [Route("{controller}/{action}/{step?}")]
         public async Task<IActionResult> Index(int? step)
         {

@@ -1,0 +1,934 @@
+﻿using Hanyco.Coop.Data;
+using Hanyco.Coop.Models;
+using Helpers;
+using MD.PersianDateTime.Standard;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Hanyco.Coop.Controllers
+{
+    [Authorize(Roles = "Admin")]
+    public class AdminController : Controller
+    {
+        private readonly ApplicationDbContext db;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IWebHostEnvironment _webHostEnvironment;
+
+        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment webHostEnvironment)
+        {
+            db = context;
+            _userManager = userManager;
+            _webHostEnvironment = webHostEnvironment;
+        }
+
+        [Route("{controller}/{action}/{userId?}")]
+        public async Task<IActionResult> Index(string userId)
+        {
+            var model = new CreateApplicantStepOne();
+
+            var states = await db.State.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                model.Gender = "آقا";
+                model.MaritalStatus = "مجرد";
+                model.MilitaryServiceStatus = "خدمت کرده است";
+                model.BirthStateId = states.First().Id;
+                model.StateId = states.First().Id;
+            }
+            else
+            {
+                var user = await _userManager.FindByIdAsync(userId);
+
+                if (user == null)
+                    return NotFound();
+
+                model.UserId = userId;
+
+                var applicantInfo = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(userId));
+
+                if (applicantInfo == null)
+                {
+                    model.Firstname = user.Firstname;
+                    model.Lastname = user.Lastname;
+                    model.Gender = "آقا";
+                    model.MaritalStatus = "مجرد";
+                    model.MilitaryServiceStatus = "خدمت کرده است";
+                    model.BirthStateId = states.First().Id;
+                    model.StateId = states.First().Id;
+                    model.PersonnelImage = user.PersonnelImage;
+                }
+                else
+                {
+                    model.Address = applicantInfo.Address;
+                    model.Birthday = new PersianDateTime(applicantInfo.Birth).ToShortDateString();
+                    model.BirthLocation = applicantInfo.BirthLocationId;
+                    model.FatherName = applicantInfo.Fathername;
+                    model.Firstname = applicantInfo.Firstname;
+                    model.Gender = applicantInfo.Gender;
+                    model.IdentitySerialNumber = applicantInfo.IdentitySerialNumber;
+                    model.Lastname = applicantInfo.Lastname;
+                    model.MaritalStatus = applicantInfo.MaritalStatus;
+                    model.MilitaryServiceStatus = applicantInfo.MilitaryServiceStatus;
+                    model.NationalCode = applicantInfo.NationalCode;
+                    model.Nationality = applicantInfo.Nationality;
+                    model.Religion = applicantInfo.Religion;
+                    model.TelNumber = applicantInfo.TelNumber;
+                    model.CityId = applicantInfo.CityId;
+                    model.BirthStateId = applicantInfo.BirthStateId;
+                    model.StateId = applicantInfo.StateId;
+                    model.PersonnelImage = user.PersonnelImage;
+                }
+            }
+
+            var stateIds = new List<int> { model.StateId.Value, model.BirthStateId.Value };
+            ViewData["Cities"] = await db.City.AsNoTracking().Where(a => stateIds.Contains(a.StateId.Value)).OrderBy(a => a.Name).ToListAsync();
+            ViewData["States"] = states;
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveFirstStep(CreateApplicantStepOne c, IFormFile avatar)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            ApplicationUser userInfo = new();
+
+            if (string.IsNullOrEmpty(c.UserId))
+            {
+                string password = c.Password;
+                if (string.IsNullOrWhiteSpace(password))
+                    password = "1234@Hanyco";
+
+                var createResult = await _userManager.CreateAsync(new ApplicationUser
+                {
+                    Firstname = c.Firstname,
+                    Lastname = c.Lastname,
+                    PhoneNumber = c.PhoneNumber,
+                    UserName = c.PhoneNumber,
+                    RegisterDate = DateTime.Now
+                }, password);
+
+                if (createResult.Succeeded)
+                {
+                    userInfo = await _userManager.FindByNameAsync(c.PhoneNumber);
+                    c.UserId = await _userManager.GetUserIdAsync(userInfo);
+                }
+                else
+                {
+                    ViewData["msg"] = "خطای برقرای ارتباط با سرور جهت ایجاد کاربر جدید. |danger";
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+            }
+
+            c.NationalCode = c.NationalCode.PersianToEnglish();
+            if (await db.ApplicantInfo.AnyAsync(a => a.NationalCode.Equals(c.NationalCode) && !a.UserId.Equals(c.UserId)))
+            {
+                ViewData["msg"] = "کد ملی وارد شده توسط شما، قبلا در سیستم ثبت شده است. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            c.PhoneNumber = c.PhoneNumber.PersianToEnglish();
+            c.TelNumber = c.TelNumber.PersianToEnglish();
+            c.IdentitySerialNumber = c.IdentitySerialNumber.PersianToEnglish();
+            var birth = c.Birthday.PersianToEnglish().Split('/');
+
+            if (await db.ApplicantInfo.AnyAsync(a => a.UserId.Equals(c.UserId)))
+            {
+                var i = await db.ApplicantInfo.SingleAsync(a => a.UserId.Equals(c.UserId));
+                i.Address = c.Address;
+                i.Birth = new PersianDateTime(Convert.ToInt32(birth[0]), Convert.ToInt32(birth[1]), Convert.ToInt32(birth[2])).ToDateTime();
+                i.BirthLocationId = c.BirthLocation.Value;
+                i.Fathername = c.FatherName;
+                i.Firstname = c.Firstname;
+                i.Gender = c.Gender;
+                i.IdentitySerialNumber = c.IdentitySerialNumber;
+                i.Lastname = c.Lastname;
+                i.MaritalStatus = c.MaritalStatus;
+                i.MilitaryServiceStatus = c.MilitaryServiceStatus;
+                i.NationalCode = c.NationalCode;
+                i.Nationality = c.Nationality;
+                i.Phonenumber = c.PhoneNumber;
+                i.Religion = c.Religion;
+                i.TelNumber = c.TelNumber;
+                i.LastEdit = DateTime.Now;
+                i.CityId = c.CityId.Value;
+                i.StateId = c.StateId.Value;
+                i.BirthStateId = c.BirthStateId.Value;
+
+                if (avatar != null)
+                {
+                    Helpers.ImageFileHelper.Delete(_webHostEnvironment.WebRootPath, userInfo.PersonnelImage);
+                    userInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, avatar, userInfo.Id);
+                }
+
+                db.Update(i);
+            }
+            else
+            {
+                ApplicantInfo applicantInfo = new()
+                {
+                    Address = c.Address,
+                    Birth = new PersianDateTime(Convert.ToInt32(birth[0]), Convert.ToInt32(birth[1]), Convert.ToInt32(birth[2])).ToDateTime(),
+                    BirthLocationId = c.BirthLocation.Value,
+                    Fathername = c.FatherName,
+                    Firstname = c.Firstname,
+                    Gender = c.Gender,
+                    IdentitySerialNumber = c.IdentitySerialNumber,
+                    Lastname = c.Lastname,
+                    MaritalStatus = c.MaritalStatus,
+                    MilitaryServiceStatus = c.MilitaryServiceStatus,
+                    NationalCode = c.NationalCode,
+                    Nationality = c.Nationality,
+                    Phonenumber = c.PhoneNumber,
+                    Religion = c.Religion,
+                    TelNumber = c.TelNumber,
+                    IsCompleted = false,
+                    CityId = c.CityId.Value,
+                    UserId = c.UserId,
+                    BirthStateId = c.BirthStateId.Value,
+                    StateId = c.StateId.Value
+                };
+
+                if (avatar != null)
+                    userInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, avatar, userInfo.Id);
+
+                db.Add(applicantInfo);
+            }
+
+            try
+            {
+                await db.SaveChangesAsync();
+
+                ViewData["msg"] = "اطلاعات فردی با موفقیت ذخیره شد. لطفا مراحل بعدی را نیز تکمیل نمائید. |success";
+                return RedirectToAction(nameof(FamilyInformation), new { id = c.UserId });
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        [Route("{controller}/{action}/{userId?}")]
+        public async Task<IActionResult> LastStep(string userId)
+        {
+            var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(userId));
+
+            if (form == null) return NotFound();
+
+            return View(new LastStepVM
+            {
+                Id = form.Id,
+                DetentionHistory = form.DetentionHistory,
+                DrivingLicense = string.IsNullOrEmpty(form.DrivingLicense) ? Array.Empty<string>() : form.DrivingLicense.Split(';'),
+                FamiliarPeopleNames = form.FamiliarPeopleNames,
+                HistoryOfMembershipInScientificCenters = form.HistoryOfMembershipInScientificCenters,
+                KnowledgeOfTheOrganization = form.KnowledgeOfTheOrganization,
+                MissionPreparation = form.MissionPreparation,
+                NgoMembershipHistory = form.NgoMembershipHistory,
+                PossibilityOfGuarantee = string.IsNullOrEmpty(form.PossibilityOfGuarantee) ? Array.Empty<string>() : form.PossibilityOfGuarantee.Split(';'),
+                PossibilityOfPermanentWork = form.PossibilityOfPermanentWork,
+                RequestedSalary = form.RequestedSalary,
+                SpecialDisease = form.SpecialDisease
+            });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> FinalizeForm(LastStepVM l)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["msg"] = "عملیات با خطا مواجه شد. لطفا مقادیر فرم را بررسی و دوباره ارسال کنید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var form = await db.ApplicantInfo.FindAsync(l.Id);
+            if (form == null)
+            {
+                TempData["msg"] = "عملیات با خطا مواجه شد. لطفا دوباره وارد شوید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            if (l.DrivingLicense.Length == 0)
+            {
+                TempData["msg"] = "عملیات با خطا مواجه شد. لطفا یکی از گزینه های گواهینامه را انتخاب نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            form.DrivingLicense = "";
+            foreach (var item in l.DrivingLicense)
+            {
+                if (item.Equals(l.DrivingLicense.Last()))
+                    form.DrivingLicense += item;
+                else
+                    form.DrivingLicense += $"{item};";
+            }
+
+            form.PossibilityOfGuarantee = "";
+            if (l.PossibilityOfGuarantee.Length > 0)
+            {
+                foreach (var item in l.PossibilityOfGuarantee)
+                {
+                    if (item.Equals(l.PossibilityOfGuarantee.Last()))
+                        form.PossibilityOfGuarantee += item;
+                    else
+                        form.PossibilityOfGuarantee += $"{item};";
+                }
+            }
+
+            form.DetentionHistory = l.DetentionHistory;
+            form.FamiliarPeopleNames = l.FamiliarPeopleNames;
+            form.HistoryOfMembershipInScientificCenters = l.HistoryOfMembershipInScientificCenters;
+            form.KnowledgeOfTheOrganization = l.KnowledgeOfTheOrganization;
+            form.MissionPreparation = l.MissionPreparation;
+            form.NgoMembershipHistory = l.NgoMembershipHistory;
+            form.PossibilityOfPermanentWork = l.PossibilityOfPermanentWork;
+            form.RequestedSalary = l.RequestedSalary;
+            form.SpecialDisease = form.SpecialDisease;
+            form.LastEdit = DateTime.Now;
+            form.LastSeen = DateTime.Now;
+
+            db.Update(form);
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            //checking steps
+            if (!await db.FamilyInformation.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
+            {
+                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
+                return RedirectToAction(nameof(FamilyInformation), new { id = form.UserId });
+            }
+            if (!await db.EducationInfo.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
+            {
+                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
+                return RedirectToAction(nameof(EducationInformation), new { id = form.UserId });
+            }
+            if (!await db.WorkExperience.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
+            {
+                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
+                return RedirectToAction(nameof(WorkExprience), new { id = form.UserId });
+            }
+
+            if (!form.IsCompleted)
+            {
+                form.IsCompleted = true;
+
+                db.Update(form);
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            return View();
+        }
+
+        #region FamilyInformation
+        [HttpGet]
+        public async Task<IActionResult> FamilyInformation(string id)
+        {
+            var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(id));
+
+            if (form == null) return NotFound();
+
+            ViewData["UserId"] = id;
+
+            return View(await db.FamilyInformation.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Firstname).ThenBy(a => a.Lastname).ToListAsync());
+        }
+
+        [HttpGet]
+        public IActionResult CreateFamilyInformation(string userId)
+        {
+            ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(userId)).Id;
+            return PartialView("~/Views/Form/Create/FamilyInformation.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateFamilyInformation(FamilyInformation input)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            db.Add(input);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditFamilyInformation(int id)
+        {
+            return PartialView("~/Views/Form/Edit/FamilyInformation.cshtml", await db.FamilyInformation.FindAsync(id));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditFamilyInformation(FamilyInformation input)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            var item = await db.FamilyInformation.FindAsync(input.Id);
+            item.Age = input.Age;
+            item.Education = input.Education;
+            item.Firstname = input.Firstname;
+            item.Job = input.Job;
+            item.Lastname = input.Lastname;
+            item.Relationship = input.Relationship;
+
+            db.Update(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteFamilyInformation(int id)
+        {
+            var item = await db.FamilyInformation.SingleOrDefaultAsync(a => a.Id.Equals(id));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(item.FormId));
+
+            if (item == null) return NotFound();
+            db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        #endregion
+
+        #region EducationInformation
+        [HttpPost]
+        public async Task<IActionResult> EducationInformation(string id)
+        {
+            var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(id));
+
+            if (form == null) return NotFound();
+
+            ViewData["UserId"] = id;
+
+            return View(await db.EducationInfo.Where(a => a.FormId.Equals(form.Id)).Include(a => a.AcademicOrientation).Include(a => a.FieldOfStudy).OrderBy(a => a.Date).ToListAsync());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CreateEducationInformation(string userId)
+        {
+            ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(userId)).Id;
+
+            var fields = await db.FieldOfStudy.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+            ViewData["AcademicOrientations"] = await db.AcademicOrientation.AsNoTracking().Where(a => a.FieldOfStudyId.Equals(fields.First().Id)).OrderBy(a => a.Name).ToListAsync();
+            ViewData["FieldOfStudies"] = fields;
+            return PartialView("~/Views/Form/Create/EducationInformation.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateEducationInformation(EducationInfo input, string dateString)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            var date = dateString.PersianToEnglish().Split('/');
+            input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+
+            db.Add(input);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditEducationInformation(int id)
+        {
+            var item = await db.EducationInfo.FindAsync(id);
+            ViewData["FieldOfStudies"] = await db.FieldOfStudy.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+            ViewData["AcademicOrientations"] = await db.AcademicOrientation.AsNoTracking().Where(a => a.FieldOfStudyId.Equals(item.FieldOfStudyId)).OrderBy(a => a.Name).ToListAsync();
+            return PartialView("~/Views/Form/Edit/EducationInformation.cshtml", item);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditEducationInformation(EducationInfo input, string dateString)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            var date = dateString.PersianToEnglish().Split('/');
+            input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+
+            var item = await db.EducationInfo.FindAsync(input.Id);
+            item.AcademicOrientationId = input.AcademicOrientationId;
+            item.AverageScore = input.AverageScore;
+            item.Date = input.Date;
+            item.EducationLevel = input.EducationLevel;
+            item.FieldOfStudyId = input.FieldOfStudyId;
+            item.Location = input.Location;
+
+            db.Update(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteEducationInformation(int id)
+        {
+            var item = await db.EducationInfo.SingleOrDefaultAsync(a => a.Id.Equals(id));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(item.FormId));
+
+            if (item == null) return NotFound();
+            db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        #endregion
+
+        #region WorkExprience
+        [HttpPost]
+        public async Task<IActionResult> WorkExprience(string id)
+        {
+            var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(id));
+
+            if (form == null) return NotFound();
+
+            ViewData["UserId"] = id;
+
+            return View(await db.WorkExperience.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Id).ToListAsync());
+        }
+
+        [HttpGet]
+        public IActionResult CreateWorkExprience(string userId)
+        {
+            ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(userId)).Id;
+            return PartialView("~/Views/Form/Create/WorkExprience.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateWorkExprience(WorkExperience input)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            db.Add(input);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditWorkExprience(int id)
+        {
+            return PartialView("~/Views/Form/Edit/WorkExprience.cshtml", await db.WorkExperience.FindAsync(id));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditWorkExprience(WorkExperience input)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            var item = await db.WorkExperience.FindAsync(input.Id);
+            item.CompanyName = input.CompanyName;
+            item.DurationOfEmployment = input.DurationOfEmployment;
+            item.OrganizationalPosition = input.OrganizationalPosition;
+            item.Salary = input.Salary;
+            item.Tel = input.Tel;
+            item.TerminationReasons = input.TerminationReasons;
+
+            db.Update(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteWorkExprience(int id)
+        {
+            var item = await db.WorkExperience.SingleOrDefaultAsync(a => a.Id.Equals(id));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(item.FormId));
+
+            if (item == null) return NotFound();
+            db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        #endregion
+
+        #region LanguageSkill
+        [HttpPost]
+        public async Task<IActionResult> LanguageSkill()
+        {
+            var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
+
+            if (form == null) return NotFound();
+
+            return PartialView("_LanguageSkill", await db.LanguageSkill.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Id).ToListAsync());
+        }
+
+        [HttpGet]
+        public IActionResult CreateLanguageSkill()
+        {
+            ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
+            return PartialView("~/Views/Form/Create/LanguageSkill.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateLanguageSkill(LanguageSkill input)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            db.Add(input);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditLanguageSkill(int id)
+        {
+            return PartialView("~/Views/Form/Edit/LanguageSkill.cshtml", await db.LanguageSkill.FindAsync(id));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditLanguageSkill(LanguageSkill input)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            var item = await db.LanguageSkill.FindAsync(input.Id);
+            item.LanguageName = input.LanguageName;
+            item.ReadingSkill = input.ReadingSkill;
+            item.SpeakingSkill = input.SpeakingSkill;
+            item.StudyLocation = input.StudyLocation;
+            item.WritingSkill = input.WritingSkill;
+
+            db.Update(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteLanguageSkill(int id)
+        {
+            var item = await db.LanguageSkill.SingleOrDefaultAsync(a => a.Id.Equals(id));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.UserId.Equals(item.FormId));
+
+            if (item == null) return NotFound();
+            db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        #endregion
+
+        #region Skills
+        [HttpPost]
+        public async Task<IActionResult> Skills(string id)
+        {
+            var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(id));
+
+            if (form == null) return NotFound();
+
+            return View(await db.Skills.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Id).ToListAsync());
+        }
+
+        [HttpGet]
+        public IActionResult CreateSkill(string userId)
+        {
+            ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(userId)).Id;
+            return PartialView("~/Views/Form/Create/Skill.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateSkill(Skills input)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            db.Add(input);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditSkill(int id)
+        {
+            return PartialView("~/Views/Form/Edit/Skill.cshtml", await db.Skills.FindAsync(id));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditSkill(Skills input)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            var item = await db.Skills.FindAsync(input.Id);
+            item.StudyLocation = input.StudyLocation;
+            item.SkillName = input.SkillName;
+            item.SkillLevel = input.SkillLevel;
+
+            db.Update(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteSkill(int id)
+        {
+            var item = await db.Skills.SingleOrDefaultAsync(a => a.Id.Equals(id));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(item.FormId));
+
+            if (item == null) return NotFound();
+            db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+            try
+            {
+                await db.SaveChangesAsync();
+                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        #endregion
+    }
+}
