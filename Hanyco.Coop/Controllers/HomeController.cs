@@ -9,6 +9,7 @@ using Microsoft.Extensions.Caching.Memory;
 using reCAPTCHA.AspNetCore;
 using SmsIrRestfulNetCore;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 
@@ -16,7 +17,6 @@ namespace Hanyco.Coop.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly IEmailSender _emailSender;
         private readonly IMemoryCache _memoryCache;
         private readonly IRecaptchaService _recaptcha;
         private readonly ApplicationDbContext db;
@@ -24,14 +24,12 @@ namespace Hanyco.Coop.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
 
         public HomeController(
-            IEmailSender emailSender,
             IMemoryCache memoryCache,
             IRecaptchaService recaptcha,
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager)
         {
-            _emailSender = emailSender;
             _memoryCache = memoryCache;
             _recaptcha = recaptcha;
             db = context;
@@ -155,21 +153,28 @@ namespace Hanyco.Coop.Controllers
                         var code = await _userManager.GenerateChangePhoneNumberTokenAsync(user, Input.PhoneNumber);
 
                         var token = new Token().GetToken(ConfigurationManager.AppSetting["Sms:Key"], ConfigurationManager.AppSetting["Sms:Secret"]);
-                        var restVerificationCode = new RestVerificationCode()
+                        var ultraFastSend = new UltraFastSend()
                         {
-                            Code = code,
-                            MobileNumber = user.PhoneNumber
+                            Mobile = Convert.ToInt64(Input.PhoneNumber),
+                            TemplateId = Convert.ToInt32(ConfigurationManager.AppSetting["Sms:VerificationCodeTemplateId"]),
+                            ParameterArray = new List<UltraFastParameters>()
+                            {
+                                new UltraFastParameters()
+                                {
+                                    Parameter = "Code", ParameterValue = code
+                                }
+                            }.ToArray()
                         };
-                        var restVerificationCodeRespone = new VerificationCode().Send(token, restVerificationCode);
-                        if (restVerificationCodeRespone.IsSuccessful)
+                        var ultraFastSendRespone = new UltraFast().Send(token, ultraFastSend);
+                        if (ultraFastSendRespone.IsSuccessful)
                         {
-                            
+
                             _memoryCache.Set("PhoneNumber", user.PhoneNumber, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
                             return RedirectToAction(nameof(ConfirmPhoneNumber));
                         }
                         else
                         {
-                            TempData["msg"] = $"{restVerificationCodeRespone.Message} |danger";
+                            TempData["msg"] = $"{ultraFastSendRespone.Message} |danger";
                             return RedirectToAction(nameof(SendNewCode), new { phoneNumber = user.PhoneNumber });
                         }
                     }
@@ -271,13 +276,20 @@ namespace Hanyco.Coop.Controllers
                     var code = await _userManager.GenerateChangePhoneNumberTokenAsync(user, user.PhoneNumber);
 
                     var token = new Token().GetToken(ConfigurationManager.AppSetting["Sms:Key"], ConfigurationManager.AppSetting["Sms:Secret"]);
-                    var restVerificationCode = new RestVerificationCode()
+                    var ultraFastSend = new UltraFastSend()
                     {
-                        Code = code,
-                        MobileNumber = user.PhoneNumber
+                        Mobile = Convert.ToInt64(Input.PhoneNumber),
+                        TemplateId = Convert.ToInt32(ConfigurationManager.AppSetting["Sms:VerificationCodeTemplateId"]),
+                        ParameterArray = new List<UltraFastParameters>()
+                            {
+                                new UltraFastParameters()
+                                {
+                                    Parameter = "Code", ParameterValue = code
+                                }
+                            }.ToArray()
                     };
-                    var restVerificationCodeRespone = new VerificationCode().Send(token, restVerificationCode);
-                    if (restVerificationCodeRespone.IsSuccessful)
+                    var ultraFastSendRespone = new UltraFast().Send(token, ultraFastSend);
+                    if (ultraFastSendRespone.IsSuccessful)
                     {
                         _memoryCache.Set("PhoneNumber", user.PhoneNumber, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
                         ViewData["PhoneNumber"] = Input.PhoneNumber;
@@ -324,13 +336,20 @@ namespace Hanyco.Coop.Controllers
                 var code = await _userManager.GeneratePasswordResetTokenAsync(user);
 
                 var token = new Token().GetToken(ConfigurationManager.AppSetting["Sms:Key"], ConfigurationManager.AppSetting["Sms:Secret"]);
-                var restVerificationCode = new RestVerificationCode()
+                var ultraFastSend = new UltraFastSend()
                 {
-                    Code = code,
-                    MobileNumber = user.PhoneNumber
+                    Mobile = Convert.ToInt64(Input.PhoneNumber),
+                    TemplateId = Convert.ToInt32(ConfigurationManager.AppSetting["Sms:VerificationCodeTemplateId"]),
+                    ParameterArray = new List<UltraFastParameters>()
+                            {
+                                new UltraFastParameters()
+                                {
+                                    Parameter = "Code", ParameterValue = code
+                                }
+                            }.ToArray()
                 };
-                var restVerificationCodeRespone = new VerificationCode().Send(token, restVerificationCode);
-                if (restVerificationCodeRespone.IsSuccessful)
+                var ultraFastSendRespone = new UltraFast().Send(token, ultraFastSend);
+                if (ultraFastSendRespone.IsSuccessful)
                 {
                     return RedirectToAction(nameof(ResetPassword));
                 }

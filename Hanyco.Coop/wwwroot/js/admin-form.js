@@ -1,4 +1,4 @@
-﻿const createForm = '#create-form', editForm = '#edit-form';
+﻿const createForm = '#create-form', editForm = '#edit-form', modal = '#append-modal';
 
 function readURL(input) {
     if (input.files && input.files[0]) {
@@ -180,6 +180,37 @@ function submitFirstStep() {
     }
 }
 
+function submitLastStep() {
+    if ($('#last-step').valid() == true) {
+        var DrivingLicenses = $('input[name="DrivingLicense[]"]');
+        var $checked = DrivingLicenses.filter(":checked"),
+            checkedValues = $checked.map(function () {
+                return this.value;
+            }).get();
+
+        if (checkedValues.length > 0) {
+
+            var Guarantees = $('input[name="PossibilityOfGuarantee[]"]');
+            $checked = Guarantees.filter(":checked"),
+                checkedValues = $checked.map(function () {
+                    return this.value;
+                }).get();
+
+            if (checkedValues.length > 0) {
+                preloader();
+                $('#last-step').submit();
+            } else {
+                $('input[name="PossibilityOfGuarantee[]"]').focus();
+                uiAlert('لطفا به سوال "ضمانت" پاسخ دهید.', 'danger');
+            }
+
+        } else {
+            $('input[name="DrivingLicense[]"]').focus();
+            uiAlert('لطفا به سوال "آیا گواهینامه دارید:" پاسخ دهید.', 'danger');
+        }
+    }
+}
+
 function getCreateForm(action) {
     $.ajax({
         type: 'GET',
@@ -208,25 +239,9 @@ function getCreateForm(action) {
 
 function submitCreate(action) {
     if ($(createForm).valid() == true) {
-        $.ajax({
-            type: 'POST',
-            url: action,
-            data: $(createForm).serialize(),
-            dataType: 'html',
-            beforeSend: function () {
-                preloader();
-            },
-            success: function (r) {
-                $(page).html(r);
-            },
-            error: function (e) {
-                uiAlert(e.responseText, 'danger')
-            },
-            complete: function () {
-                preloader();
-                UIkit.modal(modal).hide();
-            }
-        });
+        $(createForm).attr('action', action);
+        preloader();
+        $(createForm).submit();
     }
 }
 
@@ -258,55 +273,18 @@ function getEditForm(id, action) {
 
 function submitEdit(action) {
     if ($(editForm).valid() == true) {
-        $.ajax({
-            type: 'POST',
-            url: action,
-            data: $(editForm).serialize(),
-            dataType: 'html',
-            beforeSend: function () {
-                preloader();
-            },
-            success: function (r) {
-                $(page).html(r);
-            },
-            error: function (e) {
-                uiAlert(e.responseText, 'danger')
-            },
-            complete: function () {
-                preloader();
-                UIkit.modal(modal).hide();
-            }
-        });
+        $(editForm).attr('action', action);
+        preloader();
+        $(editForm).submit();
     }
 }
 
-function remove(id, action) {
+function remove(id) {
     $('#delete-modal input').val(id);
-    $('#delete-modal').data('action', action);
     UIkit.modal('#delete-modal').show();
 }
 
 function submitDelete() {
-    var id = $('#delete-modal input').val();
-    var action = $('#delete-modal').data('action');
-    $.ajax({
-        type: 'POST',
-        url: action,
-        data: { 'id': id },
-        dataType: 'json',
-        beforeSend: function () {
-            preloader();
-        },
-        success: function (r) {
-            uiAlert(r.msg, r.status);
-            $('#tr-' + id).fadeOut(200);
-        },
-        error: function (e) {
-            uiAlert(e.responseText, 'danger')
-        },
-        complete: function () {
-            preloader();
-            UIkit.modal('#delete-modal').hide();
-        }
-    });
+    preloader();
+    $('#delete-form').submit();
 }

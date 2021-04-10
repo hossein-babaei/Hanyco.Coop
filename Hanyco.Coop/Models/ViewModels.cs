@@ -12,7 +12,7 @@ namespace Hanyco.Coop.Models
         [Display(Name = "شماره تلفن همراه")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
-        public string PhoneNumber { get; set; }
+        public string Username { get; set; }
 
         [Display(Name = "کلمه عبور")]
         [StringLength(100, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.", MinimumLength = 6)]

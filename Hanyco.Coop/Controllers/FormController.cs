@@ -363,8 +363,9 @@ namespace Hanyco.Coop.Controllers
                 try
                 {
                     await db.SaveChangesAsync();
-                    await _emailSender.SendEmailAsync(User.Identity.Name, "همکاری با هامون نایزه",
-                                "<div dir='rtl'><p>تمامی اطلاعات شما با موفقیت ثبت و دریافت گردید. پس از بررسی در صورت لزوم با شما تماس گرفته خواهد شد.</p><p>با تشکر.</p></div>");
+                    //sending email as notification to admin
+                    await _emailSender.SendEmailAsync(ConfigurationManager.AppSetting["Smtp:AdminNotificationEmail"], "درخواست جدید در همکاری با ما",
+                                $"<div dir='rtl'><p>درخواست همکاری توسط {form.Firstname} {form.Lastname}, ثبت شد.</p><p>لطفا اقدامات لازم را انجام دهید.</p></div>");
                 }
                 catch (Exception)
                 {

@@ -1,0 +1,99 @@
+﻿@model IEnumerable<LanguageSkill>
+
+@{
+    Layout = "~/Views/Shared/_FormLayout.cshtml";
+    string userId = ViewData["UserId"].ToString();
+}
+
+<div id="content-wrapper">
+    <h1 class="uk-text-center uk-h4 uk-text-bold">زبان های خارجه</h1>
+    <hr />
+
+    @if (Model.Any())
+    {
+        int i = 1;
+        <div class="uk-overflow-auto">
+            <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+                <thead>
+                    <tr>
+                        <th width="50">ردیف</th>
+                        <th>@Html.DisplayNameFor(model => model.LanguageName)</th>
+                        <th>@Html.DisplayNameFor(model => model.ReadingSkill)</th>
+                        <th>@Html.DisplayNameFor(model => model.WritingSkill)</th>
+                        <th>@Html.DisplayNameFor(model => model.SpeakingSkill)</th>
+                        <th>@Html.DisplayNameFor(model => model.StudyLocation)</th>
+                        <th width="50">ویرایش</th>
+                        <th width="50">حذف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="tr-@item.Id" class="uk-text-center">
+                            <td>@i</td>
+                            <td>@item.LanguageName</td>
+                            <td>@item.ReadingSkill</td>
+                            <td>@item.WritingSkill</td>
+                            <td>@item.SpeakingSkill</td>
+                            <td>@item.StudyLocation</td>
+                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="getEditForm(@item.Id, '@Url.Action("EditLanguageSkill")')" data-uk-icon="pencil"></a></td>
+                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id)" data-uk-icon="trash"></a></td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="uk-margin-medium-top uk-margin-medium-bottom">
+            <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+                <div><i class="uk-text-danger" data-uk-icon="icon: info; ratio: 3"></i></div>
+                <div>
+                    <h4>هنوز موردی درج نشده است.</h4>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="uk-padding-small uk-text-center">
+        <button class="uk-button uk-button-secondary uk-border-rounded" onclick="getCreateForm('@Url.Action("CreateLanguageSkill", new { userId = userId })')">مورد جدید</button>
+    </div>
+    <hr />
+    <div class="uk-text-center">
+        <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+            <div class="uk-width-auto@s">
+                <a class="uk-button uk-button-primary uk-border-rounded" asp-action="Skills" asp-route-id="@userId">ثبت و مرحله بعدی</a>
+            </div>
+            <div class="uk-width-expand@s uk-text-left@s">
+                <a class="uk-button uk-button-secondary uk-border-rounded" asp-action="WorkExprience" asp-route-id="@userId">بازگشت</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Modals{
+    <div id="append-modal" uk-modal="bg-close: false"></div>
+
+    <div id="delete-modal" class="uk-flex-top" uk-modal>
+        <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+            <form id="delete-form" asp-action="DeleteLanguageSkill" method="post">
+                <input type="hidden" name="id" />
+            </form>
+            <h3>آیا از حذف این مورد اطمینان دارید؟</h3>
+            <p class="uk-text-danger uk-text-bold">هشدار! این عملیات قابل بازگشت نیست</p>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary uk-border-rounded" onclick="submitDelete()" type="button">بلی</button>
+                <button class="uk-button uk-button-secondary uk-border-rounded uk-modal-close" type="button">خیر</button>
+            </div>
+        </div>
+    </div>
+}
+@section Scripts{
+    <environment include="Development">
+        <script src="~/js/admin-form.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/admin-form.min.js" asp-append-version="true"></script>
+    </environment>
+}

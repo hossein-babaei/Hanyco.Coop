@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace Hanyco.Coop.Controllers
 {
@@ -29,8 +30,16 @@ namespace Hanyco.Coop.Controllers
             _webHostEnvironment = webHostEnvironment;
         }
 
+        public async Task<IActionResult> Index(int? p)
+        {
+            var pageNum = p ?? 1;
+
+            var admins = await _userManager.GetUsersInRoleAsync("Admin");
+            return View(await db.ApplicationUser.Where(a => !admins.Select(ad => ad.Id).Contains(a.Id)).Include(a => a.ApplicantInfo).OrderByDescending(a => a.RegisterDate).ToPagedListAsync(p, 25));
+        }
+
         [Route("{controller}/{action}/{userId?}")]
-        public async Task<IActionResult> Index(string userId)
+        public async Task<IActionResult> FirstStep(string userId)
         {
             var model = new CreateApplicantStepOne();
 
@@ -86,6 +95,7 @@ namespace Hanyco.Coop.Controllers
                     model.BirthStateId = applicantInfo.BirthStateId;
                     model.StateId = applicantInfo.StateId;
                     model.PersonnelImage = user.PersonnelImage;
+                    model.Username = user.UserName;
                 }
             }
 
@@ -109,6 +119,12 @@ namespace Hanyco.Coop.Controllers
 
             if (string.IsNullOrEmpty(c.UserId))
             {
+                if (await _userManager.Users.AnyAsync(a => a.UserName.Equals(c.Username)))
+                {
+                    ViewData["msg"] = "شماره تلفن همراه ارسالی قبلا در سیستم ثبت شده است. |danger";
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
                 string password = c.Password;
                 if (string.IsNullOrWhiteSpace(password))
                     password = "1234@Hanyco";
@@ -117,14 +133,14 @@ namespace Hanyco.Coop.Controllers
                 {
                     Firstname = c.Firstname,
                     Lastname = c.Lastname,
-                    PhoneNumber = c.PhoneNumber,
-                    UserName = c.PhoneNumber,
+                    PhoneNumber = c.Username,
+                    UserName = c.Username,
                     RegisterDate = DateTime.Now
                 }, password);
 
                 if (createResult.Succeeded)
                 {
-                    userInfo = await _userManager.FindByNameAsync(c.PhoneNumber);
+                    userInfo = await _userManager.FindByNameAsync(c.Username);
                     c.UserId = await _userManager.GetUserIdAsync(userInfo);
                 }
                 else
@@ -141,7 +157,7 @@ namespace Hanyco.Coop.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            c.PhoneNumber = c.PhoneNumber.PersianToEnglish();
+            c.Username = c.Username.PersianToEnglish();
             c.TelNumber = c.TelNumber.PersianToEnglish();
             c.IdentitySerialNumber = c.IdentitySerialNumber.PersianToEnglish();
             var birth = c.Birthday.PersianToEnglish().Split('/');
@@ -161,7 +177,7 @@ namespace Hanyco.Coop.Controllers
                 i.MilitaryServiceStatus = c.MilitaryServiceStatus;
                 i.NationalCode = c.NationalCode;
                 i.Nationality = c.Nationality;
-                i.Phonenumber = c.PhoneNumber;
+                i.Phonenumber = c.Username;
                 i.Religion = c.Religion;
                 i.TelNumber = c.TelNumber;
                 i.LastEdit = DateTime.Now;
@@ -193,7 +209,7 @@ namespace Hanyco.Coop.Controllers
                     MilitaryServiceStatus = c.MilitaryServiceStatus,
                     NationalCode = c.NationalCode,
                     Nationality = c.Nationality,
-                    Phonenumber = c.PhoneNumber,
+                    Phonenumber = c.Username,
                     Religion = c.Religion,
                     TelNumber = c.TelNumber,
                     IsCompleted = false,
@@ -222,13 +238,14 @@ namespace Hanyco.Coop.Controllers
             }
         }
 
-        [HttpPost]
         [Route("{controller}/{action}/{userId?}")]
         public async Task<IActionResult> LastStep(string userId)
         {
             var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(userId));
 
             if (form == null) return NotFound();
+
+            ViewData["UserId"] = userId;
 
             return View(new LastStepVM
             {
@@ -343,7 +360,65 @@ namespace Hanyco.Coop.Controllers
                     throw;
                 }
             }
-            return View();
+            return RedirectToAction(nameof(Review), new { userId = form.UserId });
+        }
+
+        [HttpGet]
+        [Route("{controller}/{action}/{userId}")]
+        public async Task<IActionResult> Review(string userId)
+        {
+            ViewData["UserId"] = userId;
+
+            var data = await db.ApplicantInfo
+                .Include(a => a.FamilyInformations)
+                .Include(a => a.WorkExperiences)
+                .Include(a => a.LanguageSkills)
+                .Include(a => a.Skills)
+                .Include(a => a.City)
+                .Include(a => a.BirthLocation)
+                .Include(a => a.EducationInfos).ThenInclude(a => a.AcademicOrientation).ThenInclude(a => a.FieldOfStudy)
+                .Where(a => a.UserId.Equals(userId))
+                .Select(a => new ReviewVM
+                {
+                    Address = a.Address,
+                    Birthday = new PersianDateTime(a.Birth).ToShortDateString(),
+                    BirthLocation = a.BirthLocation.Name,
+                    DetentionHistory = a.DetentionHistory,
+                    DrivingLicense = a.DrivingLicense,
+                    EducationInfos = a.EducationInfos,
+                    FamiliarPeopleNames = a.FamiliarPeopleNames,
+                    FamilyInformation = a.FamilyInformations,
+                    FatherName = a.Fathername,
+                    Firstname = a.Firstname,
+                    Gender = a.Gender,
+                    HistoryOfMembershipInScientificCenters = a.HistoryOfMembershipInScientificCenters,
+                    IdentitySerialNumber = a.IdentitySerialNumber,
+                    KnowledgeOfTheOrganization = a.KnowledgeOfTheOrganization,
+                    LanguageSkills = a.LanguageSkills,
+                    Lastname = a.Lastname,
+                    MaritalStatus = a.MaritalStatus,
+                    MilitaryServiceStatus = a.MilitaryServiceStatus,
+                    MissionPreparation = a.MissionPreparation,
+                    NationalCode = a.NationalCode,
+                    Nationality = a.Nationality,
+                    NgoMembershipHistory = a.NgoMembershipHistory,
+                    Phonenumber = a.Phonenumber,
+                    PossibilityOfGuarantee = a.PossibilityOfGuarantee,
+                    PossibilityOfPermanentWork = a.PossibilityOfPermanentWork,
+                    Religion = a.Religion,
+                    RequestedSalary = a.RequestedSalary,
+                    Skills = a.Skills,
+                    SpecialDisease = a.SpecialDisease,
+                    TelNumber = a.TelNumber,
+                    WorkExperiences = a.WorkExperiences,
+                    City = a.City.Name,
+                    LastEdit = new PersianDateTime(a.LastEdit),
+                    IsCompleted = a.IsCompleted
+                }).SingleOrDefaultAsync();
+
+            if (data == null || !data.IsCompleted) return RedirectToAction(nameof(Index));
+
+            return View(data);
         }
 
         #region FamilyInformation
@@ -463,12 +538,17 @@ namespace Hanyco.Coop.Controllers
         #endregion
 
         #region EducationInformation
-        [HttpPost]
         public async Task<IActionResult> EducationInformation(string id)
         {
             var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(id));
 
             if (form == null) return NotFound();
+
+            if (!await db.FamilyInformation.AnyAsync(a => a.FormId.Equals(form.Id)))
+            {
+                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید سپس به مرحله بعدی بروید. |danger";
+                return RedirectToAction(nameof(FamilyInformation), new { id = id });
+            }
 
             ViewData["UserId"] = id;
 
@@ -592,12 +672,17 @@ namespace Hanyco.Coop.Controllers
         #endregion
 
         #region WorkExprience
-        [HttpPost]
         public async Task<IActionResult> WorkExprience(string id)
         {
             var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(id));
 
             if (form == null) return NotFound();
+
+            if (!await db.EducationInfo.AnyAsync(a => a.FormId.Equals(form.Id)))
+            {
+                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید سپس به مرحله بعدی بروید. |danger";
+                return RedirectToAction(nameof(EducationInformation), new { id = id });
+            }
 
             ViewData["UserId"] = id;
 
@@ -708,20 +793,27 @@ namespace Hanyco.Coop.Controllers
         #endregion
 
         #region LanguageSkill
-        [HttpPost]
-        public async Task<IActionResult> LanguageSkill()
+        public async Task<IActionResult> LanguageSkill(string id)
         {
-            var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
+            var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(id));
 
             if (form == null) return NotFound();
 
-            return PartialView("_LanguageSkill", await db.LanguageSkill.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Id).ToListAsync());
+            if (!await db.WorkExperience.AnyAsync(a => a.FormId.Equals(form.Id)))
+            {
+                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید سپس به مرحله بعدی بروید. |danger";
+                return RedirectToAction(nameof(WorkExprience), new { id = id });
+            }
+
+            ViewData["UserId"] = id;
+
+            return View(await db.LanguageSkill.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Id).ToListAsync());
         }
 
         [HttpGet]
-        public IActionResult CreateLanguageSkill()
+        public IActionResult CreateLanguageSkill(string userId)
         {
-            ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
+            ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(userId)).Id;
             return PartialView("~/Views/Form/Create/LanguageSkill.cshtml");
         }
 
@@ -800,7 +892,7 @@ namespace Hanyco.Coop.Controllers
         public async Task<IActionResult> DeleteLanguageSkill(int id)
         {
             var item = await db.LanguageSkill.SingleOrDefaultAsync(a => a.Id.Equals(id));
-            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.UserId.Equals(item.FormId));
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(item.FormId));
 
             if (item == null) return NotFound();
             db.Remove(item);
@@ -821,12 +913,13 @@ namespace Hanyco.Coop.Controllers
         #endregion
 
         #region Skills
-        [HttpPost]
         public async Task<IActionResult> Skills(string id)
         {
             var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(id));
 
             if (form == null) return NotFound();
+
+            ViewData["UserId"] = id;
 
             return View(await db.Skills.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Id).ToListAsync());
         }

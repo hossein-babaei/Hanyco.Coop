@@ -6,10 +6,20 @@
     var fullName = HttpContextAccessor.HttpContext.Session.GetString("Name");
 
     <div class="uk-navbar-item">
-        <a class="uk-button uk-button-primary uk-button-small uk-border-rounded" asp-action="Review" asp-controller="Form">
-            <span class="uk-visible@s">@fullName</span>
-            <span class="uk-hidden@s" data-uk-icon="user"></span>
-        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="uk-button uk-button-primary uk-button-small uk-border-rounded" asp-action="Index" asp-controller="Admin">
+                <span class="uk-visible@s">@fullName</span>
+                <span class="uk-hidden@s" data-uk-icon="user"></span>
+            </a>
+        }
+        else
+        {
+            <a class="uk-button uk-button-primary uk-button-small uk-border-rounded" asp-action="Review" asp-controller="Form">
+                <span class="uk-visible@s">@fullName</span>
+                <span class="uk-hidden@s" data-uk-icon="user"></span>
+            </a>
+        }
     </div>
     <div class="uk-navbar-item">
         <a class="uk-button uk-button-secondary uk-button-small uk-border-rounded" asp-action="Logout" data-uk-icon="sign-out"></a>

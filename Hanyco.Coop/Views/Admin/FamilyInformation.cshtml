@@ -39,7 +39,7 @@
                             <td>@item.Job</td>
                             <td>@item.Age</td>
                             <td><a class="uk-button uk-button-primary uk-button-small" onclick="getEditForm(@item.Id, '@Url.Action("EditFamilyInformation")')" data-uk-icon="pencil"></a></td>
-                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id, '@Url.Action("DeleteFamilyInformation")')" data-uk-icon="trash"></a></td>
+                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id)" data-uk-icon="trash"></a></td>
                         </tr>
                         i++;
                     }
@@ -68,7 +68,7 @@
                 <a class="uk-button uk-button-primary uk-border-rounded" asp-action="EducationInformation" asp-route-id="@userId">ثبت و مرحله بعدی</a>
             </div>
             <div class="uk-width-expand@s uk-text-left@s">
-                <a class="uk-button uk-button-secondary uk-border-rounded" asp-action="Index" asp-route-userId="@userId">بازگشت</a>
+                <a class="uk-button uk-button-secondary uk-border-rounded" asp-action="FirstStep" asp-route-userId="@userId">بازگشت</a>
             </div>
         </div>
     </div>
@@ -79,7 +79,7 @@
 
     <div id="delete-modal" class="uk-flex-top" uk-modal>
         <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
-            <form id="delete-form">
+            <form id="delete-form" asp-action="DeleteFamilyInformation" method="post">
                 <input type="hidden" name="id" />
             </form>
             <h3>آیا از حذف این مورد اطمینان دارید؟</h3>

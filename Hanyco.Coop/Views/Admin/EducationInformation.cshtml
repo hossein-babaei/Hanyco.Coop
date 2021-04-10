@@ -39,7 +39,7 @@
                             <td>@(new PersianDateTime(item.Date).ToShortDateString())</td>
                             <td>@item.AverageScore</td>
                             <td><a class="uk-button uk-button-primary uk-button-small" onclick="getEditForm(@item.Id, '@Url.Action("EditEducationInformation")')" data-uk-icon="pencil"></a></td>
-                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id, '@Url.Action("DeleteEducationInformation")')" data-uk-icon="trash"></a></td>
+                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id)" data-uk-icon="trash"></a></td>
                         </tr>
                         i++;
                     }
@@ -79,7 +79,7 @@
 
     <div id="delete-modal" class="uk-flex-top" uk-modal>
         <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
-            <form id="delete-form">
+            <form id="delete-form" asp-action="DeleteEducationInformation" method="post">
                 <input type="hidden" name="id" />
             </form>
             <h3>آیا از حذف این مورد اطمینان دارید؟</h3>
@@ -91,7 +91,13 @@
         </div>
     </div>
 }
+
+@section Links{
+    <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
+}
 @section Scripts{
+    <script src="~/lib/persian-date/persian-date.min.js"></script>
+    <script src="~/lib/persian-date/persian-datepicker.min.js"></script>
     <environment include="Development">
         <script src="~/js/admin-form.js" asp-append-version="true"></script>
     </environment>
