@@ -38,6 +38,29 @@ namespace Hanyco.Coop.Controllers
             return View(await db.ApplicationUser.Where(a => !admins.Select(ad => ad.Id).Contains(a.Id)).Include(a => a.ApplicantInfo).OrderByDescending(a => a.RegisterDate).ToPagedListAsync(p, 25));
         }
 
+        [HttpPost]
+        public async Task<IActionResult> SearchUsers(string searchBy, string key, int? p)
+        {
+            var pageNum = p ?? 1;
+
+            var admins = await _userManager.GetUsersInRoleAsync("Admin");
+
+            var data = db.ApplicationUser.Where(a => !admins.Select(ad => ad.Id).Contains(a.Id)).Include(a => a.ApplicantInfo).AsQueryable();
+
+            data = searchBy switch
+            {
+                "mobile" => data.Where(a => a.PhoneNumber.Equals(key)),
+                "name" => data.Where(a => key.Contains(a.Firstname + " " + a.Lastname)),
+                "nationalId" => data.Where(a => a.ApplicantInfo.NationalCode.Equals(key)),
+                _ => data.Where(a => a.PhoneNumber.Equals(key)),
+            };
+
+            ViewBag.key = key;
+            ViewBag.searchBy = searchBy;
+
+            return PartialView("_SearchUsers", await data.OrderByDescending(a => a.RegisterDate).ToPagedListAsync(p, 25));
+        }
+
         [Route("{controller}/{action}/{userId?}")]
         public async Task<IActionResult> FirstStep(string userId)
         {

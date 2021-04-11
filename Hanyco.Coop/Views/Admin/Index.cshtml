@@ -12,7 +12,12 @@
     Layout = "~/Views/Shared/_FormLayout.cshtml";
 }
 
+@section Links{
+    <link href="~/css/pagedlist.min.css" rel="stylesheet" />
+}
+
 @section Scripts{
+    <script src="~/lib/jquery-unobtrusive-ajax/jquery.unobtrusive-ajax.min.js"></script>
     <script>
         function getdate() {
             var today = new Date();
@@ -33,36 +38,83 @@
         }
         $(document).ready(function () {
             getdate();
-            $(':radio:not(:checked)').attr('disabled', true);
-            $(':checkbox:not(:checked)').attr('disabled', true);
+        });
+        function goUp() {
+            $('html, body').animate({
+                scrollTop: 0
+            }, 500);
+        }
+        function uiAlert(msg, status) {
+            UIkit.notification.closeAll();
+            UIkit.notification({ message: msg, status: status, pos: 'bottom-right', timeout: 6000 });
+        }
+        function filter() {
+            var key = $('#search-modal input[name=key]').val();
+            if ($.trim(key) != '') {
+                var data = $('#search-modal form').serialize();
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/Admin/SearchUsers',
+                    data: data,
+                    dataType: 'html',
+                    beforeSend: function () {
+                        $('#preloader').fadeIn();
+                    },
+                    success: function (r) {
+                        $('#append').html(r);
+                        UIkit.modal('#search-modal').hide();
+                    },
+                    error: function (e) {
+                        uiAlert(e.responseText, 'danger');
+                    },
+                    complete: function () {
+                        $('#preloader').fadeOut();
+                    }
+                });
+            } else {
+                uiAlert('لطفا کلید جستجو را وارد نمائید.', 'danger');
+            }
+        }
+        $('#search-modal form').on('submit', function (e) {
+            e.preventDefault();
+            filter();
         });
     </script>
 }
 
 <div id="content-wrapper">
     <div>
-        <a class="uk-button uk-button-primary uk-button-small uk-border-rounded" asp-action="FirstStep">افزودن جدید</a>
+        <div class="uk-grid-small uk-child-width-auto" uk-grid>
+            <div>
+                <a class="uk-button uk-button-primary uk-button-small uk-border-rounded" asp-action="FirstStep">افزودن جدید</a>
+            </div>
+            <div>
+                <button class="uk-button uk-button-secondary uk-button-small uk-border-rounded" uk-toggle="#search-modal">جستجو</button>
+            </div>
+        </div>
     </div>
-    <div class="uk-overflow-auto uk-margin-small-top">
-        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>نام و نام خانوادگی</th>
-                    <th>تاریخ درج</th>
-                    <th>آخرین ویرایش فرم</th>
-                    <th>شماره تلفن همراه</th>
-                    <th>وضعیت تایید</th>
-                    <th>وضعیت تکمیل فرم</th>
-                    <th width="50">مشاهده</th>
-                    <th width="50">ویرایش</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    var pd = new PersianDateTime(item.RegisterDate);
-                    var ped = new PersianDateTime(item.ApplicantInfo.LastEdit);
+    <div id="append">
+        <div class="uk-overflow-auto uk-margin-small-top">
+            <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>نام و نام خانوادگی</th>
+                        <th>تاریخ درج</th>
+                        <th>آخرین ویرایش فرم</th>
+                        <th>شماره تلفن همراه</th>
+                        <th>وضعیت تایید</th>
+                        <th>وضعیت تکمیل فرم</th>
+                        <th width="50">مشاهده</th>
+                        <th width="50">ویرایش</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var pd = new PersianDateTime(item.RegisterDate);
+                        var ped = new PersianDateTime(item.ApplicantInfo.LastEdit);
                     <tr class="uk-text-center">
                         <td>
                             @i
@@ -77,36 +129,70 @@
                         <td>@item.PhoneNumber</td>
                         <td>
                             @if (item.PhoneNumberConfirmed)
-                            {
-                                <span class="uk-text-success" data-uk-icon="check"></span>
-                            }
-                            else
-                            {
-                                <span class="uk-text-danger" data-uk-icon="close"></span>
-                            }
+                                {
+                            <span class="uk-text-success" data-uk-icon="check"></span>
+                                }
+                                else
+                                {
+                            <span class="uk-text-danger" data-uk-icon="close"></span>
+                                }
                         </td>
                         <td>
                             @if (item.ApplicantInfo.IsCompleted)
-                            {
-                                <span class="uk-text-success" data-uk-icon="check"></span>
-                            }
-                            else
-                            {
-                                <span class="uk-text-danger" data-uk-icon="close"></span>
-                            }
+                                {
+                            <span class="uk-text-success" data-uk-icon="check"></span>
+                                }
+                                else
+                                {
+                            <span class="uk-text-danger" data-uk-icon="close"></span>
+                                }
                         </td>
                         <td><a asp-action="Review" asp-controller="Admin" asp-route-userId="@item.Id" class="uk-button uk-button-primary uk-button-small uk-border-rounded"><i data-uk-icon="info"></i></a></td>
                         <td><a asp-action="FirstStep" asp-controller="Admin" asp-route-userId="@item.Id" class="uk-button uk-button-primary uk-button-small uk-border-rounded"><i data-uk-icon="pencil"></i></a></td>
                     </tr>
-                    i++;
-                }
-            </tbody>
-        </table>
-    </div>
-    @if (Model.PageCount > 1)
-    {
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.PageCount > 1)
+        {
         <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
             @Html.PagedListPager(Model, page => Url.Action("Index", new { p = page }))
         </div>
-    }
+        }
+    </div>
+</div>
+
+<div id="search-modal" uk-modal>
+    <div class="uk-modal-dialog">
+        <div class="uk-modal-header uk-light">
+            <h4>جستجوی کاربر</h4>
+        </div>
+        <div class="uk-modal-body">
+            <form class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label class="uk-form-label">جستجو بر اساس</label>
+                    <select name="searchBy" class="uk-select uk-border-rounded">
+                        <option value="mobile" selected="selected">شماره تلفن همراه</option>
+                        <option value="name">نام و نام خانوادگی</option>
+                        <option value="nationalId">کد ملی</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="uk-form-label">کلید جستجو</label>
+                    <input class="uk-input uk-border-rounded" name="key" />
+                </div>
+
+                <div class="uk-text-center">
+                    <a asp-action="Index" asp-controller="Admin" asp-route-p="@Model.PageNumber" class="uk-button uk-button-text">ریست کردن نتایج</a>
+                </div>
+            </form>
+        </div>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-secondary uk-button-small uk-border-rounded" onclick="filter()">جستجو</button>
+            <button class="uk-button uk-button-danger uk-button-small uk-border-rounded uk-modal-close" type="button">بازگشت</button>
+        </div>
+    </div>
 </div>

@@ -22,5 +22,11 @@
     "inputFiles": [
       "wwwroot/js/admin-form.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/css/pagedlist.min.css",
+    "inputFiles": [
+      "wwwroot/css/pagedlist.css"
+    ]
   }
 ]
