@@ -1,0 +1,56 @@
+﻿@model ConfirmPhoneNumberVM
+@{
+    string phoneNumber = "";
+    if (ViewData["PhoneNumber"] != null)
+    {
+        phoneNumber = (string)ViewData["PhoneNumber"];
+    }
+}
+@section Scripts{
+    <script src="~/lib/countdown/jquery.countdown.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var d = new Date().getTime() + (2 * 60 * 1000);
+            $('#clock > span').countdown(d).on('update.countdown', function (event) {
+                var format = '%M:%S';
+                if (event.offset.totalDays > 0) {
+                    format = '%-d day%!d ' + format;
+                }
+                if (event.offset.weeks > 0) {
+                    format = '%-w week%!w ' + format;
+                }
+                $(this).html(event.strftime(format));
+            }).on('finish.countdown', function (event) {
+                $(this).parent().html('<a class="uk-button uk-button-link" href="/home/sendnewcode">ارسال مجدد کد</a>')
+            });
+        });
+        function submitFunc() {
+            var form = $('#auth-form');
+            var isValid = form.valid();
+            if (isValid == true) {
+                $('#preloader').fadeIn(100);
+                form.submit();
+            } else {
+                UIkit.modal('#confirm-modal').hide();
+            }
+        }
+    </script>
+}
+<div class="uk-card uk-card-default uk-card-body uk-border-rounded">
+    <h3 class="uk-card-title">تا لحظاتی دیگر به شماره تلفن همراه شما یک کد 6 رقمی از طرف ما ارسال خواهد شد.</h3>
+    <div class="uk-text-center uk-text-bold">
+        <span id="clock"><span></span></span>
+    </div>
+    <hr />
+    <form id="auth-form" method="post" class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m" data-uk-grid>
+        <input type="hidden" asp-for="PhoneNumber" value="@phoneNumber" />
+        <div class="uk-width-1-1">
+            <label asp-for="Code" class="uk-form-label"></label>
+            <input asp-for="Code" maxlength="6" dir="ltr" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="Code" class="uk-text-danger"></span>
+        </div>
+    </form>
+    <div class="uk-margin-medium-top">
+        <button onclick="submitFunc()" class="uk-button uk-button-primary uk-border-rounded">تایید</button>
+    </div>
+</div>

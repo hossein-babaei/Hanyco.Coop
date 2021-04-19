@@ -168,7 +168,6 @@ namespace Hanyco.Coop.Controllers
                         var ultraFastSendRespone = new UltraFast().Send(token, ultraFastSend);
                         if (ultraFastSendRespone.IsSuccessful)
                         {
-
                             _memoryCache.Set("PhoneNumber", user.PhoneNumber, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
                             return RedirectToAction(nameof(ConfirmPhoneNumber));
                         }

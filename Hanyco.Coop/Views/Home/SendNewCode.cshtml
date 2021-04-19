@@ -1,0 +1,27 @@
+﻿@model SendNewCodeVM
+
+<div class="uk-card uk-card-default uk-card-body uk-border-rounded">
+    <h3 class="uk-card-title">لطفا شماره همراه خود را وارد و سپس ارسال کد را کلیک کنید.</h3>
+    <hr />
+    <form id="auth-form" method="post" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+
+        <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+        <input name="returnUrl" type="hidden" value="@ViewBag.returnUrl" />
+        <div>
+            <label asp-for="PhoneNumber" class="uk-form-label"></label>
+            @if (ViewData["phoneNumber"] != null)
+            {
+                <input asp-for="PhoneNumber" maxlength="11" dir="ltr" value="@ViewData["phoneNumber"]" class="uk-input uk-border-rounded" />
+            }
+            else
+            {
+                <input asp-for="PhoneNumber" maxlength="11" dir="ltr" class="uk-input uk-border-rounded" />
+            }
+            <span asp-validation-for="PhoneNumber" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <button class="uk-button uk-button-primary uk-border-rounded">ارسال کد</button>
+        </div>
+    </form>
+</div>
+
