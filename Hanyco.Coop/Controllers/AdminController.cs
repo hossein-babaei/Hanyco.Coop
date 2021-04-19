@@ -138,6 +138,7 @@ namespace Hanyco.Coop.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
+            bool userInfoHasBeenChanged = false;
             ApplicationUser userInfo = new();
 
             if (string.IsNullOrEmpty(c.UserId))
@@ -171,6 +172,10 @@ namespace Hanyco.Coop.Controllers
                     ViewData["msg"] = "خطای برقرای ارتباط با سرور جهت ایجاد کاربر جدید. |danger";
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
+            }
+            else
+            {
+                userInfo = await _userManager.FindByIdAsync(c.UserId);
             }
 
             c.NationalCode = c.NationalCode.PersianToEnglish();
@@ -210,8 +215,11 @@ namespace Hanyco.Coop.Controllers
 
                 if (avatar != null)
                 {
-                    Helpers.ImageFileHelper.Delete(_webHostEnvironment.WebRootPath, userInfo.PersonnelImage);
+                    if (!string.IsNullOrEmpty(userInfo.PersonnelImage))
+                        Helpers.ImageFileHelper.Delete(_webHostEnvironment.WebRootPath, userInfo.PersonnelImage);
+
                     userInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, avatar, userInfo.Id);
+                    userInfoHasBeenChanged = true;
                 }
 
                 db.Update(i);
@@ -243,7 +251,10 @@ namespace Hanyco.Coop.Controllers
                 };
 
                 if (avatar != null)
+                {
                     userInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, avatar, userInfo.Id);
+                    userInfoHasBeenChanged = true;
+                }
 
                 db.Add(applicantInfo);
             }
@@ -251,6 +262,9 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
+
+                if (userInfoHasBeenChanged)
+                    await _userManager.UpdateAsync(userInfo);
 
                 ViewData["msg"] = "اطلاعات فردی با موفقیت ذخیره شد. لطفا مراحل بعدی را نیز تکمیل نمائید. |success";
                 return RedirectToAction(nameof(FamilyInformation), new { id = c.UserId });
