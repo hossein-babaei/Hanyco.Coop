@@ -142,6 +142,7 @@ namespace Hanyco.Coop.Controllers
                         Firstname = Input.Firstname,
                         Lastname = Input.Lastname,
                         RegisterDate = DateTime.Now,
+                        PhoneNumber = Input.PhoneNumber,
                         IsBlocked = false
                     };
 
@@ -168,7 +169,7 @@ namespace Hanyco.Coop.Controllers
                         var ultraFastSendRespone = new UltraFast().Send(token, ultraFastSend);
                         if (ultraFastSendRespone.IsSuccessful)
                         {
-                            _memoryCache.Set("PhoneNumber", user.PhoneNumber, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
+                            _memoryCache.Set("PhoneNumber", user.UserName, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
                             return RedirectToAction(nameof(ConfirmPhoneNumber));
                         }
                         else
