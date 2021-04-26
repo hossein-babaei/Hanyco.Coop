@@ -218,7 +218,7 @@ namespace Hanyco.Coop.Controllers
                     if (!string.IsNullOrEmpty(userInfo.PersonnelImage))
                         Helpers.ImageFileHelper.Delete(_webHostEnvironment.WebRootPath, userInfo.PersonnelImage);
 
-                    userInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, avatar, userInfo.Id);
+                    userInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, avatar, c.NationalCode);
                     userInfoHasBeenChanged = true;
                 }
 
@@ -252,7 +252,7 @@ namespace Hanyco.Coop.Controllers
 
                 if (avatar != null)
                 {
-                    userInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, avatar, userInfo.Id);
+                    userInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, avatar, c.NationalCode);
                     userInfoHasBeenChanged = true;
                 }
 

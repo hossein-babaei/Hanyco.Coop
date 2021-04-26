@@ -84,6 +84,7 @@ namespace Hanyco.Coop.Controllers
                 model.BirthStateId = states.First().Id;
                 model.StateId = states.First().Id;
                 model.PersonnelImage = user.PersonnelImage;
+                model.Phonenumber = user.PhoneNumber;
             }
             else
             {
@@ -193,7 +194,12 @@ namespace Hanyco.Coop.Controllers
                 //    Helpers.ImageFileHelper.Delete(_webHostEnvironment.WebRootPath, i.PersonnelImage);
                 //    i.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, HttpContext.Request.Form.Files);
                 //}
-
+                var user = await _userManager.FindByIdAsync(userId);
+                if (user.PersonnelImage != null && user.PersonnelImage.Remove(user.PersonnelImage.Length - 4, 4) != i.NationalCode)
+                {
+                    Helpers.ImageFileHelper.RenameFile(_webHostEnvironment.WebRootPath, user.PersonnelImage, i.NationalCode + user.PersonnelImage.Substring(user.PersonnelImage.Length - 4, 4));
+                    user.PersonnelImage = i.NationalCode + user.PersonnelImage.Substring(user.PersonnelImage.Length - 4, 4);
+                }
                 db.Update(i);
             }
             else
@@ -221,6 +227,12 @@ namespace Hanyco.Coop.Controllers
                     BirthStateId = s.BirthStateId.Value,
                     StateId = s.StateId.Value
                 };
+                var user = await _userManager.FindByIdAsync(userId);
+                if (user.PersonnelImage != null && user.PersonnelImage.Remove(user.PersonnelImage.Length - 4, 4) != applicantInfo.NationalCode)
+                {
+                    Helpers.ImageFileHelper.RenameFile(_webHostEnvironment.WebRootPath, user.PersonnelImage, applicantInfo.NationalCode + user.PersonnelImage.Substring(user.PersonnelImage.Length - 4, 4));
+                    user.PersonnelImage = applicantInfo.NationalCode + user.PersonnelImage.Substring(user.PersonnelImage.Length - 4, 4);
+                }
 
                 //applicantInfo.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, HttpContext.Request.Form.Files);
 
@@ -313,7 +325,7 @@ namespace Hanyco.Coop.Controllers
             form.NgoMembershipHistory = l.NgoMembershipHistory;
             form.PossibilityOfPermanentWork = l.PossibilityOfPermanentWork;
             form.RequestedSalary = l.RequestedSalary;
-            form.SpecialDisease = form.SpecialDisease;
+            form.SpecialDisease = l.SpecialDisease;
             form.LastEdit = DateTime.Now;
             form.LastSeen = DateTime.Now;
 
@@ -367,9 +379,9 @@ namespace Hanyco.Coop.Controllers
                     await _emailSender.SendEmailAsync(ConfigurationManager.AppSetting["Smtp:AdminNotificationEmail"], "درخواست جدید در همکاری با ما",
                                 $"<div dir='rtl'><p>درخواست همکاری توسط {form.Firstname} {form.Lastname}, ثبت شد.</p><p>لطفا اقدامات لازم را انجام دهید.</p></div>");
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    throw;
+                    //throw;
                 }
             }
             return View();

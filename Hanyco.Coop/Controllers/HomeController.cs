@@ -351,6 +351,7 @@ namespace Hanyco.Coop.Controllers
                 var ultraFastSendRespone = new UltraFast().Send(token, ultraFastSend);
                 if (ultraFastSendRespone.IsSuccessful)
                 {
+                    _memoryCache.Set("ForgottenPhoneNumber", Input.PhoneNumber);
                     return RedirectToAction(nameof(ResetPassword));
                 }
 
@@ -374,6 +375,7 @@ namespace Hanyco.Coop.Controllers
         [HttpGet]
         public IActionResult ResetPassword()
         {
+            ViewData["ForgottenPhoneNumber"] = _memoryCache.Get("ForgottenPhoneNumber");
             return View();
         }
 
@@ -393,13 +395,13 @@ namespace Hanyco.Coop.Controllers
             if (user == null)
             {
                 // Don't reveal that the user does not exist
-                return RedirectToPage("ResetPasswordConfirmation");
+                return RedirectToAction(nameof(ResetPasswordConfirmation));
             }
 
             var result = await _userManager.ResetPasswordAsync(user, Input.Code, Input.Password);
             if (result.Succeeded)
             {
-                return RedirectToPage("ResetPasswordConfirmation");
+                return RedirectToAction(nameof(ResetPasswordConfirmation));
             }
 
             foreach (var error in result.Errors)
