@@ -14,6 +14,7 @@ namespace Helpers
 
             MailMessage mail = new MailMessage();
             using SmtpClient SmtpServer = new SmtpClient(ConfigurationManager.AppSetting["Smtp:Domain"]);
+            SmtpServer.UseDefaultCredentials = false;
             mail.From = new MailAddress(userName, ConfigurationManager.AppSetting["Smtp:DisplayName"]);
             mail.To.Add(email);
             mail.Subject = subject;
@@ -23,6 +24,7 @@ namespace Helpers
             SmtpServer.Port = Convert.ToInt32(ConfigurationManager.AppSetting["Smtp:Port"]);
             SmtpServer.Credentials = new NetworkCredential(userName, ConfigurationManager.AppSetting["Smtp:Password"]);
             SmtpServer.EnableSsl = Convert.ToBoolean(ConfigurationManager.AppSetting["Smtp:EnableSsl"]);
+
             await SmtpServer.SendMailAsync(mail);
         }
     }
