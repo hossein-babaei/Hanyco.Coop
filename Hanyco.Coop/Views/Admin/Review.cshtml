@@ -25,10 +25,27 @@
             $(".main-clock").text(h + ":" + m + ":" + s);
             setTimeout(function () { getdate() }, 500);
         }
+        function addCommas() {
+            var nStr = $('#RequestedSalary').val();
+            nStr = nStr.replace(/,/g, '');
+            nStr += '';
+            x = nStr.split('.');
+            x1 = x[0];
+            x2 = x.length > 1 ? '.' + x[1] : '';
+            var rgx = /(\d+)(\d{3})/;
+            while (rgx.test(x1)) {
+                x1 = x1.replace(rgx, '$1' + ',' + '$2');
+            }
+            $('#RequestedSalary').val(x1 + x2);
+
+        }
+
         $(document).ready(function () {
             getdate();
             $(':radio:not(:checked)').attr('disabled', true);
             $(':checkbox:not(:checked)').attr('disabled', true);
+            $(document).on('input', '#RequestedSalary', addCommas);
+            addCommas();
         });
     </script>
 }

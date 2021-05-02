@@ -8,7 +8,7 @@
 @section Scripts{ 
     <script>
         function addCommas() {
-            var nStr = $('#numberseparator').val();
+            var nStr = $('#RequestedSalary').val();
             nStr = nStr.replace(/,/g, '');
             nStr += '';
             x = nStr.split('.');
@@ -18,7 +18,7 @@
             while (rgx.test(x1)) {
                 x1 = x1.replace(rgx, '$1' + ',' + '$2');
             }
-            $('#numberseparator').val(x1 + x2);
+            $('#RequestedSalary').val(x1 + x2);
 
         }
 
@@ -45,7 +45,7 @@
             getdate();
             $(':radio:not(:checked)').attr('disabled', true);
             $(':checkbox:not(:checked)').attr('disabled', true);
-            $(document).on('input', '#numberseparator', addCommas);
+            $(document).on('input', '#RequestedSalary', addCommas);
             addCommas();
         });
     </script>

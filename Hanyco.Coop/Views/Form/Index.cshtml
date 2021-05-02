@@ -137,7 +137,7 @@
             </div>
             <div>
                 <label asp-for="MilitaryServiceStatus" class="uk-form-label"></label>
-                <select asp-for="MilitaryServiceStatus" class="uk-select uk-border-rounded">
+                <select asp-for="MilitaryServiceStatus" class="uk-select uk-border-rounded" tabindex="-1">
                     <!option @if (Model.MilitaryServiceStatus.Equals("خدمت کرده است")) { <text> selected="selected" </text> } value="خدمت کرده است">خدمت کرده است</!option>
                     <!option @if (Model.MilitaryServiceStatus.Equals("معافیت")) { <text> selected="selected" </text> } value="معافیت">معافیت</!option>
                     <!option @if (Model.MilitaryServiceStatus.Equals("مستثنی")) { <text> selected="selected" </text> } value="مستثنی">مستثنی</!option>
