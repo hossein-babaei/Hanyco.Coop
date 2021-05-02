@@ -71,6 +71,7 @@ namespace Hanyco.Coop.Controllers
             var user = await _userManager.GetUserAsync(User);
             var states = await db.State.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
             var data = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(user.Id));
+            
 
             var model = new StepOneVM();
 
@@ -269,7 +270,7 @@ namespace Hanyco.Coop.Controllers
                 NgoMembershipHistory = form.NgoMembershipHistory,
                 PossibilityOfGuarantee = string.IsNullOrEmpty(form.PossibilityOfGuarantee) ? Array.Empty<string>() : form.PossibilityOfGuarantee.Split(';'),
                 PossibilityOfPermanentWork = form.PossibilityOfPermanentWork,
-                RequestedSalary = form.RequestedSalary,
+                RequestedSalary = form.RequestedSalary.ToString().Replace(",", ""),
                 SpecialDisease = form.SpecialDisease
             });
         }
@@ -324,7 +325,7 @@ namespace Hanyco.Coop.Controllers
             form.MissionPreparation = l.MissionPreparation;
             form.NgoMembershipHistory = l.NgoMembershipHistory;
             form.PossibilityOfPermanentWork = l.PossibilityOfPermanentWork;
-            form.RequestedSalary = l.RequestedSalary;
+            form.RequestedSalary = Convert.ToDouble(l.RequestedSalary.Replace(",", ""));
             form.SpecialDisease = l.SpecialDisease;
             form.LastEdit = DateTime.Now;
             form.LastSeen = DateTime.Now;

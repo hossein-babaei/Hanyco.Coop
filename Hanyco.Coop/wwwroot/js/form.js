@@ -402,17 +402,89 @@ $(document).on('contextmenu', function (e) {
     e.preventDefault();
 });
 
+function addCommas() {
+    var ctrl = $('#numberseparator');
+    if (ctrl.val() != undefined) {
+        var nStr = ctrl.val();
+        nStr = nStr.replace(/,/g, '');
+        nStr += '';
+        x = nStr.split('.');
+        x1 = x[0];
+        x2 = x.length > 1 ? '.' + x[1] : '';
+        var rgx = /(\d+)(\d{3})/;
+        while (rgx.test(x1)) {
+            x1 = x1.replace(rgx, '$1' + ',' + '$2');
+        }
+        $('#numberseparator').val(x1 + x2);
+    }
+
+}
+
 $(document).ready(function () {
     $(document).on('keydown', disableF);
 
     getdate();
 
     initializeDatePicker();
-
+    $(document).on('input', '#numberseparator', addCommas);
+    addCommas();
     if ($(page).data('step') > 0) {
         getStepContent($(page).data('step'));
     }
+
+    $(document).on('input', '#HasSpecialDisease', SpecialDiseaseShowHide);
+    SpecialDiseaseShowHide();
+    $(document).on('input', '#HasHistoryOfMembershipInScientificCenters', HistoryOfMembershipInScientificCentersShowHide);
+    HistoryOfMembershipInScientificCentersShowHide();
+    $(document).on('input', '#HasDetentionHistory', DetentionHistoryShowHide);
+    DetentionHistoryShowHide();
+    $(document).on('input', '#HasNgoMembershipHistory', NgoMembershipHistoryShowHide);
+    NgoMembershipHistoryShowHide();
+
 });
+
+
+function SpecialDiseaseShowHide() {
+
+    if ($('input[name="HasSpecialDisease"]:checked').val()) {
+        $('input[name=SpecialDisease]').css('visibility', 'visible');
+    }
+    else {
+        $('input[name=SpecialDisease]').css('visibility', 'hidden');
+    }
+};
+
+function HistoryOfMembershipInScientificCentersShowHide() {
+
+    if ($('input[name="HasHistoryOfMembershipInScientificCenters"]:checked').val()) {
+        $('input[name=HistoryOfMembershipInScientificCenters]').css('visibility', 'visible');
+    }
+    else {
+        $('input[name=HistoryOfMembershipInScientificCenters]').css('visibility', 'hidden');
+    }
+};
+function DetentionHistoryShowHide() {
+
+    if ($('input[name="HasDetentionHistory"]:checked').val()) {
+        $('input[name=DetentionHistory]').css('visibility', 'visible');
+    }
+    else {
+        $('input[name=DetentionHistory]').css('visibility', 'hidden');
+    }
+};
+function NgoMembershipHistoryShowHide() {
+
+    if ($('input[name="HasNgoMembershipHistory"]:checked').val()) {
+        $('input[name=NgoMembershipHistory]').css('visibility', 'visible');
+    }
+    else {
+        $('input[name=NgoMembershipHistory]').css('visibility', 'hidden');
+    }
+};
+
+
+
+
 
 $(document).on('change', 'input.DrivingLicense', function () {
     if ($(this).val() == 'خیر') {
@@ -459,7 +531,19 @@ $('#imageUploadBox').change(function () {
 
 $('#Gender').change(function () {
     changeAvatar(this);
+    if ($('#Gender').val() == 'خانم') {
+        var ctrl = $('#MilitaryServiceStatus');
+        ctrl.val("مستثنی");
+        ctrl.attr('readonly', true);
+    }
+    else {
+        var ctrl = $('#MilitaryServiceStatus');
+        ctrl.attr('readonly', false);
+    }
 });
+
+
+
 
 $('#file-form').submit(function (e) {
     e.preventDefault();

@@ -108,7 +108,7 @@ namespace Hanyco.Coop.Controllers
                             TempData["msg"] = "حساب کاربری شما فعال نشده است. |danger";
                             return RedirectToAction(nameof(SendNewCode), new { phoneNumber = Input.PhoneNumber });
                         }
-                        ModelState.AddModelError(string.Empty, "خطای ورود به سیستم! ایمیل یا کلمه عبور را اشتباه وارد کرده باشید.");
+                        ModelState.AddModelError(string.Empty, "خطای ورود به سیستم! شماره همراه یا کلمه عبور را اشتباه وارد کرده باشید.");
                     }
                 }
             }

@@ -14,17 +14,18 @@
         </div>
         <div>
             <label asp-for="Password" class="uk-form-label"></label>
-            <input asp-for="Password" dir="ltr" class="uk-input uk-border-rounded" />
+
+            <input asp-for="Password" dir="ltr" class="uk-input uk-border-rounded" type="password" />
             <span asp-validation-for="Password" class="uk-text-danger"></span>
         </div>
-       
+
         <div>
             <label class="uk-form-label">
                 <input class="uk-checkbox uk-border-rounded" type="checkbox" asp-for="RememberMe" value="true" />
                 &ensp; <span>@Html.DisplayNameFor(a => a.RememberMe)</span>
             </label>
         </div>
-         <div>
+        <div>
             <a class=" sm" asp-action="ForgotPassword">بازیابی رمز عبور</a>
         </div>
         <div>

@@ -7,6 +7,23 @@
 
 @section Scripts{ 
     <script>
+        function addCommas() {
+            var nStr = $('#numberseparator').val();
+            nStr = nStr.replace(/,/g, '');
+            nStr += '';
+            x = nStr.split('.');
+            x1 = x[0];
+            x2 = x.length > 1 ? '.' + x[1] : '';
+            var rgx = /(\d+)(\d{3})/;
+            while (rgx.test(x1)) {
+                x1 = x1.replace(rgx, '$1' + ',' + '$2');
+            }
+            $('#numberseparator').val(x1 + x2);
+
+        }
+
+     
+
         function getdate() {
             var today = new Date();
             var h = today.getHours();
@@ -28,6 +45,8 @@
             getdate();
             $(':radio:not(:checked)').attr('disabled', true);
             $(':checkbox:not(:checked)').attr('disabled', true);
+            $(document).on('input', '#numberseparator', addCommas);
+            addCommas();
         });
     </script>
 }
@@ -322,7 +341,7 @@
         </div>
         <div class="uk-width-1-3@m">
             <label asp-for="RequestedSalary" class="uk-form-label"></label>
-            <input asp-for="RequestedSalary" class="uk-input uk-form-small uk-border-rounded" readonly />
+            <input asp-for="RequestedSalary" class="uk-input uk-form-small uk-border-rounded" readonly id="numberseparator" />
         </div>
         <div>
             <label asp-for="DrivingLicense" class="uk-form-label"></label>

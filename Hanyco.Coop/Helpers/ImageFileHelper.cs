@@ -66,7 +66,8 @@ namespace Hanyco.Coop.Helpers
         }
         public static bool RenameFile(string webRootPath, string oldFileName, string newFileName)
         {
-            File.Move(Path.Combine(webRootPath, oldFileName), Path.Combine(webRootPath, newFileName));
+            string uploadPath = webRootPath + StaticContent.PersonnelImageFolder;
+            File.Move(Path.Combine(uploadPath, oldFileName), Path.Combine(uploadPath, newFileName));
 
             return true;
         }

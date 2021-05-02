@@ -296,7 +296,7 @@ namespace Hanyco.Coop.Controllers
                 NgoMembershipHistory = form.NgoMembershipHistory,
                 PossibilityOfGuarantee = string.IsNullOrEmpty(form.PossibilityOfGuarantee) ? Array.Empty<string>() : form.PossibilityOfGuarantee.Split(';'),
                 PossibilityOfPermanentWork = form.PossibilityOfPermanentWork,
-                RequestedSalary = form.RequestedSalary,
+                RequestedSalary = form.RequestedSalary.ToString().Replace(",", ""),
                 SpecialDisease = form.SpecialDisease
             });
         }
@@ -351,7 +351,7 @@ namespace Hanyco.Coop.Controllers
             form.MissionPreparation = l.MissionPreparation;
             form.NgoMembershipHistory = l.NgoMembershipHistory;
             form.PossibilityOfPermanentWork = l.PossibilityOfPermanentWork;
-            form.RequestedSalary = l.RequestedSalary;
+            form.RequestedSalary = Convert.ToDouble(l.RequestedSalary.ToString().Replace(",", ""));
             form.SpecialDisease = form.SpecialDisease;
             form.LastEdit = DateTime.Now;
             form.LastSeen = DateTime.Now;

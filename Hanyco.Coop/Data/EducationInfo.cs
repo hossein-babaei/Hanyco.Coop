@@ -34,6 +34,7 @@ namespace Hanyco.Coop.Data
 
         [Display(Name = "معدل")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [Range(0,20,ErrorMessage ="معدل می بایست بین صفر تا بیست باشد")]
         public double AverageScore { get; set; }
 
         [Required]

@@ -16,23 +16,29 @@
                 <input asp-for="KnowledgeOfTheOrganization" class="uk-input uk-border-rounded" />
                 <span asp-validation-for="KnowledgeOfTheOrganization" class="uk-text-danger"></span>
             </div>
-            <div>
-                <label asp-for="SpecialDisease" class="uk-form-label"></label>
-                <input asp-for="SpecialDisease" class="uk-input uk-border-rounded" />
-                <span asp-validation-for="SpecialDisease" class="uk-text-danger"></span>
+            <div class="uk-button-group">
+          
+                    <label asp-for="HasSpecialDisease" class="uk-form-label"></label>
+                    <input asp-for="HasSpecialDisease" class="uk-input uk-border-rounded uk-checkbox" id="HasSpecialDisease" />
+                    <input asp-for="SpecialDisease" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="SpecialDisease" class="uk-text-danger"></span>
             </div>
             <div>
-                <label asp-for="HistoryOfMembershipInScientificCenters" class="uk-form-label"></label>
+                <label asp-for="HasHistoryOfMembershipInScientificCenters" class="uk-form-label"></label>
+                <input asp-for="HasHistoryOfMembershipInScientificCenters" class="uk-input uk-border-rounded uk-checkbox" id="HasHistoryOfMembershipInScientificCenters" />
                 <input asp-for="HistoryOfMembershipInScientificCenters" class="uk-input uk-border-rounded" />
                 <span asp-validation-for="HistoryOfMembershipInScientificCenters" class="uk-text-danger"></span>
             </div>
             <div>
-                <label asp-for="DetentionHistory" class="uk-form-label"></label>
+                <label asp-for="HasDetentionHistory" class="uk-form-label"></label>
+                <input asp-for="HasDetentionHistory" class="uk-input uk-border-rounded uk-checkbox"  id="HasDetentionHistory"/>
                 <input asp-for="DetentionHistory" class="uk-input uk-border-rounded" />
                 <span asp-validation-for="DetentionHistory" class="uk-text-danger"></span>
             </div>
+
             <div>
-                <label asp-for="NgoMembershipHistory" class="uk-form-label"></label>
+                <label asp-for="HasNgoMembershipHistory" class="uk-form-label"></label>
+                <input asp-for="HasNgoMembershipHistory" class="uk-input uk-border-rounded uk-checkbox" id="HasNgoMembershipHistory"/>
                 <input asp-for="NgoMembershipHistory" class="uk-input uk-border-rounded" />
                 <span asp-validation-for="NgoMembershipHistory" class="uk-text-danger"></span>
             </div>
@@ -69,7 +75,7 @@
             </div>
             <div class="uk-width-1-3@m">
                 <label asp-for="RequestedSalary" class="uk-form-label"></label>
-                <input asp-for="RequestedSalary" class="uk-input uk-border-rounded" />
+                <input asp-for="RequestedSalary" class="uk-input uk-border-rounded" id="numberseparator" />
                 <span asp-validation-for="RequestedSalary" class="uk-text-danger"></span>
             </div>
             <div>
@@ -102,10 +108,84 @@
 </div>
 
 @section Scripts{
+
     <environment include="Development">
         <script src="~/js/admin-form.js" asp-append-version="true"></script>
     </environment>
     <environment exclude="Development">
         <script src="~/js/admin-form.min.js" asp-append-version="true"></script>
     </environment>
+
+    <script>
+        function addCommas() {
+            var nStr = $('#numberseparator').val();
+            nStr = nStr.replace(/,/g, '');
+            nStr += '';
+            x = nStr.split('.');
+            x1 = x[0];
+            x2 = x.length > 1 ? '.' + x[1] : '';
+            var rgx = /(\d+)(\d{3})/;
+            while (rgx.test(x1)) {
+                x1 = x1.replace(rgx, '$1' + ',' + '$2');
+            }
+            $('#numberseparator').val(x1 + x2);
+
+        }
+
+        function SpecialDiseaseShowHide() {
+
+            if ($('input[name="HasSpecialDisease"]:checked').val()) {
+                $('input[name=SpecialDisease]').css('visibility', 'visible');
+            }
+            else {
+                $('input[name=SpecialDisease]').css('visibility', 'hidden');
+            }
+        };
+
+        function HistoryOfMembershipInScientificCentersShowHide() {
+
+            if ($('input[name="HasHistoryOfMembershipInScientificCenters"]:checked').val()) {
+                $('input[name=HistoryOfMembershipInScientificCenters]').css('visibility', 'visible');
+            }
+            else {
+                $('input[name=HistoryOfMembershipInScientificCenters]').css('visibility', 'hidden');
+            }
+        };
+        function DetentionHistoryShowHide() {
+
+            if ($('input[name="HasDetentionHistory"]:checked').val()) {
+                $('input[name=DetentionHistory]').css('visibility', 'visible');
+            }
+            else {
+                $('input[name=DetentionHistory]').css('visibility', 'hidden');
+            }
+        };
+        function NgoMembershipHistoryShowHide() {
+
+            if ($('input[name="HasNgoMembershipHistory"]:checked').val()) {
+                $('input[name=NgoMembershipHistory]').css('visibility', 'visible');
+            }
+            else {
+                $('input[name=NgoMembershipHistory]').css('visibility', 'hidden');
+            }
+        };
+
+        
+
+        $(document).ready(function () {
+
+            $(document).on('input', '#numberseparator', addCommas);
+            addCommas();
+            $(document).on('input', '#HasSpecialDisease', SpecialDiseaseShowHide);
+            SpecialDiseaseShowHide();
+            $(document).on('input', '#HasHistoryOfMembershipInScientificCenters', HistoryOfMembershipInScientificCentersShowHide);
+            HistoryOfMembershipInScientificCentersShowHide();
+            $(document).on('input', '#HasDetentionHistory', DetentionHistoryShowHide);
+            DetentionHistoryShowHide();
+            $(document).on('input', '#HasNgoMembershipHistory', NgoMembershipHistoryShowHide);
+            NgoMembershipHistoryShowHide();
+        });
+                
+    </script>
+
 }

@@ -77,7 +77,7 @@ namespace Hanyco.Coop.Models
 
         [Display(Name = "تلفن منزل")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [StringLength(11, MinimumLength = 11, ErrorMessage = "{0} باید {1} رقم باشد.")]
+        [StringLength(11, MinimumLength = 11, ErrorMessage = "{0}  به همراه کد شهر وارد شود و میبایست {1} رقم باشد.")]
         public string TelNumber { get; set; }
 
         [Display(Name = "وضعیت نظام وظیفه")]
@@ -264,7 +264,7 @@ namespace Hanyco.Coop.Models
 
         [Display(Name = "تلفن منزل")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [StringLength(11, MinimumLength = 11, ErrorMessage = "{0} باید {1} رقم باشد.")]
+        [StringLength(11, MinimumLength = 11, ErrorMessage = "{0}  به همراه کد شهر وارد شود، حداقل میبایست {1} رقم باشد.")]
         public string TelNumber { get; set; }
 
         [Display(Name = "وضعیت نظام وظیفه")]
@@ -278,7 +278,7 @@ namespace Hanyco.Coop.Models
         [Display(Name = "شهر")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         public int? CityId { get; set; }
-        
+
         [Display(Name = "تصویر")]
         public string PersonnelImage { get; set; }
 
@@ -294,28 +294,42 @@ namespace Hanyco.Coop.Models
         public int Id { get; set; }
 
         [Display(Name = "چه شناختی از سازمان دارید؟")]
-        [StringLength(512, MinimumLength = 5, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        [StringLength(512, MinimumLength = 2, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
         public string KnowledgeOfTheOrganization { get; set; }
 
-        [Display(Name = "آیا بیماری خاصی دارید که بخواهید راجب آن توضیح دهید؟ در صورت پاسخ آری توضیحات لازم را مرقوم فرمائید:")]
-        [StringLength(512, MinimumLength = 5, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        [Display(Name = "توضحیات بیماری خاص")]
+        public bool HasSpecialDisease { get; set; } = false;
+
+        [Display(Name = "آیا بیماری خاصی دارید که بخواهید راجب آن توضیح دهید؟ در صورت پاسخ آری توضیحات لازم را مرقوم فرمائید")]
+        [StringLength(512, MinimumLength = 2, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
         public string SpecialDisease { get; set; }
 
         [Display(Name = "آیا سابقه عضویت در انجمن ها و مراکز علمی و تحقیقاتی را دارید؟ در صورت پاسخ بلی مرقوم فرمائید:")]
-        [StringLength(512, MinimumLength = 5, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
-        public string HistoryOfMembershipInScientificCenters { get; set; }
+        public bool HasHistoryOfMembershipInScientificCenters { get; set; } = false;
+
+
+        [Display(Name = "توضیحات عضویت")]
+        [StringLength(512, MinimumLength = 2, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string HistoryOfMembershipInScientificCenters { get; set; } 
 
         [Display(Name = "آیا سابقه بازداشت یا زندان داشته اید؟ در صورت پاسخ بلی دلیل یا دلایل آن را بیاورید:")]
-        [StringLength(512, MinimumLength = 5, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public bool HasDetentionHistory { get; set; } = false;
+
+
+        [Display(Name = "توضیحات سابقه بازداشت")]
+        [StringLength(512, MinimumLength = 2, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
         public string DetentionHistory { get; set; }
 
         [Display(Name = "آیا سابقه عضویت موظف و یا داوطلب در سازمان های غیر دولتی مردم نهاد (NGO) را دارید؟ در صورت پاسخ مثبت لطفا نام ببرید:")]
-        [StringLength(256, MinimumLength = 5, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public bool HasNgoMembershipHistory { get; set; } = false;
+
+        [Display(Name = "توضیحات سازمان غیر دولتی")]
+        [StringLength(256, MinimumLength = 2, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
         public string NgoMembershipHistory { get; set; }
 
         [Display(Name = "نام سه نفر که می شناسید + نوع آشنایی + مدت آشنایی + شماره تماس یا آدرس:")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [StringLength(512, MinimumLength = 8, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        [StringLength(512, MinimumLength = 1, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
         public string FamiliarPeopleNames { get; set; }
 
         [Display(Name = "چنانچه سازمان برای شغل مورد تقاضای شما نیاز به ضمانت داشته باشد، کدام مورد برای شما امکان پذیر است:")]
@@ -331,7 +345,7 @@ namespace Hanyco.Coop.Models
 
         [Display(Name = "حقوق درخواستی (ریال):")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        public double RequestedSalary { get; set; }
+        public string RequestedSalary { get; set; }
 
         [Display(Name = "آیا گواهینامه دارید:")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]

@@ -32,7 +32,7 @@ namespace Hanyco.Coop.Data
         public string TerminationReasons { get; set; }
 
         [Display(Name = "شماره تماس سازمان")]
-        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
+        [StringLength(11, MinimumLength = 50, ErrorMessage = "{0}  به همراه کد شهر وارد شود، حداقل میبایست {1} رقم باشد.")]
         public string Tel { get; set; }
 
         [Required]

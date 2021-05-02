@@ -89,7 +89,9 @@ $(document).ready(function () {
     getdate();
 
     initializeDatePicker();
+
 });
+
 
 $(document).on('change', 'input.DrivingLicense', function () {
     if ($(this).val() == 'خیر') {
