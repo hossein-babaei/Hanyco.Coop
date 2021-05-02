@@ -11,27 +11,23 @@
             <span asp-validation-for="KnowledgeOfTheOrganization" class="uk-text-danger"></span>
         </div>
         <div>
-            <label asp-for="HasSpecialDisease" class="uk-form-label"></label>
-            <input asp-for="HasSpecialDisease" class="uk-input uk-border-rounded uk-checkbox" id="HasSpecialDisease"/>
-            <input asp-for="SpecialDisease" class="uk-input uk-border-rounded"/>
+            <label asp-for="SpecialDisease" class="uk-form-label"></label>
+            <input asp-for="SpecialDisease" class="uk-input uk-border-rounded" />
             <span asp-validation-for="SpecialDisease" class="uk-text-danger"></span>
         </div>
         <div>
-            <label asp-for="HasHistoryOfMembershipInScientificCenters" class="uk-form-label"></label>
-            <input asp-for="HasHistoryOfMembershipInScientificCenters" class="uk-input uk-border-rounded uk-checkbox" id="HasHistoryOfMembershipInScientificCenters"/>
+            <label asp-for="HistoryOfMembershipInScientificCenters" class="uk-form-label"></label>
             <input asp-for="HistoryOfMembershipInScientificCenters" class="uk-input uk-border-rounded" />
             <span asp-validation-for="HistoryOfMembershipInScientificCenters" class="uk-text-danger"></span>
         </div>
         <div>
-            <label asp-for="HasDetentionHistory" class="uk-form-label"></label>
-            <input asp-for="HasDetentionHistory" class="uk-input uk-border-rounded uk-checkbox" id="HasDetentionHistory"/>
+            <label asp-for="DetentionHistory" class="uk-form-label"></label>
             <input asp-for="DetentionHistory" class="uk-input uk-border-rounded" />
             <span asp-validation-for="DetentionHistory" class="uk-text-danger"></span>
         </div>
 
         <div>
-            <label asp-for="HasNgoMembershipHistory" class="uk-form-label"></label>
-            <input asp-for="HasNgoMembershipHistory" class="uk-input uk-border-rounded uk-checkbox" id="HasNgoMembershipHistory" />
+            <label asp-for="NgoMembershipHistory" class="uk-form-label"></label>
             <input asp-for="NgoMembershipHistory" class="uk-input uk-border-rounded" />
             <span asp-validation-for="NgoMembershipHistory" class="uk-text-danger"></span>
         </div>
@@ -50,27 +46,6 @@
             </div>
             <span asp-validation-for="PossibilityOfGuarantee" class="uk-text-danger"></span>
         </div>
-        <div class="uk-width-1-3@m">
-            <label asp-for="PossibilityOfPermanentWork" class="uk-form-label"></label>
-            <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
-                <label><input class="uk-radio" type="radio" name="PossibilityOfPermanentWork" value="true" @if (Model.PossibilityOfPermanentWork) { <text> checked</text> }> بله</label>
-                <label><input class="uk-radio" type="radio" name="PossibilityOfPermanentWork" value="false" @if (!Model.PossibilityOfPermanentWork) { <text> checked</text> }> خیر</label>
-            </div>
-            <span asp-validation-for="PossibilityOfPermanentWork" class="uk-text-danger"></span>
-        </div>
-        <div class="uk-width-1-3@m">
-            <label asp-for="MissionPreparation" class="uk-form-label"></label>
-            <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
-                <label><input class="uk-radio" type="radio" name="MissionPreparation" value="true" @if (Model.MissionPreparation) { <text> checked</text> }> بله</label>
-                <label><input class="uk-radio" type="radio" name="MissionPreparation" value="false" @if (!Model.MissionPreparation) { <text> checked</text> }> خیر</label>
-            </div>
-            <span asp-validation-for="MissionPreparation" class="uk-text-danger"></span>
-        </div>
-        <div class="uk-width-1-3@m">
-            <label asp-for="RequestedSalary" class="uk-form-label"></label>
-            <input asp-for="RequestedSalary" class="uk-input uk-border-rounded" id="numberseparator" />
-            <span asp-validation-for="RequestedSalary" class="uk-text-danger"></span>
-        </div>
         <div>
             <label asp-for="DrivingLicense" class="uk-form-label"></label>
             <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
@@ -83,6 +58,27 @@
                 <label><input class="uk-checkbox uk-border-rounded DrivingLicense" type="checkbox" name="DrivingLicense[]" value="ماشین آلات راه سازی" @if (Model.DrivingLicense.Contains("ماشین آلات راه سازی")) { <text> checked</text> }> ماشین آلات راه سازی</label>
             </div>
             <span asp-validation-for="DrivingLicense" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="PossibilityOfPermanentWork" class="uk-form-label"></label>
+            <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
+                <label><input class="uk-radio" type="radio" name="PossibilityOfPermanentWork" value="true" @if (Model.PossibilityOfPermanentWork) { <text> checked</text> }> بله</label>
+                <label><input class="uk-radio" type="radio" name="PossibilityOfPermanentWork" value="false" @if (!Model.PossibilityOfPermanentWork) { <text> checked</text> }> خیر</label>
+            </div>
+            <span asp-validation-for="PossibilityOfPermanentWork" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="MissionPreparation" class="uk-form-label"></label>
+            <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
+                <label><input class="uk-radio" type="radio" name="MissionPreparation" value="true" @if (Model.MissionPreparation) { <text> checked</text> }> بله</label>
+                <label><input class="uk-radio" type="radio" name="MissionPreparation" value="false" @if (!Model.MissionPreparation) { <text> checked</text> }> خیر</label>
+            </div>
+            <span asp-validation-for="MissionPreparation" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="RequestedSalary" class="uk-form-label"></label>
+            <input asp-for="RequestedSalary" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="RequestedSalary" class="uk-text-danger"></span>
         </div>
         <input asp-for="Id" type="hidden" />
     </div>

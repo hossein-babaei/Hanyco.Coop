@@ -93,15 +93,15 @@ namespace Hanyco.Coop.Controllers
                 model.Birthday = new PersianDateTime(data.Birth).ToShortDateString();
                 model.BirthLocation = data.BirthLocationId;
                 model.FatherName = data.Fathername;
-                model.Firstname = data.Firstname;
+                model.Firstname = string.IsNullOrWhiteSpace(data.Firstname) ? user.Firstname : data.Firstname;
                 model.Gender = data.Gender;
                 model.IdentitySerialNumber = data.IdentitySerialNumber;
-                model.Lastname = data.Lastname;
+                model.Lastname = string.IsNullOrWhiteSpace(data.Lastname) ? user.Lastname : data.Lastname;
                 model.MaritalStatus = data.MaritalStatus;
                 model.MilitaryServiceStatus = data.MilitaryServiceStatus;
                 model.NationalCode = data.NationalCode;
                 model.Nationality = data.Nationality;
-                model.Phonenumber = data.Phonenumber;
+                model.Phonenumber = string.IsNullOrWhiteSpace(data.Phonenumber) ? user.PhoneNumber : data.Phonenumber;
                 model.Religion = data.Religion;
                 model.TelNumber = data.TelNumber;
                 model.CityId = data.CityId;
@@ -341,9 +341,9 @@ namespace Hanyco.Coop.Controllers
             }
 
             //checking steps
-            if (!await db.FamilyInformation.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
+            if (await db.FamilyInformation.AsNoTracking().CountAsync(a => a.FormId.Equals(l.Id)) < 2)
             {
-                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
+                TempData["msg"] = "حداقل دو مورد در این قسمت باید درج کنید. |danger";
                 return RedirectToAction("Index", new { step = 2 });
             }
             if (!await db.EducationInfo.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
@@ -351,11 +351,11 @@ namespace Hanyco.Coop.Controllers
                 TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
                 return RedirectToAction("Index", new { step = 3 });
             }
-            if (!await db.WorkExperience.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
-            {
-                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
-                return RedirectToAction("Index", new { step = 4 });
-            }
+            //if (!await db.WorkExperience.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
+            //{
+            //    TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
+            //    return RedirectToAction("Index", new { step = 4 });
+            //}
             //if (!await db.LanguageSkill.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
             //{
             //    TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
@@ -473,6 +473,9 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
+            if (input.Age > 130) 
+                return BadRequest($"مقدار {input.Age}، از حد مجاز برای یک سن بالاتر است.");
+
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
             if (applicantInfo == null)
                 return NotFound();
@@ -503,6 +506,9 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
+
+            if (input.Age > 130)
+                return BadRequest($"مقدار {input.Age}، از حد مجاز برای یک سن بالاتر است.");
 
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
             if (applicantInfo == null)
@@ -587,11 +593,14 @@ namespace Hanyco.Coop.Controllers
             if (applicantInfo == null)
                 return NotFound();
 
-            applicantInfo.LastEdit = DateTime.Now;
-            db.Update(applicantInfo);
-
             var date = dateString.PersianToEnglish().Split('/');
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+
+            if (applicantInfo.Birth.Year >= input.Date.Year)
+                return BadRequest(".سال اخذ مدرک تحصیلی باید از سال تولد بیشتر باشد");
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             db.Add(input);
             try
@@ -624,11 +633,14 @@ namespace Hanyco.Coop.Controllers
             if (applicantInfo == null)
                 return NotFound();
 
-            applicantInfo.LastEdit = DateTime.Now;
-            db.Update(applicantInfo);
-
             var date = dateString.PersianToEnglish().Split('/');
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+
+            if (applicantInfo.Birth.Year <= input.Date.Year)
+                return BadRequest(".سال اخذ مدرک تحصیلی باید از سال تولد بیشتر باشد");
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             var item = await db.EducationInfo.FindAsync(input.Id);
             item.AcademicOrientationId = input.AcademicOrientationId;

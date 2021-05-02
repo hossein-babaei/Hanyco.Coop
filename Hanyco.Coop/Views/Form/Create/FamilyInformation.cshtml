@@ -31,7 +31,14 @@
                 </div>
                 <div>
                     <label asp-for="Education" class="uk-form-label"></label>
-                    <input asp-for="Education" class="uk-input uk-border-rounded" />
+                    <select asp-for="Education" class="uk-select uk-border-rounded">
+                        <option value="سیکل">سیکل</option>
+                        <option value="دیپلم">دیپلم</option>
+                        <option value="کاردانی">کاردانی</option>
+                        <option value="کارشناسی">کارشناسی</option>
+                        <option value="کارشناسی ارشد">کارشناسی ارشد</option>
+                        <option value="دکترا">دکترا</option>
+                    </select>
                     <span asp-validation-for="Education" class="uk-text-danger"></span>
                 </div>
                 <div>

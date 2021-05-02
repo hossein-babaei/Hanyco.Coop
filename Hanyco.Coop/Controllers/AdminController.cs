@@ -367,9 +367,9 @@ namespace Hanyco.Coop.Controllers
             }
 
             //checking steps
-            if (!await db.FamilyInformation.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
+            if (await db.FamilyInformation.AsNoTracking().CountAsync(a => a.FormId.Equals(l.Id)) < 2)
             {
-                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
+                TempData["msg"] = "حداقل دو مورد در این قسمت باید درج کنید. |danger";
                 return RedirectToAction(nameof(FamilyInformation), new { id = form.UserId });
             }
             if (!await db.EducationInfo.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
@@ -377,11 +377,11 @@ namespace Hanyco.Coop.Controllers
                 TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
                 return RedirectToAction(nameof(EducationInformation), new { id = form.UserId });
             }
-            if (!await db.WorkExperience.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
-            {
-                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
-                return RedirectToAction(nameof(WorkExprience), new { id = form.UserId });
-            }
+            //if (!await db.WorkExperience.AsNoTracking().AnyAsync(a => a.FormId.Equals(l.Id)))
+            //{
+            //    TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید. |danger";
+            //    return RedirectToAction(nameof(WorkExprience), new { id = form.UserId });
+            //}
 
             if (!form.IsCompleted)
             {
@@ -487,6 +487,12 @@ namespace Hanyco.Coop.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
+            if (input.Age > 130)
+            {
+                ViewData["msg"] = $"مقدار {input.Age}، از حد مجاز برای یک سن بالاتر است. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
             if (applicantInfo == null)
                 return NotFound();
@@ -519,6 +525,12 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
             {
                 ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            if (input.Age > 130)
+            {
+                ViewData["msg"] = $"مقدار {input.Age}، از حد مجاز برای یک سن بالاتر است. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -616,11 +628,17 @@ namespace Hanyco.Coop.Controllers
             if (applicantInfo == null)
                 return NotFound();
 
-            applicantInfo.LastEdit = DateTime.Now;
-            db.Update(applicantInfo);
-
             var date = dateString.PersianToEnglish().Split('/');
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+
+            if (applicantInfo.Birth.Year <= input.Date.Year)
+            {
+                ViewData["msg"] = "سال اخذ مدرک تحصیلی باید از سال تولد بیشتر باشد |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             db.Add(input);
             try
@@ -657,11 +675,17 @@ namespace Hanyco.Coop.Controllers
             if (applicantInfo == null)
                 return NotFound();
 
-            applicantInfo.LastEdit = DateTime.Now;
-            db.Update(applicantInfo);
-
             var date = dateString.PersianToEnglish().Split('/');
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+
+            if (applicantInfo.Birth.Year <= input.Date.Year)
+            {
+                ViewData["msg"] = "سال اخذ مدرک تحصیلی باید از سال تولد بیشتر باشد |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
 
             var item = await db.EducationInfo.FindAsync(input.Id);
             item.AcademicOrientationId = input.AcademicOrientationId;

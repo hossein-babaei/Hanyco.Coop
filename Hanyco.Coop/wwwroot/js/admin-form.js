@@ -27,6 +27,16 @@ $('#imageUploadBox').change(function () {
 
 $('#Gender').change(function () {
     changeAvatar(this);
+    var ctrl = $('#MilitaryServiceStatus');
+    if ($('#Gender').val() == 'خانم') {
+        ctrl.val("مستثنی");
+        ctrl.attr('disabled', true);
+        $('#first-form').append('<input id="hidden-input-mss" type="hidden" name="MilitaryServiceStatus" value="مستثنی" />');
+    }
+    else {
+        ctrl.attr('disabled', false);
+        $('#first-form #hidden-input-mss').remove();
+    }
 });
 
 function getdate() {

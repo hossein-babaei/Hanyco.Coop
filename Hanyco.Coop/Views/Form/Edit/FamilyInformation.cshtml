@@ -32,7 +32,14 @@
                 </div>
                 <div>
                     <label asp-for="Education" class="uk-form-label"></label>
-                    <input asp-for="Education" class="uk-input uk-border-rounded" />
+                    <select asp-for="Education" class="uk-select uk-border-rounded">
+                        <!option value="سیکل" @if (Model.Education.Equals("سیکل")) { <text> selected="selected" </text> }>سیکل</!option>
+                        <!option value="دیپلم" @if (Model.Education.Equals("دیپلم")) { <text> selected="selected" </text> }>دیپلم</!option>
+                        <!option value="کاردانی" @if (Model.Education.Equals("کاردانی")) { <text> selected="selected" </text> }>کاردانی</!option>
+                        <!option value="کارشناسی" @if (Model.Education.Equals("کارشناسی")) { <text> selected="selected" </text> }>کارشناسی</!option>
+                        <!option value="کارشناسی ارشد" @if (Model.Education.Equals("کارشناسی ارشد")) { <text> selected="selected" </text> }>کارشناسی ارشد</!option>
+                        <!option value="دکترا" @if (Model.Education.Equals("دکترا")) { <text> selected="selected" </text> }>دکترا</!option>
+                    </select>
                     <span asp-validation-for="Education" class="uk-text-danger"></span>
                 </div>
                 <div>

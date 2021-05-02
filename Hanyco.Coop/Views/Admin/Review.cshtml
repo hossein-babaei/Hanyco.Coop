@@ -214,7 +214,7 @@
                             <td>@i</td>
                             <td>@item.CompanyName</td>
                             <td>@item.OrganizationalPosition</td>
-                            <td>@item.Salary</td>
+                            <td>@item.Salary.ToString("N0")</td>
                             <td>@item.DurationOfEmployment</td>
                             <td>@item.TerminationReasons</td>
                             <td>@(string.IsNullOrWhiteSpace(item.Tel) ? "---" : item.Tel)</td>
