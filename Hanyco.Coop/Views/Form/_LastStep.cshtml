@@ -32,11 +32,6 @@
             <span asp-validation-for="NgoMembershipHistory" class="uk-text-danger"></span>
         </div>
         <div>
-            <label asp-for="FamiliarPeopleNames" class="uk-form-label"></label>
-            <input asp-for="FamiliarPeopleNames" class="uk-input uk-border-rounded" />
-            <span asp-validation-for="FamiliarPeopleNames" class="uk-text-danger"></span>
-        </div>
-        <div>
             <label asp-for="PossibilityOfGuarantee" class="uk-form-label"></label>
             <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">
                 <label><input class="uk-checkbox uk-border-rounded" type="checkbox" name="PossibilityOfGuarantee[]" value="افراد حقیقی" @if (Model.PossibilityOfGuarantee.Contains("افراد حقیقی")) { <text> checked</text> }> افراد حقیقی</label>
@@ -79,6 +74,56 @@
             <label asp-for="RequestedSalary" class="uk-form-label"></label>
             <input asp-for="RequestedSalary" class="uk-input uk-border-rounded" />
             <span asp-validation-for="RequestedSalary" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <div class="uk-margin-small-bottom">
+                <a class="uk-button uk-button-primary uk-border-rounded uk-button-small" onclick="getCreateForm('@Url.Action("CreateApplicantAcquaintance")')">افزودن اطلاعات افراد آشنا</a>
+            </div>
+            <div id="append-acquaintance">
+                @if (Model.ApplicantAcquaintanceList.Any())
+                {
+                    int i = 1;
+                    <div class="uk-overflow-auto">
+                        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+                            <caption class="uk-text-primary uk-text-center">اطلاعات آشنایان</caption>
+                            <thead>
+                                <tr>
+                                    <th width="50">ردیف</th>
+                                    <th>نام و نام خانوادگی</th>
+                                    <th>نوع آشنایی</th>
+                                    <th>مدت آشنایی</th>
+                                    <th>شماره تماس یاآدرس</th>
+                                    <th width="50">ویرایش</th>
+                                    <th width="50">حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.ApplicantAcquaintanceList)
+                                {
+                                    <tr id="tr-@item.Id" class="uk-text-center">
+                                        <td>@i</td>
+                                        <td>@item.FullName</td>
+                                        <td>@item.Type</td>
+                                        <td>@item.Duration</td>
+                                        <td>@item.AddressOrTel</td>
+                                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="getEditForm(@item.Id, '@Url.Action("EditApplicantAcquaintance")')" data-uk-icon="pencil"></a></td>
+                                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id, '@Url.Action("DeleteApplicantAcquaintance")')" data-uk-icon="trash"></a></td>
+                                    </tr>
+                                    i++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="uk-alert-warning uk-border-rounded" uk-alert>
+                        <h3>موردی درج نشده است</h3>
+                        <p>شما باید اطلاعات سه نفر از افرادی که شما را می شناسند در این قسمت درج کنید.</p>
+                        <p>جهت درج اطلاعات <a onclick="getCreateForm('@Url.Action("CreateApplicantAcquaintance")')">اینجا کلیک کنید</a>.</p>
+                    </div>
+                }
+            </div>
         </div>
         <input asp-for="Id" type="hidden" />
     </div>

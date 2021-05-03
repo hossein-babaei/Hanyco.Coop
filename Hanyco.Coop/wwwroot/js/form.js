@@ -527,3 +527,51 @@ function transferFailed() {
     preloader();
     $('#hb-progressbar').addClass('uk-hidden');
 }
+
+function submitCreateAcquaintance(action) {
+    if ($(createForm).valid() == true) {
+        $.ajax({
+            type: 'POST',
+            url: action,
+            data: $(createForm).serialize(),
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $('#append-acquaintance').html(r);
+            },
+            error: function (e) {
+                uiAlert(e.responseText, 'danger')
+            },
+            complete: function () {
+                preloader();
+                UIkit.modal(modal).hide();
+            }
+        });
+    }
+}
+
+function submitEditAcquaintance(action) {
+    if ($(editForm).valid() == true) {
+        $.ajax({
+            type: 'POST',
+            url: action,
+            data: $(editForm).serialize(),
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $('#append-acquaintance').html(r);
+            },
+            error: function (e) {
+                uiAlert(e.responseText, 'danger')
+            },
+            complete: function () {
+                preloader();
+                UIkit.modal(modal).hide();
+            }
+        });
+    }
+}

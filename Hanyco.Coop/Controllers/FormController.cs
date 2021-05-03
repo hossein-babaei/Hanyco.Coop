@@ -263,7 +263,6 @@ namespace Hanyco.Coop.Controllers
                 Id = form.Id,
                 DetentionHistory = form.DetentionHistory,
                 DrivingLicense = string.IsNullOrEmpty(form.DrivingLicense) ? Array.Empty<string>() : form.DrivingLicense.Split(';'),
-                FamiliarPeopleNames = form.FamiliarPeopleNames,
                 HistoryOfMembershipInScientificCenters = form.HistoryOfMembershipInScientificCenters,
                 KnowledgeOfTheOrganization = form.KnowledgeOfTheOrganization,
                 MissionPreparation = form.MissionPreparation,
@@ -271,7 +270,15 @@ namespace Hanyco.Coop.Controllers
                 PossibilityOfGuarantee = string.IsNullOrEmpty(form.PossibilityOfGuarantee) ? Array.Empty<string>() : form.PossibilityOfGuarantee.Split(';'),
                 PossibilityOfPermanentWork = form.PossibilityOfPermanentWork,
                 RequestedSalary = form.RequestedSalary.ToString().Replace(",", ""),
-                SpecialDisease = form.SpecialDisease
+                SpecialDisease = form.SpecialDisease,
+                ApplicantAcquaintanceList = await db.Acquaintance.AsNoTracking().Where(a => a.ApplicantId.Equals(form.Id)).Select(a => new ApplicantAcquaintanceListVM
+                {
+                    AddressOrTel = a.AddressOrTel,
+                    Id = a.Id,
+                    Duration = a.Duration,
+                    FullName = a.FullName,
+                    Type = a.Type
+                }).ToListAsync()
             });
         }
 
@@ -319,7 +326,6 @@ namespace Hanyco.Coop.Controllers
             }
 
             form.DetentionHistory = l.DetentionHistory;
-            form.FamiliarPeopleNames = l.FamiliarPeopleNames;
             form.HistoryOfMembershipInScientificCenters = l.HistoryOfMembershipInScientificCenters;
             form.KnowledgeOfTheOrganization = l.KnowledgeOfTheOrganization;
             form.MissionPreparation = l.MissionPreparation;
@@ -338,6 +344,13 @@ namespace Hanyco.Coop.Controllers
             catch (Exception)
             {
                 throw;
+            }
+
+            //checking Acquaintance
+            if (!await db.Acquaintance.AnyAsync(a => a.ApplicantId.Equals(form.Id)))
+            {
+                TempData["msg"] = "عملیات با خطا مواجه شد. لطفا حداقل یک مورد در قسمت آشنایان درج کنید. |danger";
+                return RedirectToAction("Index", new { step = 7 });
             }
 
             //checking steps
@@ -380,7 +393,7 @@ namespace Hanyco.Coop.Controllers
                     await _emailSender.SendEmailAsync(ConfigurationManager.AppSetting["Smtp:AdminNotificationEmail"], "درخواست جدید در همکاری با ما",
                                 $"<div dir='rtl'><p>درخواست همکاری توسط {form.Firstname} {form.Lastname}, ثبت شد.</p><p>لطفا اقدامات لازم را انجام دهید.</p></div>");
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     //throw;
                 }
@@ -398,6 +411,7 @@ namespace Hanyco.Coop.Controllers
                 .Include(a => a.Skills)
                 .Include(a => a.City)
                 .Include(a => a.BirthLocation)
+                .Include(a => a.ApplicantAcquaintances)
                 .Include(a => a.EducationInfos).ThenInclude(a => a.AcademicOrientation).ThenInclude(a => a.FieldOfStudy)
                 .Where(a => a.UserId.Equals(_userManager.GetUserId(User)))
                 .Select(a => new ReviewVM
@@ -408,7 +422,6 @@ namespace Hanyco.Coop.Controllers
                     DetentionHistory = a.DetentionHistory,
                     DrivingLicense = a.DrivingLicense,
                     EducationInfos = a.EducationInfos,
-                    FamiliarPeopleNames = a.FamiliarPeopleNames,
                     FamilyInformation = a.FamilyInformations,
                     FatherName = a.Fathername,
                     Firstname = a.Firstname,
@@ -435,7 +448,8 @@ namespace Hanyco.Coop.Controllers
                     WorkExperiences = a.WorkExperiences,
                     City = a.City.Name,
                     LastEdit = new PersianDateTime(a.LastEdit),
-                    IsCompleted = a.IsCompleted
+                    IsCompleted = a.IsCompleted,
+                    ApplicantAcquaintances = a.ApplicantAcquaintances
                 }).SingleOrDefaultAsync();
 
             if (data == null || !data.IsCompleted) return RedirectToAction(nameof(Index));
@@ -636,7 +650,7 @@ namespace Hanyco.Coop.Controllers
             var date = dateString.PersianToEnglish().Split('/');
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
 
-            if (applicantInfo.Birth.Year <= input.Date.Year)
+            if (applicantInfo.Birth.Year >= input.Date.Year)
                 return BadRequest(".سال اخذ مدرک تحصیلی باید از سال تولد بیشتر باشد");
 
             applicantInfo.LastEdit = DateTime.Now;
@@ -984,6 +998,124 @@ namespace Hanyco.Coop.Controllers
         {
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
             var item = await db.Skills.SingleOrDefaultAsync(a => a.FormId.Equals(applicantInfo.Id) && a.Id.Equals(id));
+
+            if (item == null) return NotFound();
+            db.Remove(item);
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+            try
+            {
+                await db.SaveChangesAsync();
+                return Json(new { msg = "عملیات موفقیت آمیز بود.", status = "success" });
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        #endregion
+
+        #region ApplicantAcquaintance
+        [HttpPost]
+        public async Task<IActionResult> ApplicantAcquaintance()
+        {
+            var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
+
+            if (form == null) return NotFound();
+
+            return PartialView("_ApplicantAcquaintance", await db.Acquaintance.AsNoTracking().Where(a => a.ApplicantId.Equals(form.Id)).OrderByDescending(a => a.Id).ToListAsync());
+        }
+
+        [HttpGet]
+        public IActionResult CreateApplicantAcquaintance()
+        {
+            ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
+            return PartialView("~/Views/Form/Create/ApplicantAcquaintance.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateApplicantAcquaintance(CreateApplicantAcquaintanceVM input)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.ApplicantId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            db.Add(new ApplicantAcquaintances
+            {
+                AddressOrTel = input.AddressOrTel,
+                ApplicantId = input.ApplicantId,
+                Duration = input.Duration,
+                FullName = input.FullName,
+                Type = input.Type
+            });
+            try
+            {
+                await db.SaveChangesAsync();
+                return PartialView("_ApplicantAcquaintance", await db.Acquaintance.AsNoTracking().Where(a => a.ApplicantId.Equals(input.ApplicantId)).ToListAsync());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditApplicantAcquaintance(int id)
+        {
+            return PartialView("~/Views/Form/Edit/ApplicantAcquaintance.cshtml", await db.Acquaintance.Select(a => new EditApplicantAcquaintanceVM
+            {
+                AddressOrTel = a.AddressOrTel,
+                ApplicantId = a.ApplicantId,
+                Duration = a.Duration,
+                Type = a.Type,
+                FullName = a.FullName,
+                Id = a.Id
+            }).FirstOrDefaultAsync(a => a.Id.Equals(id)));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditApplicantAcquaintance(EditApplicantAcquaintanceVM input)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.ApplicantId) && a.UserId.Equals(_userManager.GetUserId(User)));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            var item = await db.Acquaintance.FindAsync(input.Id);
+            item.AddressOrTel = input.AddressOrTel;
+            item.Duration = input.Duration;
+            item.FullName = input.FullName;
+            item.Type = input.Type;
+
+            db.Update(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                return PartialView("_ApplicantAcquaintance", await db.Acquaintance.AsNoTracking().Where(a => a.ApplicantId.Equals(item.ApplicantId)).ToListAsync());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteApplicantAcquaintance(int id)
+        {
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
+            var item = await db.Acquaintance.SingleOrDefaultAsync(a => a.ApplicantId.Equals(applicantInfo.Id) && a.Id.Equals(id));
 
             if (item == null) return NotFound();
             db.Remove(item);

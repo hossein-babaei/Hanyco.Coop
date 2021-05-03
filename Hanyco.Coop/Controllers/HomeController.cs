@@ -331,6 +331,7 @@ namespace Hanyco.Coop.Controllers
                 if (user == null || !(await _userManager.IsPhoneNumberConfirmedAsync(user)))
                 {
                     // Don't reveal that the user does not exist or is not confirmed
+                    TempData["msg"] = "کاربری با مشخصات ارسالی شما یافت نشد. |danger";
                     return RedirectToAction(nameof(ResetPassword));
                 }
                 var code = await _userManager.GeneratePasswordResetTokenAsync(user);
@@ -395,6 +396,7 @@ namespace Hanyco.Coop.Controllers
             if (user == null)
             {
                 // Don't reveal that the user does not exist
+                TempData["msg"] = "کاربری با مشخصات ارسالی شما یافت نشد. |danger";
                 return RedirectToAction(nameof(ResetPasswordConfirmation));
             }
 

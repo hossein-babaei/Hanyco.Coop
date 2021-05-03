@@ -1,0 +1,39 @@
+﻿@model CreateApplicantAcquaintanceVM
+
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">افزودن جدید</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="create-form" method="post">
+            <input asp-for="ApplicantId" type="hidden" value="@ViewBag.FormId" />
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label asp-for="FullName" class="uk-form-label"></label>
+                    <input asp-for="FullName" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="FullName" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Type" class="uk-form-label"></label>
+                    <input asp-for="Type" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Type" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Duration" class="uk-form-label"></label>
+                    <input asp-for="Duration" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Duration" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="AddressOrTel" class="uk-form-label"></label>
+                    <input asp-for="AddressOrTel" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="AddressOrTel" class="uk-text-danger"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-primary uk-border-rounded" type="button" onclick="submitCreateAcquaintance('@Url.Action("CreateApplicantAcquaintance")')">ثبت اطلاعات</button>
+        <button class="uk-button uk-button-secondary uk-border-rounded uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

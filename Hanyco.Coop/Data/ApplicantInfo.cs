@@ -84,7 +84,6 @@ namespace Hanyco.Coop.Data
         public string DetentionHistory { get; set; }
         public string NgoMembershipHistory { get; set; }
         public double RequestedSalary { get; set; }
-        public string FamiliarPeopleNames { get; set; }
 
         public int ApplicantStatus { get; set; } = 0;
         public bool IsCompleted { get; set; } = false;
@@ -103,5 +102,6 @@ namespace Hanyco.Coop.Data
         public ICollection<LanguageSkill> LanguageSkills { get; set; }
         public ICollection<Skills> Skills { get; set; }
         public ICollection<WorkExperience> WorkExperiences { get; set; }
+        public ICollection<ApplicantAcquaintances> ApplicantAcquaintances { get; set; }
     }
 }

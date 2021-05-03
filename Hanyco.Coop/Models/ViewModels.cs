@@ -169,9 +169,6 @@ namespace Hanyco.Coop.Models
         [Display(Name = "آیا سابقه عضویت موظف و یا داوطلب در سازمان های غیر دولتی مردم نهاد (NGO) را دارید؟ در صورت پاسخ مثبت لطفا نام ببرید:")]
         public string NgoMembershipHistory { get; set; }
 
-        [Display(Name = "نام سه نفر که می شناسید + نوع آشنایی + مدت آشنایی + شماره تماس یا آدرس:")]
-        public string FamiliarPeopleNames { get; set; }
-
         [Display(Name = "چنانچه سازمان برای شغل مورد تقاضای شما نیاز به ضمانت داشته باشد، کدام مورد برای شما امکان پذیر است:")]
         public string PossibilityOfGuarantee { get; set; }
 
@@ -198,6 +195,7 @@ namespace Hanyco.Coop.Models
         public ICollection<WorkExperience> WorkExperiences { get; set; }
         public ICollection<LanguageSkill> LanguageSkills { get; set; }
         public ICollection<Skills> Skills { get; set; }
+        public ICollection<ApplicantAcquaintances> ApplicantAcquaintances { get; set; }
     }
 
     public class StepOneVM
@@ -313,11 +311,6 @@ namespace Hanyco.Coop.Models
         [StringLength(256, ErrorMessage = "پاسخ باید متنی با حداکثر {1} کاراکتر باشد.")]
         public string NgoMembershipHistory { get; set; }
 
-        [Display(Name = "نام سه نفر که می شناسید + نوع آشنایی + مدت آشنایی + شماره تماس یا آدرس:")]
-        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [StringLength(512, MinimumLength = 8, ErrorMessage = "پاسخ باید متنی بین {2} الی {1} کاراکتر باشد.")]
-        public string FamiliarPeopleNames { get; set; }
-
         [Display(Name = "چنانچه سازمان برای شغل مورد تقاضای شما نیاز به ضمانت داشته باشد، کدام مورد برای شما امکان پذیر است:")]
         public string[] PossibilityOfGuarantee { get; set; }
 
@@ -336,6 +329,80 @@ namespace Hanyco.Coop.Models
         [Display(Name = "آیا گواهینامه دارید:")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         public string[] DrivingLicense { get; set; }
+
+        public List<ApplicantAcquaintanceListVM> ApplicantAcquaintanceList { get; set; }
+    }
+
+    public class ApplicantAcquaintanceListVM
+    {
+        public int Id { get; set; }
+
+        [Display(Name = "نام و نام خانوادگی")]
+        public string FullName { get; set; }
+
+        [Display(Name = "نوع آشنایی")]
+        public string Type { get; set; }
+
+        [Display(Name = "مدت آشنایی")]
+        public string Duration { get; set; }
+
+        [Display(Name = "آدرس یا شماره تلفن")]
+        public string AddressOrTel { get; set; }
+    }
+
+    public class CreateApplicantAcquaintanceVM
+    {
+        [Display(Name = "نام و نام خانوادگی")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(128, ErrorMessage = "حداکثر تعداد حروف مجاز برای {0}, {1} حرف می باشد.")]
+        public string FullName { get; set; }
+
+        [Display(Name = "نوع آشنایی")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(128, ErrorMessage = "حداکثر تعداد حروف مجاز برای {0}, {1} حرف می باشد.")]
+        public string Type { get; set; }
+
+        [Display(Name = "مدت آشنایی")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(128, ErrorMessage = "حداکثر تعداد حروف مجاز برای {0}, {1} حرف می باشد.")]
+        public string Duration { get; set; }
+
+        [Display(Name = "آدرس یا شماره تلفن")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(512, ErrorMessage = "حداکثر تعداد حروف مجاز برای {0}, {1} حرف می باشد.")]
+        public string AddressOrTel { get; set; }
+
+        [Required]
+        public int ApplicantId { get; set; }
+    }
+
+    public class EditApplicantAcquaintanceVM
+    {
+        [Required]
+        public int Id { get; set; }
+
+        [Display(Name = "نام و نام خانوادگی")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(128, ErrorMessage = "حداکثر تعداد حروف مجاز برای {0}, {1} حرف می باشد.")]
+        public string FullName { get; set; }
+
+        [Display(Name = "نوع آشنایی")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(128, ErrorMessage = "حداکثر تعداد حروف مجاز برای {0}, {1} حرف می باشد.")]
+        public string Type { get; set; }
+
+        [Display(Name = "مدت آشنایی")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(128, ErrorMessage = "حداکثر تعداد حروف مجاز برای {0}, {1} حرف می باشد.")]
+        public string Duration { get; set; }
+
+        [Display(Name = "آدرس یا شماره تلفن")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(512, ErrorMessage = "حداکثر تعداد حروف مجاز برای {0}, {1} حرف می باشد.")]
+        public string AddressOrTel { get; set; }
+
+        [Required]
+        public int ApplicantId { get; set; }
     }
 
     public class LoginVM

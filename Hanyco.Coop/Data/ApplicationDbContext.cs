@@ -16,6 +16,7 @@ namespace Hanyco.Coop.Data
         }
 
         public DbSet<AcademicOrientation> AcademicOrientation { get; set; }
+        public DbSet<ApplicantAcquaintances> Acquaintance { get; set; }
         public DbSet<ApplicantInfo> ApplicantInfo { get; set; }
         public DbSet<ApplicationUser> ApplicationUser { get; set; }
         public DbSet<City> City { get; set; }

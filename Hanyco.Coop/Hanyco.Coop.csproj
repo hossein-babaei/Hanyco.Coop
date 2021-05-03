@@ -34,7 +34,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Views\Form\Edit\" />
     <Folder Include="wwwroot\img\personnel-image\" />
   </ItemGroup>
 

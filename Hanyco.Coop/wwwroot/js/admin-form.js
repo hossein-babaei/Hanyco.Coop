@@ -300,3 +300,19 @@ function submitDelete() {
     preloader();
     $('#delete-form').submit();
 }
+
+function submitCreateAcquaintance(action) {
+    if ($(createForm).valid() == true) {
+        $(createForm).attr('action', action);
+        preloader();
+        $(createForm).submit();
+    }
+}
+
+function submitEditAcquaintance(action) {
+    if ($(editForm).valid() == true) {
+        $(editForm).attr('action', action);
+        preloader();
+        $(editForm).submit();
+    }
+}

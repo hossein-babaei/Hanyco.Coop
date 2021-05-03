@@ -134,7 +134,7 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -145,7 +145,7 @@ namespace Hanyco.Coop.Controllers
             {
                 if (await _userManager.Users.AnyAsync(a => a.UserName.Equals(c.Username)))
                 {
-                    ViewData["msg"] = "شماره تلفن همراه ارسالی قبلا در سیستم ثبت شده است. |danger";
+                    TempData["msg"] = "شماره تلفن همراه ارسالی قبلا در سیستم ثبت شده است. |danger";
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
@@ -169,7 +169,7 @@ namespace Hanyco.Coop.Controllers
                 }
                 else
                 {
-                    ViewData["msg"] = "خطای برقرای ارتباط با سرور جهت ایجاد کاربر جدید. |danger";
+                    TempData["msg"] = "خطای برقرای ارتباط با سرور جهت ایجاد کاربر جدید. |danger";
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
             }
@@ -181,7 +181,7 @@ namespace Hanyco.Coop.Controllers
             c.NationalCode = c.NationalCode.PersianToEnglish();
             if (await db.ApplicantInfo.AnyAsync(a => a.NationalCode.Equals(c.NationalCode) && !a.UserId.Equals(c.UserId)))
             {
-                ViewData["msg"] = "کد ملی وارد شده توسط شما، قبلا در سیستم ثبت شده است. |danger";
+                TempData["msg"] = "کد ملی وارد شده توسط شما، قبلا در سیستم ثبت شده است. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -266,7 +266,7 @@ namespace Hanyco.Coop.Controllers
                 if (userInfoHasBeenChanged)
                     await _userManager.UpdateAsync(userInfo);
 
-                ViewData["msg"] = "اطلاعات فردی با موفقیت ذخیره شد. لطفا مراحل بعدی را نیز تکمیل نمائید. |success";
+                TempData["msg"] = "اطلاعات فردی با موفقیت ذخیره شد. لطفا مراحل بعدی را نیز تکمیل نمائید. |success";
                 return RedirectToAction(nameof(FamilyInformation), new { id = c.UserId });
             }
             catch (Exception)
@@ -289,7 +289,6 @@ namespace Hanyco.Coop.Controllers
                 Id = form.Id,
                 DetentionHistory = form.DetentionHistory,
                 DrivingLicense = string.IsNullOrEmpty(form.DrivingLicense) ? Array.Empty<string>() : form.DrivingLicense.Split(';'),
-                FamiliarPeopleNames = form.FamiliarPeopleNames,
                 HistoryOfMembershipInScientificCenters = form.HistoryOfMembershipInScientificCenters,
                 KnowledgeOfTheOrganization = form.KnowledgeOfTheOrganization,
                 MissionPreparation = form.MissionPreparation,
@@ -297,7 +296,15 @@ namespace Hanyco.Coop.Controllers
                 PossibilityOfGuarantee = string.IsNullOrEmpty(form.PossibilityOfGuarantee) ? Array.Empty<string>() : form.PossibilityOfGuarantee.Split(';'),
                 PossibilityOfPermanentWork = form.PossibilityOfPermanentWork,
                 RequestedSalary = form.RequestedSalary.ToString().Replace(",", ""),
-                SpecialDisease = form.SpecialDisease
+                SpecialDisease = form.SpecialDisease,
+                ApplicantAcquaintanceList = await db.Acquaintance.AsNoTracking().Where(a => a.ApplicantId.Equals(form.Id)).Select(a => new ApplicantAcquaintanceListVM
+                {
+                    AddressOrTel = a.AddressOrTel,
+                    Id = a.Id,
+                    Duration = a.Duration,
+                    FullName = a.FullName,
+                    Type = a.Type
+                }).ToListAsync()
             });
         }
 
@@ -345,7 +352,6 @@ namespace Hanyco.Coop.Controllers
             }
 
             form.DetentionHistory = l.DetentionHistory;
-            form.FamiliarPeopleNames = l.FamiliarPeopleNames;
             form.HistoryOfMembershipInScientificCenters = l.HistoryOfMembershipInScientificCenters;
             form.KnowledgeOfTheOrganization = l.KnowledgeOfTheOrganization;
             form.MissionPreparation = l.MissionPreparation;
@@ -364,6 +370,13 @@ namespace Hanyco.Coop.Controllers
             catch (Exception)
             {
                 throw;
+            }
+
+            //checking Acquaintance
+            if (!await db.Acquaintance.AnyAsync(a => a.ApplicantId.Equals(form.Id)))
+            {
+                TempData["msg"] = "عملیات با خطا مواجه شد. لطفا حداقل یک مورد در قسمت آشنایان درج کنید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
             }
 
             //checking steps
@@ -413,6 +426,7 @@ namespace Hanyco.Coop.Controllers
                 .Include(a => a.Skills)
                 .Include(a => a.City)
                 .Include(a => a.BirthLocation)
+                .Include(a => a.ApplicantAcquaintances)
                 .Include(a => a.EducationInfos).ThenInclude(a => a.AcademicOrientation).ThenInclude(a => a.FieldOfStudy)
                 .Where(a => a.UserId.Equals(userId))
                 .Select(a => new ReviewVM
@@ -423,7 +437,6 @@ namespace Hanyco.Coop.Controllers
                     DetentionHistory = a.DetentionHistory,
                     DrivingLicense = a.DrivingLicense,
                     EducationInfos = a.EducationInfos,
-                    FamiliarPeopleNames = a.FamiliarPeopleNames,
                     FamilyInformation = a.FamilyInformations,
                     FatherName = a.Fathername,
                     Firstname = a.Firstname,
@@ -450,7 +463,8 @@ namespace Hanyco.Coop.Controllers
                     WorkExperiences = a.WorkExperiences,
                     City = a.City.Name,
                     LastEdit = new PersianDateTime(a.LastEdit),
-                    IsCompleted = a.IsCompleted
+                    IsCompleted = a.IsCompleted,
+                    ApplicantAcquaintances = a.ApplicantAcquaintances
                 }).SingleOrDefaultAsync();
 
             if (data == null || !data.IsCompleted) return RedirectToAction(nameof(Index));
@@ -483,13 +497,13 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
             if (input.Age > 130)
             {
-                ViewData["msg"] = $"مقدار {input.Age}، از حد مجاز برای یک سن بالاتر است. |danger";
+                TempData["msg"] = $"مقدار {input.Age}، از حد مجاز برای یک سن بالاتر است. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -504,7 +518,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -524,13 +538,13 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
             if (input.Age > 130)
             {
-                ViewData["msg"] = $"مقدار {input.Age}، از حد مجاز برای یک سن بالاتر است. |danger";
+                TempData["msg"] = $"مقدار {input.Age}، از حد مجاز برای یک سن بالاتر است. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -553,7 +567,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -576,7 +590,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -620,7 +634,7 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -631,9 +645,9 @@ namespace Hanyco.Coop.Controllers
             var date = dateString.PersianToEnglish().Split('/');
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
 
-            if (applicantInfo.Birth.Year <= input.Date.Year)
+            if (applicantInfo.Birth.Year >= input.Date.Year)
             {
-                ViewData["msg"] = "سال اخذ مدرک تحصیلی باید از سال تولد بیشتر باشد |danger";
+                TempData["msg"] = "سال اخذ مدرک تحصیلی باید از سال تولد بیشتر باشد |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -644,7 +658,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -667,7 +681,7 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -678,9 +692,9 @@ namespace Hanyco.Coop.Controllers
             var date = dateString.PersianToEnglish().Split('/');
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
 
-            if (applicantInfo.Birth.Year <= input.Date.Year)
+            if (applicantInfo.Birth.Year >= input.Date.Year)
             {
-                ViewData["msg"] = "سال اخذ مدرک تحصیلی باید از سال تولد بیشتر باشد |danger";
+                TempData["msg"] = "سال اخذ مدرک تحصیلی باید از سال تولد بیشتر باشد |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -699,7 +713,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -722,7 +736,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -762,7 +776,7 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -777,7 +791,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -797,7 +811,7 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -820,7 +834,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -843,7 +857,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -860,11 +874,11 @@ namespace Hanyco.Coop.Controllers
 
             if (form == null) return NotFound();
 
-            if (!await db.WorkExperience.AnyAsync(a => a.FormId.Equals(form.Id)))
-            {
-                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید سپس به مرحله بعدی بروید. |danger";
-                return RedirectToAction(nameof(WorkExprience), new { id = id });
-            }
+            //if (!await db.WorkExperience.AnyAsync(a => a.FormId.Equals(form.Id)))
+            //{
+            //    TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید سپس به مرحله بعدی بروید. |danger";
+            //    return RedirectToAction(nameof(WorkExprience), new { id = id });
+            //}
 
             ViewData["UserId"] = id;
 
@@ -883,7 +897,7 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -898,7 +912,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -918,7 +932,7 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -940,7 +954,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -963,7 +977,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -997,7 +1011,7 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -1012,7 +1026,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -1032,7 +1046,7 @@ namespace Hanyco.Coop.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -1052,7 +1066,7 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)
@@ -1075,7 +1089,117 @@ namespace Hanyco.Coop.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                ViewData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        #endregion
+
+        #region ApplicantAcquaintance
+        [HttpGet]
+        public IActionResult CreateApplicantAcquaintance(int applicantId)
+        {
+            ViewBag.FormId = applicantId;
+            return PartialView("~/Views/Form/Create/ApplicantAcquaintance.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateApplicantAcquaintance(CreateApplicantAcquaintanceVM input)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.ApplicantId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            db.Add(new ApplicantAcquaintances
+            {
+                AddressOrTel = input.AddressOrTel,
+                ApplicantId = input.ApplicantId,
+                Duration = input.Duration,
+                FullName = input.FullName,
+                Type = input.Type
+            });
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditApplicantAcquaintance(int id)
+        {
+            return PartialView("~/Views/Form/Edit/ApplicantAcquaintance.cshtml", await db.Acquaintance.Select(a => new EditApplicantAcquaintanceVM
+            {
+                AddressOrTel = a.AddressOrTel,
+                ApplicantId = a.ApplicantId,
+                Duration = a.Duration,
+                Type = a.Type,
+                FullName = a.FullName,
+                Id = a.Id
+            }).FirstOrDefaultAsync(a => a.Id.Equals(id)));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditApplicantAcquaintance(EditApplicantAcquaintanceVM input)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
+
+            var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.ApplicantId));
+            if (applicantInfo == null)
+                return NotFound();
+
+            applicantInfo.LastEdit = DateTime.Now;
+            db.Update(applicantInfo);
+
+            var item = await db.Acquaintance.FindAsync(input.Id);
+            item.AddressOrTel = input.AddressOrTel;
+            item.Duration = input.Duration;
+            item.FullName = input.FullName;
+            item.Type = input.Type;
+
+            db.Update(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteApplicantAcquaintance(int id)
+        {
+            var item = await db.Acquaintance.SingleOrDefaultAsync(a => a.Id.Equals(id));
+
+            if (item == null) return NotFound();
+            db.Remove(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
             catch (Exception)

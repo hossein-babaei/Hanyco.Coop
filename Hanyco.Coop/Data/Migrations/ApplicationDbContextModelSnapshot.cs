@@ -45,6 +45,46 @@ namespace Hanyco.Coop.Data.Migrations
                     b.ToTable("AcademicOrientation");
                 });
 
+            modelBuilder.Entity("Hanyco.Coop.Data.ApplicantAcquaintances", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("AddressOrTel")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<int>("ApplicantId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ApplicantInfoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Duration")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicantInfoId");
+
+                    b.ToTable("Acquaintance");
+                });
+
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicantInfo", b =>
                 {
                     b.Property<int>("Id")
@@ -75,9 +115,6 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DrivingLicense")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FamiliarPeopleNames")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Fathername")
@@ -440,8 +477,8 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("float");
 
                     b.Property<string>("Tel")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
 
                     b.Property<string>("TerminationReasons")
                         .IsRequired()
@@ -604,12 +641,10 @@ namespace Hanyco.Coop.Data.Migrations
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ProviderKey")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ProviderDisplayName")
                         .HasColumnType("nvarchar(max)");
@@ -646,12 +681,10 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Value")
                         .HasColumnType("nvarchar(max)");
@@ -698,6 +731,15 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasForeignKey("FieldOfStudyId");
 
                     b.Navigation("FieldOfStudy");
+                });
+
+            modelBuilder.Entity("Hanyco.Coop.Data.ApplicantAcquaintances", b =>
+                {
+                    b.HasOne("Hanyco.Coop.Data.ApplicantInfo", "ApplicantInfo")
+                        .WithMany("ApplicantAcquaintances")
+                        .HasForeignKey("ApplicantInfoId");
+
+                    b.Navigation("ApplicantInfo");
                 });
 
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicantInfo", b =>
@@ -865,6 +907,8 @@ namespace Hanyco.Coop.Data.Migrations
 
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicantInfo", b =>
                 {
+                    b.Navigation("ApplicantAcquaintances");
+
                     b.Navigation("EducationInfos");
 
                     b.Navigation("FamilyInformations");
