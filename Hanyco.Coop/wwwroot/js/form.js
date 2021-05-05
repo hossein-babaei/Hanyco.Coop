@@ -402,21 +402,20 @@ $(document).on('contextmenu', function (e) {
     e.preventDefault();
 });
 
-function addCommas() {
-    var ctrl = $('#RequestedSalary');
-    if (ctrl.val() != undefined) {
-        var nStr = ctrl.val();
-        nStr = nStr.replace(/,/g, '');
-        nStr += '';
-        x = nStr.split('.');
-        x1 = x[0];
-        x2 = x.length > 1 ? '.' + x[1] : '';
-        var rgx = /(\d+)(\d{3})/;
-        while (rgx.test(x1)) {
-            x1 = x1.replace(rgx, '$1' + ',' + '$2');
-        }
-        $('#RequestedSalary').val(x1 + x2);
+function addCommas(currencyField) {
+
+    var nStr = $(currencyField).val();
+    nStr = nStr.replace(/,/g, '');
+    nStr += '';
+    x = nStr.split('.');
+    x1 = x[0];
+    x2 = x.length > 1 ? '.' + x[1] : '';
+    var rgx = /(\d+)(\d{3})/;
+    while (rgx.test(x1)) {
+        x1 = x1.replace(rgx, '$1' + ',' + '$2');
     }
+    $(currencyField).val(x1 + x2);
+
 
 }
 
@@ -426,8 +425,11 @@ $(document).ready(function () {
     getdate();
 
     initializeDatePicker();
-    $(document).on('input', '#RequestedSalary', addCommas);
-    addCommas();
+    $(document).on('input', '#RequestedSalary', addCommas('#Salary'));
+    addCommas('#RequestedSalary');
+    $(document).on('input', '#Salary', addCommas('#Salary'));
+    addCommas('#Salary');
+    disableMilitary();
     if ($(page).data('step') > 0) {
         getStepContent($(page).data('step'));
     }
@@ -476,13 +478,7 @@ function changeAvatar() {
     }
 }
 
-$('#imageUploadBox').change(function () {
-    readURL(this);
-});
-
-$('#Gender').change(function () {
-    changeAvatar(this);
-
+function disableMilitary() {
     var ctrl = $('#MilitaryServiceStatus');
     if ($('#Gender').val() == 'خانم') {
         ctrl.val("مستثنی");
@@ -493,6 +489,15 @@ $('#Gender').change(function () {
         ctrl.attr('disabled', false);
         $('#first-form #hidden-input-mss').remove();
     }
+}
+
+$('#imageUploadBox').change(function () {
+    readURL(this);
+});
+
+$('#Gender').change(function () {
+    changeAvatar(this);
+    disableMilitary();
 });
 
 

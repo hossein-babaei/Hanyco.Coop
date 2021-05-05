@@ -8,7 +8,7 @@ namespace Hanyco.Coop.Data
         [Key]
         public int Id { get; set; }
 
-        [Display(Name = "نوع زبان")]
+        [Display(Name = "نام زبان")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         [StringLength(128, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
         public string LanguageName { get; set; }

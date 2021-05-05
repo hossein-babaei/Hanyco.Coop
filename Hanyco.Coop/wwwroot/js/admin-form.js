@@ -25,8 +25,7 @@ $('#imageUploadBox').change(function () {
     readURL(this);
 });
 
-$('#Gender').change(function () {
-    changeAvatar(this);
+function disableMilitary() {
     var ctrl = $('#MilitaryServiceStatus');
     if ($('#Gender').val() == 'خانم') {
         ctrl.val("مستثنی");
@@ -37,6 +36,11 @@ $('#Gender').change(function () {
         ctrl.attr('disabled', false);
         $('#first-form #hidden-input-mss').remove();
     }
+}
+
+$('#Gender').change(function () {
+    changeAvatar(this);
+    disableMilitary();
 });
 
 function getdate() {
@@ -58,30 +62,33 @@ function getdate() {
 }
 
 function initializeDatePicker() {
-    $('.date-picker').persianDatepicker({
-        initialValue: true,
-        initialValueType: 'persian',
-        autoClose: true,
-        timePicker: {
-            enabled: false
-        },
-        format: 'YYYY/MM/DD',
-        navigator: {
-            enabled: true,
-            scroll: {
-                "enabled": true
-            },
-            text: {
-                btnNextText: '>',
-                btnPrevText: '<'
-            }
-        },
-        toolbox: {
-            calendarSwitch: {
+    if ($(createForm).find('.date-picker').length > 0) {
+        $('.date-picker').persianDatepicker({
+            initialValue: true,
+            initialValueType: 'persian',
+            autoClose: true,
+            timePicker: {
                 enabled: false
+            },
+            format: 'YYYY/MM/DD',
+            navigator: {
+                enabled: true,
+                scroll: {
+                    "enabled": true
+                },
+                text: {
+                    btnNextText: '>',
+                    btnPrevText: '<'
+                }
+            },
+            toolbox: {
+                calendarSwitch: {
+                    enabled: false
+                }
             }
-        }
-    });
+
+        });
+    }
 }
 
 window.history.pushState(null, "", window.location.href);
@@ -93,14 +100,28 @@ $(document).on('contextmenu', function (e) {
     e.preventDefault();
 });
 
+
+
 $(document).ready(function () {
     $(document).on('keydown', disableF);
 
     getdate();
 
+
     initializeDatePicker();
 
+    disableMilitary();
+
+
+
+
+
+
 });
+
+
+
+
 
 
 $(document).on('change', 'input.DrivingLicense', function () {
@@ -237,6 +258,10 @@ function getCreateForm(action) {
             if ($(createForm).find('.date-picker').length > 0) {
                 initializeDatePicker();
             }
+            if ($(createForm).find('#Salary').length > 0) {
+                $(createForm).on('input', '#Salary', addCommas('#Salary'));
+            }
+
             parseValidator(createForm);
             UIkit.modal(modal).show();
         },
@@ -271,6 +296,9 @@ function getEditForm(id, action) {
             if ($(editForm).find('.date-picker').length > 0) {
                 initializeDatePicker();
             }
+            if ($(editForm).find('#Salary').length > 0) {
+                $(editForm).on('input', '#Salary', addCommas('#Salary'));
+            }
             parseValidator(editForm);
             UIkit.modal(modal).show();
         },
@@ -281,6 +309,21 @@ function getEditForm(id, action) {
             preloader();
         }
     });
+} function addCommas(currencyField) {
+
+    var nStr = $(currencyField).val();
+    nStr = nStr.replace(/,/g, '');
+    nStr += '';
+    x = nStr.split('.');
+    x1 = x[0];
+    x2 = x.length > 1 ? '.' + x[1] : '';
+    var rgx = /(\d+)(\d{3})/;
+    while (rgx.test(x1)) {
+        x1 = x1.replace(rgx, '$1' + ',' + '$2');
+    }
+    $(currencyField).val(x1 + x2);
+
+
 }
 
 function submitEdit(action) {

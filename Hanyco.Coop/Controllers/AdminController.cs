@@ -761,7 +761,17 @@ namespace Hanyco.Coop.Controllers
 
             ViewData["UserId"] = id;
 
-            return View(await db.WorkExperience.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Id).ToListAsync());
+
+            return View(await db.WorkExperience.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Id).Select(a => new WorkExperienceVM
+            {
+                CompanyName = a.CompanyName,
+                OrganizationalPosition = a.OrganizationalPosition,
+                Id = a.Id,
+                Tel = a.Tel,
+                Salary = String.Format("{0:n0}", a.Salary),
+                TerminationReasons = a.TerminationReasons,
+                DurationOfEmployment = a.DurationOfEmployment
+            }).ToListAsync());
         }
 
         [HttpGet]
@@ -803,7 +813,21 @@ namespace Hanyco.Coop.Controllers
         [HttpGet]
         public async Task<IActionResult> EditWorkExprience(int id)
         {
-            return PartialView("~/Views/Form/Edit/WorkExprience.cshtml", await db.WorkExperience.FindAsync(id));
+            WorkExperienceVM data = 
+                
+                
+                db.WorkExperience.Where(a => a.Id == id).Select(a => new WorkExperienceVM
+            {
+                CompanyName = a.CompanyName,
+                OrganizationalPosition = a.OrganizationalPosition,
+                Id = a.Id,
+                Tel = a.Tel,
+                Salary = String.Format("{0:n0}", a.Salary),
+
+                TerminationReasons = a.TerminationReasons,
+                DurationOfEmployment = a.DurationOfEmployment
+            }).FirstOrDefault();
+            return PartialView("~/Views/Form/Edit/WorkExprience.cshtml", data);
         }
 
         [HttpPost]

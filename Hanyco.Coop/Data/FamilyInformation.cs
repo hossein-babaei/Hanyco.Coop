@@ -34,6 +34,7 @@ namespace Hanyco.Coop.Data
         public string Job { get; set; }
 
         [Display(Name = "سن")]
+        [Range(1, 120, ErrorMessage = "سن بایستی عدد معقولی باشد")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         public int Age { get; set; }
 

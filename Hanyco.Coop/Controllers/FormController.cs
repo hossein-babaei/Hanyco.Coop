@@ -720,6 +720,7 @@ namespace Hanyco.Coop.Controllers
         public IActionResult CreateWorkExprience()
         {
             ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
+
             return PartialView("~/Views/Form/Create/WorkExprience.cshtml");
         }
 
@@ -751,7 +752,9 @@ namespace Hanyco.Coop.Controllers
         [HttpGet]
         public async Task<IActionResult> EditWorkExprience(int id)
         {
-            return PartialView("~/Views/Form/Edit/WorkExprience.cshtml", await db.WorkExperience.FindAsync(id));
+            var experianceData = await db.WorkExperience.FindAsync(id);
+
+            return PartialView("~/Views/Form/Edit/WorkExprience.cshtml", experianceData);
         }
 
         [HttpPost]

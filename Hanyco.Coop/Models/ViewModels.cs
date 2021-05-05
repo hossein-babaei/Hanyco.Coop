@@ -495,4 +495,47 @@ namespace Hanyco.Coop.Models
         [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
         public string PhoneNumber { get; set; }
     }
+
+
+
+    public class WorkExperienceVM
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Display(Name = "نام سازمان")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(128, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
+        public string CompanyName { get; set; }
+
+        [Display(Name = "آخرین پست سازمانی")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
+        public string OrganizationalPosition { get; set; }
+
+        [Display(Name = "آخرین حقوق دریافتی (ریال)")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        public string Salary { get; set; }
+
+        [Display(Name = "مدت اشتغال به ماه")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        public int DurationOfEmployment { get; set; }
+
+        [Display(Name = "دلایل قطع همکاری")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
+        public string TerminationReasons { get; set; }
+
+        [Display(Name = "شماره تماس سازمان")]
+        [StringLength(50, ErrorMessage = "{0}  به همراه کد شهر وارد شود، حداقل میبایست {1} رقم باشد.", MinimumLength = 11)]
+        public string Tel { get; set; }
+
+        [Required]
+        
+        public int FormId { get; set; }
+        public ApplicantInfo ApplicantInfo { get; set; }
+    }
+
+
+
 }

@@ -1,4 +1,5 @@
-﻿@model LastStepVM
+﻿
+@model LastStepVM
 
 
 <h1 class="uk-text-center uk-h4 uk-text-bold">اطلاعات تکمیلی</h1>
@@ -139,3 +140,29 @@
         </div>
     </div>
 </div>
+@section Scripts{
+    <script>
+        function addCommas() {
+            var nStr = $('#RequestedSalary').val();
+            nStr = nStr.replace(/,/g, '');
+            nStr += '';
+            x = nStr.split('.');
+            x1 = x[0];
+            x2 = x.length > 1 ? '.' + x[1] : '';
+            var rgx = /(\d+)(\d{3})/;
+            while (rgx.test(x1)) {
+                x1 = x1.replace(rgx, '$1' + ',' + '$2');
+            }
+            $('#RequestedSalary').val(x1 + x2);
+
+        }
+
+
+
+        $(document).ready(function () {
+
+            $(document).on('input', '#RequestedSalary', addCommas);
+            addCommas();
+        });
+    </script>
+}

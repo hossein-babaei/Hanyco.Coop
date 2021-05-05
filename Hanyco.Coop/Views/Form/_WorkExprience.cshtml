@@ -1,4 +1,4 @@
-﻿@model IEnumerable<WorkExperience>
+﻿@model IEnumerable<WorkExperienceVM>
 
 <h1 class="uk-text-center uk-h4 uk-text-bold">سوابق کاری</h1>
 <hr />
@@ -28,7 +28,7 @@
                         <td>@i</td>
                         <td>@item.CompanyName</td>
                         <td>@item.OrganizationalPosition</td>
-                        <td>@item.Salary</td>
+                        <td id="salary" >@item.Salary</td>
                         <td>@item.DurationOfEmployment</td>
                         <td>@item.TerminationReasons</td>
                         <td>@(string.IsNullOrWhiteSpace(item.Tel) ? "---" : item.Tel)</td>
