@@ -97,6 +97,7 @@ namespace Hanyco.Coop.Controllers
                     model.BirthStateId = states.First().Id;
                     model.StateId = states.First().Id;
                     model.PersonnelImage = user.PersonnelImage;
+                    model.Email = user.Email;
                 }
                 else
                 {
@@ -119,6 +120,11 @@ namespace Hanyco.Coop.Controllers
                     model.StateId = applicantInfo.StateId;
                     model.PersonnelImage = user.PersonnelImage;
                     model.Username = user.UserName;
+                    model.Email = user.Email;
+                    model.District = applicantInfo.District;
+                    model.Street = applicantInfo.Street;
+                    model.Number = applicantInfo.Number;
+                    model.ZipCode = applicantInfo.ZipCode;
                 }
             }
 
@@ -159,7 +165,8 @@ namespace Hanyco.Coop.Controllers
                     Lastname = c.Lastname,
                     PhoneNumber = c.Username,
                     UserName = c.Username,
-                    RegisterDate = DateTime.Now
+                    RegisterDate = DateTime.Now,
+                    Email = c.Email
                 }, password);
 
                 if (createResult.Succeeded)
@@ -212,6 +219,10 @@ namespace Hanyco.Coop.Controllers
                 i.CityId = c.CityId.Value;
                 i.StateId = c.StateId.Value;
                 i.BirthStateId = c.BirthStateId.Value;
+                i.District = c.District;
+                i.Street = c.Street;
+                i.Number = c.Number;
+                i.ZipCode = c.ZipCode;
 
                 if (avatar != null)
                 {
@@ -247,7 +258,11 @@ namespace Hanyco.Coop.Controllers
                     CityId = c.CityId.Value,
                     UserId = c.UserId,
                     BirthStateId = c.BirthStateId.Value,
-                    StateId = c.StateId.Value
+                    StateId = c.StateId.Value,
+                    District = c.District,
+                    Street = c.Street,
+                    Number = c.Number,
+                    ZipCode = c.ZipCode
                 };
 
                 if (avatar != null)
@@ -257,6 +272,12 @@ namespace Hanyco.Coop.Controllers
                 }
 
                 db.Add(applicantInfo);
+            }
+
+            if (c.Email != userInfo.Email)
+            {
+                userInfo.Email = c.Email;
+                userInfoHasBeenChanged = true;
             }
 
             try
@@ -295,7 +316,7 @@ namespace Hanyco.Coop.Controllers
                 NgoMembershipHistory = form.NgoMembershipHistory,
                 PossibilityOfGuarantee = string.IsNullOrEmpty(form.PossibilityOfGuarantee) ? Array.Empty<string>() : form.PossibilityOfGuarantee.Split(';'),
                 PossibilityOfPermanentWork = form.PossibilityOfPermanentWork,
-                RequestedSalary = form.RequestedSalary.ToString().Replace(",", ""),
+                RequestedSalary = form.RequestedSalary.ToString("N0"),
                 SpecialDisease = form.SpecialDisease,
                 ApplicantAcquaintanceList = await db.Acquaintance.AsNoTracking().Where(a => a.ApplicantId.Equals(form.Id)).Select(a => new ApplicantAcquaintanceListVM
                 {
@@ -330,6 +351,14 @@ namespace Hanyco.Coop.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
+            l.RequestedSalary = l.RequestedSalary.PersianToEnglish().Replace(",", "");
+
+            if (!l.RequestedSalary.isNumber())
+            {
+                TempData["msg"] = "عملیات با خطا مواجه شد. حقوق درج شده باید یک عدد باشد. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
             form.DrivingLicense = "";
             foreach (var item in l.DrivingLicense)
             {
@@ -357,7 +386,7 @@ namespace Hanyco.Coop.Controllers
             form.MissionPreparation = l.MissionPreparation;
             form.NgoMembershipHistory = l.NgoMembershipHistory;
             form.PossibilityOfPermanentWork = l.PossibilityOfPermanentWork;
-            form.RequestedSalary = Convert.ToDouble(l.RequestedSalary.ToString().Replace(",", ""));
+            form.RequestedSalary = Convert.ToDouble(l.RequestedSalary);
             form.SpecialDisease = form.SpecialDisease;
             form.LastEdit = DateTime.Now;
             form.LastSeen = DateTime.Now;
@@ -420,6 +449,7 @@ namespace Hanyco.Coop.Controllers
             ViewData["UserId"] = userId;
 
             var data = await db.ApplicantInfo
+                .Include(a => a.ApplicationUser)
                 .Include(a => a.FamilyInformations)
                 .Include(a => a.WorkExperiences)
                 .Include(a => a.LanguageSkills)
@@ -464,7 +494,13 @@ namespace Hanyco.Coop.Controllers
                     City = a.City.Name,
                     LastEdit = new PersianDateTime(a.LastEdit),
                     IsCompleted = a.IsCompleted,
-                    ApplicantAcquaintances = a.ApplicantAcquaintances
+                    ApplicantAcquaintances = a.ApplicantAcquaintances,
+                    District = a.District,
+                    ZipCode = a.ZipCode,
+                    Number = a.Number,
+                    Street = a.Street,
+                    Email = a.ApplicationUser.Email,
+                    ApplicantStatus = a.ApplicantStatus
                 }).SingleOrDefaultAsync();
 
             if (data == null || !data.IsCompleted) return RedirectToAction(nameof(Index));
@@ -493,7 +529,7 @@ namespace Hanyco.Coop.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateFamilyInformation(FamilyInformation input)
+        public async Task<IActionResult> CreateFamilyInformation(FamilyInformation input, string dateString)
         {
             if (!ModelState.IsValid)
             {
@@ -501,11 +537,8 @@ namespace Hanyco.Coop.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            if (input.Age > 130)
-            {
-                TempData["msg"] = $"مقدار {input.Age}، از حد مجاز برای یک سن بالاتر است. |danger";
-                return Redirect(Request.Headers["Referer"].ToString());
-            }
+            var date = dateString.PersianToEnglish().Split('/');
+            input.Birth = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
 
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
             if (applicantInfo == null)
@@ -534,17 +567,11 @@ namespace Hanyco.Coop.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditFamilyInformation(FamilyInformation input)
+        public async Task<IActionResult> EditFamilyInformation(FamilyInformation input, string dateString)
         {
             if (!ModelState.IsValid)
             {
                 TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
-                return Redirect(Request.Headers["Referer"].ToString());
-            }
-
-            if (input.Age > 130)
-            {
-                TempData["msg"] = $"مقدار {input.Age}، از حد مجاز برای یک سن بالاتر است. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -555,13 +582,17 @@ namespace Hanyco.Coop.Controllers
             applicantInfo.LastEdit = DateTime.Now;
             db.Update(applicantInfo);
 
+            var date = dateString.PersianToEnglish().Split('/');
+            input.Birth = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+
             var item = await db.FamilyInformation.FindAsync(input.Id);
-            item.Age = input.Age;
+            item.Gender = input.Gender;
             item.Education = input.Education;
             item.Firstname = input.Firstname;
             item.Job = input.Job;
             item.Lastname = input.Lastname;
             item.Relationship = input.Relationship;
+            item.Birth = input.Birth;
 
             db.Update(item);
             try
@@ -762,16 +793,7 @@ namespace Hanyco.Coop.Controllers
             ViewData["UserId"] = id;
 
 
-            return View(await db.WorkExperience.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Id).Select(a => new WorkExperienceVM
-            {
-                CompanyName = a.CompanyName,
-                OrganizationalPosition = a.OrganizationalPosition,
-                Id = a.Id,
-                Tel = a.Tel,
-                Salary = String.Format("{0:n0}", a.Salary),
-                TerminationReasons = a.TerminationReasons,
-                DurationOfEmployment = a.DurationOfEmployment
-            }).ToListAsync());
+            return View(await db.WorkExperience.AsNoTracking().Where(a => a.FormId.Equals(form.Id)).OrderBy(a => a.Id).ToListAsync());
         }
 
         [HttpGet]
@@ -782,13 +804,23 @@ namespace Hanyco.Coop.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateWorkExprience(WorkExperience input)
+        public async Task<IActionResult> CreateWorkExprience(WorkExperienceVM input)
         {
             if (!ModelState.IsValid)
             {
                 TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
+
+
+            input.Salary = input.Salary.PersianToEnglish().Replace(",", "");
+
+            if (!input.Salary.isNumber())
+            {
+                TempData["msg"] = "حقوق درج شده باید یک عدد باشد. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
 
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
             if (applicantInfo == null)
@@ -797,7 +829,17 @@ namespace Hanyco.Coop.Controllers
             applicantInfo.LastEdit = DateTime.Now;
             db.Update(applicantInfo);
 
-            db.Add(input);
+            db.Add(new WorkExperience
+            {
+                CompanyName = input.CompanyName,
+                DurationOfEmployment = input.DurationOfEmployment,
+                Salary = Convert.ToDouble(input.Salary),
+                FormId = input.FormId,
+                OrganizationalPosition = input.OrganizationalPosition,
+                Tel = input.Tel,
+                TerminationReasons = input.TerminationReasons
+            });
+
             try
             {
                 await db.SaveChangesAsync();
@@ -813,10 +855,7 @@ namespace Hanyco.Coop.Controllers
         [HttpGet]
         public async Task<IActionResult> EditWorkExprience(int id)
         {
-            WorkExperienceVM data = 
-                
-                
-                db.WorkExperience.Where(a => a.Id == id).Select(a => new WorkExperienceVM
+            WorkExperienceVM data = await db.WorkExperience.Where(a => a.Id == id).Select(a => new WorkExperienceVM
             {
                 CompanyName = a.CompanyName,
                 OrganizationalPosition = a.OrganizationalPosition,
@@ -826,18 +865,28 @@ namespace Hanyco.Coop.Controllers
 
                 TerminationReasons = a.TerminationReasons,
                 DurationOfEmployment = a.DurationOfEmployment
-            }).FirstOrDefault();
+            }).FirstOrDefaultAsync();
             return PartialView("~/Views/Form/Edit/WorkExprience.cshtml", data);
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditWorkExprience(WorkExperience input)
+        public async Task<IActionResult> EditWorkExprience(WorkExperienceVM input)
         {
             if (!ModelState.IsValid)
             {
                 TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
+
+
+            input.Salary = input.Salary.PersianToEnglish().Replace(",", "");
+
+            if (!input.Salary.isNumber())
+            {
+                TempData["msg"] = "حقوق درج شده باید یک عدد باشد. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
 
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
             if (applicantInfo == null)
@@ -850,7 +899,7 @@ namespace Hanyco.Coop.Controllers
             item.CompanyName = input.CompanyName;
             item.DurationOfEmployment = input.DurationOfEmployment;
             item.OrganizationalPosition = input.OrganizationalPosition;
-            item.Salary = input.Salary;
+            item.Salary = Convert.ToDouble(input.Salary);
             item.Tel = input.Tel;
             item.TerminationReasons = input.TerminationReasons;
 

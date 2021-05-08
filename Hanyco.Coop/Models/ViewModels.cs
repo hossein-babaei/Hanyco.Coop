@@ -5,6 +5,45 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Hanyco.Coop.Models
 {
+    public class WorkExperienceVM
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Display(Name = "نام سازمان")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(128, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
+        public string CompanyName { get; set; }
+
+        [Display(Name = "آخرین پست سازمانی")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
+        public string OrganizationalPosition { get; set; }
+
+        [Display(Name = "آخرین حقوق دریافتی (ریال)")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        public string Salary { get; set; }
+
+        [Display(Name = "مدت اشتغال به ماه")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        public int DurationOfEmployment { get; set; }
+
+        [Display(Name = "دلایل قطع همکاری")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
+        public string TerminationReasons { get; set; }
+
+        [Display(Name = "شماره تماس سازمان")]
+        [StringLength(50, ErrorMessage = "{0}  به همراه کد شهر وارد شود، حداقل میبایست {1} رقم باشد.", MinimumLength = 11)]
+        public string Tel { get; set; }
+
+        [Required]
+
+        public int FormId { get; set; }
+        public ApplicantInfo ApplicantInfo { get; set; }
+    }
+
+
     public class CreateApplicantStepOne
     {
         public string UserId { get; set; }
@@ -19,6 +58,10 @@ namespace Hanyco.Coop.Models
         [RegularExpression(@"((?=.*\d)(?=.*[a-z]).{6,100})", ErrorMessage = "کلمه عبور باید حداقل 6 کاراکتر طول داشته باشد و ترکیبی از اعداد ('0'-'9') و حروف انگلیسی کوچک ('a'-'z') باشد.")]
         [DataType(DataType.Password)]
         public string Password { get; set; }
+
+        [Display(Name = "ایمیل شخصی")]
+        [EmailAddress(ErrorMessage = "ایمیل وارد شده صحیح نمی باشد.")]
+        public string Email { get; set; }
 
         [Display(Name = "نام")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
@@ -92,6 +135,24 @@ namespace Hanyco.Coop.Models
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         public int? CityId { get; set; }
 
+        [Display(Name = "محله")]
+        [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string District { get; set; }
+
+        [Display(Name = "خیابان")]
+        [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string Street { get; set; }
+
+        [Display(Name = "پلاک")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(16, ErrorMessage = "{0} حداکثر می تواند {1} رقم باشد.")]
+        public string Number { get; set; }
+
+        [Display(Name = "کد پستی")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(10, MinimumLength = 10, ErrorMessage = "کد پستی باید 10 رقم باشد.")]
+        public string ZipCode { get; set; }
+
         [Display(Name = "تصویر")]
         public string PersonnelImage { get; set; }
 
@@ -136,6 +197,9 @@ namespace Hanyco.Coop.Models
         [Display(Name = "وضعیت تاهل")]
         public string MaritalStatus { get; set; }
 
+        [Display(Name = "ایمیل شخصی")]
+        public string Email { get; set; }
+
         [Display(Name = "تلفن همراه")]
         public string Phonenumber { get; set; }
 
@@ -147,6 +211,18 @@ namespace Hanyco.Coop.Models
 
         [Display(Name = "شهر")]
         public string City { get; set; }
+
+        [Display(Name = "محله")]
+        public string District { get; set; }
+
+        [Display(Name = "خیابان")]
+        public string Street { get; set; }
+
+        [Display(Name = "پلاک")]
+        public string Number { get; set; }
+
+        [Display(Name = "کد پستی")]
+        public string ZipCode { get; set; }
 
         [Display(Name = "تصویر")]
         public string PersonnelImage { get; set; }
@@ -209,6 +285,10 @@ namespace Hanyco.Coop.Models
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
         public string Lastname { get; set; }
+
+        [Display(Name = "ایمیل شخصی")]
+        [EmailAddress(ErrorMessage = "ایمیل وارد شده صحیح نمی باشد.")]
+        public string Email { get; set; }
 
         [Display(Name = "نام پدر")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
@@ -276,6 +356,24 @@ namespace Hanyco.Coop.Models
         [Display(Name = "شهر")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         public int? CityId { get; set; }
+
+        [Display(Name = "محله")]
+        [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string District { get; set; }
+
+        [Display(Name = "خیابان")]
+        [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        public string Street { get; set; }
+
+        [Display(Name = "پلاک")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(16, ErrorMessage = "{0} حداکثر می تواند {1} رقم باشد.")]
+        public string Number { get; set; }
+
+        [Display(Name = "کد پستی")]
+        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
+        [StringLength(10, MinimumLength = 10, ErrorMessage = "کد پستی باید 10 رقم باشد.")]
+        public string ZipCode { get; set; }
 
         [Display(Name = "تصویر")]
         public string PersonnelImage { get; set; }
@@ -495,47 +593,4 @@ namespace Hanyco.Coop.Models
         [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
         public string PhoneNumber { get; set; }
     }
-
-
-
-    public class WorkExperienceVM
-    {
-        [Key]
-        public int Id { get; set; }
-
-        [Display(Name = "نام سازمان")]
-        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        [StringLength(128, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
-        public string CompanyName { get; set; }
-
-        [Display(Name = "آخرین پست سازمانی")]
-        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
-        public string OrganizationalPosition { get; set; }
-
-        [Display(Name = "آخرین حقوق دریافتی (ریال)")]
-        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        public string Salary { get; set; }
-
-        [Display(Name = "مدت اشتغال به ماه")]
-        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        public int DurationOfEmployment { get; set; }
-
-        [Display(Name = "دلایل قطع همکاری")]
-        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
-        public string TerminationReasons { get; set; }
-
-        [Display(Name = "شماره تماس سازمان")]
-        [StringLength(50, ErrorMessage = "{0}  به همراه کد شهر وارد شود، حداقل میبایست {1} رقم باشد.", MinimumLength = 11)]
-        public string Tel { get; set; }
-
-        [Required]
-        
-        public int FormId { get; set; }
-        public ApplicantInfo ApplicantInfo { get; set; }
-    }
-
-
-
 }

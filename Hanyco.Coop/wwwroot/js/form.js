@@ -120,6 +120,10 @@ function getStepContent(step) {
                 if ($('input.DrivingLicense[value="خیر"]').is(':checked')) {
                     $('input.DrivingLicense').not('input.DrivingLicense[value="خیر"]').attr('disabled', true);
                 }
+
+                $(document).on('input', '#RequestedSalary', function () {
+                    addCommas('#RequestedSalary');
+                });
             }
             preloader();
         }
@@ -228,9 +232,16 @@ function getCreateForm(action) {
         },
         success: function (r) {
             $(modal).html(r);
+
             if ($(createForm).find('.date-picker').length > 0) {
                 initializeDatePicker();
             }
+            if ($(createForm).find('#Salary').length > 0) {
+                $(createForm).on('input', '#Salary', function () {
+                    addCommas('#Salary');
+                });
+            }
+
             parseValidator(createForm);
             UIkit.modal(modal).show();
         },
@@ -278,9 +289,16 @@ function getEditForm(id, action) {
         },
         success: function (r) {
             $(modal).html(r);
+
             if ($(editForm).find('.date-picker').length > 0) {
                 initializeDatePicker();
             }
+            if ($(editForm).find('#Salary').length > 0) {
+                $(editForm).on('input', '#Salary', function () {
+                    addCommas('#Salary');
+                });
+            }
+
             parseValidator(editForm);
             UIkit.modal(modal).show();
         },
@@ -425,10 +443,19 @@ $(document).ready(function () {
     getdate();
 
     initializeDatePicker();
-    $(document).on('input', '#RequestedSalary', addCommas('#Salary'));
-    addCommas('#RequestedSalary');
-    $(document).on('input', '#Salary', addCommas('#Salary'));
-    addCommas('#Salary');
+
+    if ($('#RequestedSalary').length > 0) {
+        $(document).on('input', '#RequestedSalary', function () {
+            addCommas('#RequestedSalary');
+        });
+    }
+
+    if ($('#Salary').length > 0) {
+        $(document).on('input', '#Salary', function () {
+            addCommas('#Salary');
+        });
+    }
+
     disableMilitary();
     if ($(page).data('step') > 0) {
         getStepContent($(page).data('step'));

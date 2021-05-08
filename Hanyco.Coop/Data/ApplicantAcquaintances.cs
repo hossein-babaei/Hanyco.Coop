@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Hanyco.Coop.Data
 {
@@ -24,6 +25,7 @@ namespace Hanyco.Coop.Data
         public string AddressOrTel { get; set; }
 
         [Required]
+        [ForeignKey(nameof(ApplicantInfo))]
         public int ApplicantId { get; set; }
         public ApplicantInfo ApplicantInfo { get; set; }
     }

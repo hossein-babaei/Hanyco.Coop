@@ -19,6 +19,19 @@
                     </select>
                     <span asp-validation-for="Relationship" class="uk-text-danger"></span>
                 </div>
+                <div class="uk-width-1-2@m">
+                    <label asp-for="Birth" class="uk-form-label"></label>
+                    <input name="dateString" class="uk-input uk-border-rounded date-picker" />
+                    <span asp-validation-for="Birth" class="uk-text-danger"></span>
+                </div>
+                <div class="uk-width-1-2@m">
+                    <label asp-for="Gender" class="uk-form-label"></label>
+                    <select asp-for="Gender" class="uk-select uk-border-rounded">
+                        <option value="آقا" selected>آقا</option>
+                        <option value="خانم">خانم</option>
+                    </select>
+                    <span asp-validation-for="Gender" class="uk-text-danger"></span>
+                </div>
                 <div>
                     <label asp-for="Firstname" class="uk-form-label"></label>
                     <input asp-for="Firstname" class="uk-input uk-border-rounded" />
@@ -45,11 +58,6 @@
                     <label asp-for="Job" class="uk-form-label"></label>
                     <input asp-for="Job" class="uk-input uk-border-rounded" />
                     <span asp-validation-for="Job" class="uk-text-danger"></span>
-                </div>
-                <div>
-                    <label asp-for="Age" class="uk-form-label"></label>
-                    <input asp-for="Age" class="uk-input uk-border-rounded" />
-                    <span asp-validation-for="Age" class="uk-text-danger"></span>
                 </div>
             </div>
         </form>

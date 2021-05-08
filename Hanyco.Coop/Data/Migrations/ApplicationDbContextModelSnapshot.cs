@@ -60,9 +60,6 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("ApplicantId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ApplicantInfoId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Duration")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -80,7 +77,7 @@ namespace Hanyco.Coop.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ApplicantInfoId");
+                    b.HasIndex("ApplicantId");
 
                     b.ToTable("Acquaintance");
                 });
@@ -113,6 +110,10 @@ namespace Hanyco.Coop.Data.Migrations
 
                     b.Property<string>("DetentionHistory")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("District")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("DrivingLicense")
                         .HasColumnType("nvarchar(max)");
@@ -182,6 +183,10 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<string>("NgoMembershipHistory")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Number")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
                     b.Property<string>("Phonenumber")
                         .IsRequired()
                         .HasMaxLength(11)
@@ -207,6 +212,10 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("StateId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Street")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("TelNumber")
                         .IsRequired()
                         .HasMaxLength(11)
@@ -216,6 +225,10 @@ namespace Hanyco.Coop.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ZipCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.HasKey("Id");
 
@@ -304,8 +317,8 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
-                    b.Property<int>("Age")
-                        .HasColumnType("int");
+                    b.Property<DateTime>("Birth")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Education")
                         .IsRequired()
@@ -319,6 +332,11 @@ namespace Hanyco.Coop.Data.Migrations
 
                     b.Property<int>("FormId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Gender")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
 
                     b.Property<string>("Job")
                         .IsRequired()
@@ -477,8 +495,8 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("float");
 
                     b.Property<string>("Tel")
-                        .HasMaxLength(11)
-                        .HasColumnType("nvarchar(11)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("TerminationReasons")
                         .IsRequired()
@@ -737,7 +755,9 @@ namespace Hanyco.Coop.Data.Migrations
                 {
                     b.HasOne("Hanyco.Coop.Data.ApplicantInfo", "ApplicantInfo")
                         .WithMany("ApplicantAcquaintances")
-                        .HasForeignKey("ApplicantInfoId");
+                        .HasForeignKey("ApplicantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("ApplicantInfo");
                 });

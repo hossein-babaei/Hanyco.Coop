@@ -78,7 +78,6 @@
             <label asp-for="FatherName" class="uk-form-label"></label>
             <input asp-for="FatherName" class="uk-input uk-form-small uk-border-rounded" readonly />
         </div>
-
         <div>
             <label asp-for="Birthday" class="uk-form-label"></label>
             <input asp-for="Birthday" dir="ltr" class="uk-input uk-form-small uk-border-rounded" readonly />
@@ -115,9 +114,29 @@
             <label asp-for="Phonenumber" class="uk-form-label"></label>
             <input asp-for="Phonenumber" dir="ltr" class="uk-input uk-form-small uk-border-rounded" readonly />
         </div>
-        <div class="uk-width-2-5@m">
+        <div>
+            <label asp-for="Email" class="uk-form-label"></label>
+            <input asp-for="Email" dir="ltr" class="uk-input uk-form-small uk-border-rounded" readonly />
+        </div>
+        <div>
             <label asp-for="MilitaryServiceStatus" class="uk-form-label"></label>
             <input asp-for="MilitaryServiceStatus" class="uk-input uk-form-small uk-border-rounded" readonly />
+        </div>
+        <div>
+            <label asp-for="District" class="uk-form-label"></label>
+            <input asp-for="District" class="uk-input uk-form-small uk-border-rounded" readonly />
+        </div>
+        <div>
+            <label asp-for="Street" class="uk-form-label"></label>
+            <input asp-for="Street" class="uk-input uk-form-small uk-border-rounded" readonly />
+        </div>
+        <div>
+            <label asp-for="Number" class="uk-form-label"></label>
+            <input asp-for="Number" class="uk-input uk-form-small uk-border-rounded" readonly />
+        </div>
+        <div>
+            <label asp-for="ZipCode" class="uk-form-label"></label>
+            <input asp-for="ZipCode" class="uk-input uk-form-small uk-border-rounded" readonly />
         </div>
         <div class="uk-width-1-1">
             <label asp-for="Address" class="uk-form-label"></label>
@@ -136,7 +155,8 @@
                     <th>نام خانوادگی</th>
                     <th>میزان تحصیلات</th>
                     <th>شغل</th>
-                    <th>سن</th>
+                    <th>تاریخ تولد</th>
+                    <th>جنسیت</th>
                 </tr>
             </thead>
             <tbody>
@@ -149,7 +169,8 @@
                         <td>@item.Lastname</td>
                         <td>@item.Education</td>
                         <td>@item.Job</td>
-                        <td>@item.Age</td>
+                        <td>@(new PersianDateTime(item.Birth).ToShortDateString())</td>
+                        <td>@item.Gender</td>
                     </tr>
                     i++;
                 }

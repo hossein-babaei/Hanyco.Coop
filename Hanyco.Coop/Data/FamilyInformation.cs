@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Hanyco.Coop.Data
@@ -33,10 +34,13 @@ namespace Hanyco.Coop.Data
         [StringLength(128, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
         public string Job { get; set; }
 
-        [Display(Name = "سن")]
-        [Range(1, 120, ErrorMessage = "سن بایستی عدد معقولی باشد")]
+        [Display(Name = "تاریخ تولد")]
+        public DateTime Birth { get; set; }
+
+        [Display(Name = "جنسیت")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        public int Age { get; set; }
+        [StringLength(5)]
+        public string Gender { get; set; }
 
         [Required]
         [ForeignKey(nameof(ApplicantInfo))]

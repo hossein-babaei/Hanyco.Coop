@@ -71,8 +71,20 @@ namespace Hanyco.Coop.Data
         public int CityId { get; set; }
         public City City { get; set; }
 
+        [StringLength(64)]
+        public string District { get; set; }
+
+        [StringLength(64)]
+        public string Street { get; set; }
+
+        [StringLength(16)]
+        public string Number { get; set; }
+
         [Required]
         public string Address { get; set; }
+
+        [StringLength(10)]
+        public string ZipCode { get; set; }
 
         public string KnowledgeOfTheOrganization { get; set; }
         public bool PossibilityOfPermanentWork { get; set; } = true;

@@ -132,6 +132,11 @@
             <span asp-validation-for="Phonenumber" class="uk-text-danger"></span>
         </div>
         <div>
+            <label asp-for="Email" class="uk-form-label"></label>
+            <input asp-for="Email" dir="ltr" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="Email" class="uk-text-danger"></span>
+        </div>
+        <div>
             <label asp-for="MilitaryServiceStatus" class="uk-form-label"></label>
             <select asp-for="MilitaryServiceStatus" class="uk-select uk-border-rounded" readonly="readonly" tabindex="0">
                 <!option @if (Model.MilitaryServiceStatus.Equals("خدمت کرده است")) { <text> selected="selected" </text> } value="خدمت کرده است">خدمت کرده است</!option>
@@ -169,6 +174,26 @@
                 }
             </select>
             <span asp-validation-for="CityId" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="District" class="uk-form-label"></label>
+            <input asp-for="District" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="District" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Street" class="uk-form-label"></label>
+            <input asp-for="Street" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="Street" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Number" class="uk-form-label"></label>
+            <input asp-for="Number" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="Number" class="uk-text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="ZipCode" class="uk-form-label"></label>
+            <input asp-for="ZipCode" dir="ltr" maxlength="10" class="uk-input uk-border-rounded" />
+            <span asp-validation-for="ZipCode" class="uk-text-danger"></span>
         </div>
 
         <div class="uk-width-1-1">

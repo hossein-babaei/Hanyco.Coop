@@ -62,33 +62,31 @@ function getdate() {
 }
 
 function initializeDatePicker() {
-    if ($(createForm).find('.date-picker').length > 0) {
-        $('.date-picker').persianDatepicker({
-            initialValue: true,
-            initialValueType: 'persian',
-            autoClose: true,
-            timePicker: {
-                enabled: false
+    $('.date-picker').persianDatepicker({
+        initialValue: true,
+        initialValueType: 'persian',
+        autoClose: true,
+        timePicker: {
+            enabled: false
+        },
+        format: 'YYYY/MM/DD',
+        navigator: {
+            enabled: true,
+            scroll: {
+                "enabled": true
             },
-            format: 'YYYY/MM/DD',
-            navigator: {
-                enabled: true,
-                scroll: {
-                    "enabled": true
-                },
-                text: {
-                    btnNextText: '>',
-                    btnPrevText: '<'
-                }
-            },
-            toolbox: {
-                calendarSwitch: {
-                    enabled: false
-                }
+            text: {
+                btnNextText: '>',
+                btnPrevText: '<'
             }
+        },
+        toolbox: {
+            calendarSwitch: {
+                enabled: false
+            }
+        }
 
-        });
-    }
+    });
 }
 
 window.history.pushState(null, "", window.location.href);
@@ -111,11 +109,6 @@ $(document).ready(function () {
     initializeDatePicker();
 
     disableMilitary();
-
-
-
-
-
 
 });
 
@@ -255,11 +248,14 @@ function getCreateForm(action) {
         },
         success: function (r) {
             $(modal).html(r);
+
             if ($(createForm).find('.date-picker').length > 0) {
                 initializeDatePicker();
             }
             if ($(createForm).find('#Salary').length > 0) {
-                $(createForm).on('input', '#Salary', addCommas('#Salary'));
+                $(createForm).on('input', '#Salary', function () {
+                    addCommas('#Salary');
+                });
             }
 
             parseValidator(createForm);
@@ -293,12 +289,16 @@ function getEditForm(id, action) {
         },
         success: function (r) {
             $(modal).html(r);
+
             if ($(editForm).find('.date-picker').length > 0) {
                 initializeDatePicker();
             }
             if ($(editForm).find('#Salary').length > 0) {
-                $(editForm).on('input', '#Salary', addCommas('#Salary'));
+                $(editForm).on('input', '#Salary', function () {
+                    addCommas('#Salary');
+                });
             }
+
             parseValidator(editForm);
             UIkit.modal(modal).show();
         },
@@ -309,7 +309,9 @@ function getEditForm(id, action) {
             preloader();
         }
     });
-} function addCommas(currencyField) {
+}
+
+function addCommas(currencyField) {
 
     var nStr = $(currencyField).val();
     nStr = nStr.replace(/,/g, '');
