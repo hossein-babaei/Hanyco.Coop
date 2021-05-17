@@ -25,22 +25,20 @@ namespace Hanyco.Coop.Data
         public string Relationship { get; set; }
 
         [Display(Name = "تحصیلات")]
-        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         [StringLength(128, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
         public string Education { get; set; }
 
         [Display(Name = "شغل")]
-        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         [StringLength(128, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
         public string Job { get; set; }
 
         [Display(Name = "تاریخ تولد")]
         public DateTime Birth { get; set; }
 
-        [Display(Name = "جنسیت")]
-        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
-        [StringLength(5)]
-        public string Gender { get; set; }
+        //[Display(Name = "جنسیت")]
+        //[Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        //[StringLength(5)]
+        //public string Gender { get; set; }
 
         [Required]
         [ForeignKey(nameof(ApplicantInfo))]

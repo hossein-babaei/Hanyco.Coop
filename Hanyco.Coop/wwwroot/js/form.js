@@ -15,41 +15,52 @@ function uiAlert(msg, status) {
 }
 
 function getCities(tag) {
-    $.ajax({
-        type: 'POST',
-        url: '/Form/GetCities',
-        data: { 'stateId': $(tag).val() },
-        dataType: 'json',
-        beforeSend: function () {
-            preloader();
-        },
-        success: function (r) {
-            var appendTag = $(tag).data('append-tag');
-            $(appendTag).html('');
-            $.each(r, function (i, v) {
-                $(appendTag).append('<option value="' + v.id + '">' + v.name + '</option>');
-            })
-        },
-        error: function (e) {
-            uiAlert(e.responseText, 'danger')
-        },
-        complete: function () {
-            preloader();
-        }
-    });
+    var stateId = $(tag).val();
+    var appendTag = $(tag).data('append-tag');
+
+    if (stateId == 0) {
+        $(appendTag).html('');
+    } else {
+        $.ajax({
+            type: 'POST',
+            url: '/Form/GetCities',
+            data: { 'stateId': stateId },
+            dataType: 'json',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $(appendTag).html('');
+                $.each(r, function (i, v) {
+                    $(appendTag).append('<option value="' + v.id + '">' + v.name + '</option>');
+                })
+            },
+            error: function (e) {
+                uiAlert(e.responseText, 'danger')
+            },
+            complete: function () {
+                preloader();
+            }
+        });
+    }
 }
 
 function getOrientations(tag) {
+    var fieldId = $(tag).val();
+    var appendTag = $(modal).find('#AcademicOrientationId');
+    if (fieldId == 0) {
+        $(appendTag).html('');
+        return false;
+    }
     $.ajax({
         type: 'POST',
         url: '/Form/GetOrientations',
-        data: { 'fieldId': $(tag).val() },
+        data: { 'fieldId': fieldId },
         dataType: 'json',
         beforeSend: function () {
             preloader();
         },
         success: function (r) {
-            var appendTag = $(modal).find('#AcademicOrientationId');
             $(appendTag).html('');
             $.each(r, function (i, v) {
                 $(appendTag).append('<option value="' + v.id + '">' + v.name + '</option>');
@@ -133,6 +144,14 @@ function getStepContent(step) {
 function nextStep(currentStep) {
     if (currentStep == 1) {
         var form = $(page).find('#first-form');
+        if ($('#BirthStateId').val() == 0) {
+            $('#BirthStateId').focus();
+            return false;
+        }
+        if ($('#StateId').val() == 0) {
+            $('#StateId').focus();
+            return false;
+        }
         if (form.valid() == true) {
             $.ajax({
                 type: 'POST',
@@ -234,7 +253,7 @@ function getCreateForm(action) {
             $(modal).html(r);
 
             if ($(createForm).find('.date-picker').length > 0) {
-                initializeDatePicker();
+                initializeDatePicker(false);
             }
             if ($(createForm).find('#Salary').length > 0) {
                 $(createForm).on('input', '#Salary', function () {
@@ -291,7 +310,7 @@ function getEditForm(id, action) {
             $(modal).html(r);
 
             if ($(editForm).find('.date-picker').length > 0) {
-                initializeDatePicker();
+                initializeDatePicker(true);
             }
             if ($(editForm).find('#Salary').length > 0) {
                 $(editForm).on('input', '#Salary', function () {
@@ -384,9 +403,9 @@ function getdate() {
     setTimeout(function () { getdate() }, 500);
 }
 
-function initializeDatePicker() {
+function initializeDatePicker(initialValue) {
     $('.date-picker').persianDatepicker({
-        initialValue: true,
+        initialValue: initialValue,
         initialValueType: 'persian',
         autoClose: true,
         timePicker: {
@@ -442,7 +461,11 @@ $(document).ready(function () {
 
     getdate();
 
-    initializeDatePicker();
+    if ($('.date-picker').val() == null || $('.date-picker').val() == '') {
+        initializeDatePicker(false);
+    } else {
+        initializeDatePicker(true);
+    }
 
     if ($('#RequestedSalary').length > 0) {
         $(document).on('input', '#RequestedSalary', function () {

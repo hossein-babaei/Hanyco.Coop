@@ -5,7 +5,7 @@
         <h2 class="uk-modal-title">فرم ویرایش اطلاعات خانوادگی</h2>
     </div>
     <div class="uk-modal-body">
-        <form id="edit-form" method="post">
+        <form id="edit-form" method="post" autocomplete="off">
             <input asp-for="Id" type="hidden" />
             <input asp-for="FormId" type="hidden" />
             <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
@@ -14,25 +14,26 @@
                     <label asp-for="Relationship" class="uk-form-label"></label>
                     <select asp-for="Relationship" class="uk-select uk-border-rounded">
                         <!option value="همسر" @if (Model.Relationship.Equals("همسر")) { <text> selected="selected" </text> }>همسر</!option>
-                        <!option value="فرزند" @if (Model.Relationship.Equals("فرزند")) { <text> selected="selected" </text> }>فرزند</!option>
                         <!option value="پدر" @if (Model.Relationship.Equals("پدر")) { <text> selected="selected" </text> }>پدر</!option>
                         <!option value="مادر" @if (Model.Relationship.Equals("مادر")) { <text> selected="selected" </text> }>مادر</!option>
+                        <!option value="فرزند پسر" @if (Model.Relationship.Equals("فرزند پسر")) { <text> selected="selected" </text> }>فرزند پسر</!option>
+                        <!option value="فرزند دختر" @if (Model.Relationship.Equals("فرزند دختر")) { <text> selected="selected" </text> }>فرزند دختر</!option>
                     </select>
                     <span asp-validation-for="Relationship" class="uk-text-danger"></span>
                 </div>
-                <div class="uk-width-1-2@m">
+                <div>
                     <label asp-for="Birth" class="uk-form-label"></label>
-                    <input name="dateString" class="uk-input uk-border-rounded date-picker" value="@(new PersianDateTime(Model.Birth).ToShortDateString())" />
+                    <input name="dateString" class="uk-input uk-border-rounded date-picker" value="@(new PersianDateTime(Model.Birth).ToShortDateString())" placeholder="yyyy/mm/dd" dir="ltr"/>
                     <span asp-validation-for="Birth" class="uk-text-danger"></span>
                 </div>
-                <div class="uk-width-1-2@m">
+                @*<div class="uk-width-1-2@m">
                     <label asp-for="Gender" class="uk-form-label"></label>
                     <select asp-for="Gender" class="uk-select uk-border-rounded">
                         <!option @if (Model.Gender.Equals("آقا")) { <text> selected="selected" </text> } value="آقا">آقا</!option>
                         <!option @if (Model.Gender.Equals("خانم")) { <text> selected="selected" </text> } value="خانم">خانم</!option>
                     </select>
                     <span asp-validation-for="Gender" class="uk-text-danger"></span>
-                </div>
+                </div>*@
                 <div>
                     <label asp-for="Firstname" class="uk-form-label"></label>
                     <input asp-for="Firstname" class="uk-input uk-border-rounded" />
@@ -46,6 +47,7 @@
                 <div>
                     <label asp-for="Education" class="uk-form-label"></label>
                     <select asp-for="Education" class="uk-select uk-border-rounded">
+                        <!option value="0" @if (string.IsNullOrEmpty(Model.Education)) { <text> selected="selected" </text> }>---</!option>
                         <!option value="سیکل" @if (Model.Education.Equals("سیکل")) { <text> selected="selected" </text> }>سیکل</!option>
                         <!option value="دیپلم" @if (Model.Education.Equals("دیپلم")) { <text> selected="selected" </text> }>دیپلم</!option>
                         <!option value="کاردانی" @if (Model.Education.Equals("کاردانی")) { <text> selected="selected" </text> }>کاردانی</!option>

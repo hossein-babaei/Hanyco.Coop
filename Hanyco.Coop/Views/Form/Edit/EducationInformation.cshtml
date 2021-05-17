@@ -53,7 +53,7 @@
                 </div>
                 <div>
                     <label asp-for="Date" class="uk-form-label"></label>
-                    <input name="dateString" class="uk-input uk-border-rounded date-picker" value="@(new PersianDateTime(Model.Date).ToShortDateString())" />
+                    <input name="dateString" class="uk-input uk-border-rounded date-picker" value="@(new PersianDateTime(Model.Date).ToShortDateString())" placeholder="yyyy/mm/dd" dir="ltr" />
                     <span asp-validation-for="Date" class="uk-text-danger"></span>
                 </div>
                 <div>

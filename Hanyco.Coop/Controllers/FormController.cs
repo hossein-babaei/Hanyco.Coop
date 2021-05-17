@@ -82,8 +82,6 @@ namespace Hanyco.Coop.Controllers
                 model.Gender = "آقا";
                 model.MaritalStatus = "مجرد";
                 model.MilitaryServiceStatus = "خدمت کرده است";
-                model.BirthStateId = states.First().Id;
-                model.StateId = states.First().Id;
                 model.PersonnelImage = user.PersonnelImage;
                 model.Phonenumber = user.PhoneNumber;
                 model.Email = user.Email;
@@ -116,8 +114,17 @@ namespace Hanyco.Coop.Controllers
                 model.ZipCode = data.ZipCode;
             }
 
-            var stateIds = new List<int> { model.StateId.Value, model.BirthStateId.Value };
-            ViewData["Cities"] = await db.City.AsNoTracking().Where(a => stateIds.Contains(a.StateId.Value)).OrderBy(a => a.Name).ToListAsync();
+            var stateIds = new List<int>();
+            if (model.StateId.HasValue)
+                stateIds.Add(model.StateId.Value);
+            if (model.BirthStateId.HasValue)
+                stateIds.Add(model.BirthStateId.Value);
+
+            if (stateIds.Any())
+                ViewData["Cities"] = await db.City.AsNoTracking().Where(a => stateIds.Contains(a.StateId.Value)).OrderBy(a => a.Name).ToListAsync();
+            else
+                ViewData["Cities"] = new List<City>();
+
             ViewData["States"] = states;
 
             if (step.HasValue)
@@ -171,7 +178,29 @@ namespace Hanyco.Coop.Controllers
             s.Phonenumber = s.Phonenumber.PersianToEnglish();
             s.TelNumber = s.TelNumber.PersianToEnglish();
             s.IdentitySerialNumber = s.IdentitySerialNumber.PersianToEnglish();
+
+            //birthday validation
+            if (s.Birthday.Length != 10) 
+                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+
+            int slashQuantity = 0;
+            foreach (var character in s.Birthday)
+            {
+                if (character == '/')
+                    slashQuantity++;
+            }
+
+            if (slashQuantity != 2)
+                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+
             var birth = s.Birthday.PersianToEnglish().Split('/');
+            int year = Convert.ToInt32(birth[0]);
+            int month = Convert.ToInt32(birth[1]);
+            int day = Convert.ToInt32(birth[2]);
+
+            if ((year < 1300 || year > 1400) || (month < 1 || month > 12) || (day < 1 || day > 31))
+                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+            //birthday validation
 
 
             bool userInfoHasBeenChanged = false;
@@ -181,7 +210,7 @@ namespace Hanyco.Coop.Controllers
             {
                 var i = await db.ApplicantInfo.SingleAsync(a => a.UserId.Equals(userId));
                 i.Address = s.Address;
-                i.Birth = new PersianDateTime(Convert.ToInt32(birth[0]), Convert.ToInt32(birth[1]), Convert.ToInt32(birth[2])).ToDateTime();
+                i.Birth = new PersianDateTime(year, month, day).ToDateTime();
                 i.BirthLocationId = s.BirthLocation.Value;
                 i.Fathername = s.FatherName;
                 i.Firstname = s.Firstname;
@@ -530,6 +559,32 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
+            if (!input.Relationship.Contains("فرزند") && string.IsNullOrWhiteSpace(input.Job))
+                return BadRequest("اطلاعات فرم ناقص است. لطفا شغل را پر کنید.");
+
+            //birthday validation
+            if (dateString.Length != 10)
+                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+
+            int slashQuantity = 0;
+            foreach (var character in dateString)
+            {
+                if (character == '/')
+                    slashQuantity++;
+            }
+
+            if (slashQuantity != 2)
+                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+
+            var birth = dateString.PersianToEnglish().Split('/');
+            int year = Convert.ToInt32(birth[0]);
+            int month = Convert.ToInt32(birth[1]);
+            int day = Convert.ToInt32(birth[2]);
+
+            if ((year < 1300 || year > 1400) || (month < 1 || month > 12) || (day < 1 || day > 31))
+                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+            //birthday validation
+
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
             if (applicantInfo == null)
                 return NotFound();
@@ -537,8 +592,9 @@ namespace Hanyco.Coop.Controllers
             applicantInfo.LastEdit = DateTime.Now;
             db.Update(applicantInfo);
 
-            var date = dateString.PersianToEnglish().Split('/');
-            input.Birth = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+            input.Education = input.Education.Replace("-", "");
+
+            input.Birth = new PersianDateTime(year, month, day).ToDateTime();
 
             db.Add(input);
             try
@@ -564,6 +620,32 @@ namespace Hanyco.Coop.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید.");
 
+            if (!input.Relationship.Contains("فرزند") && string.IsNullOrWhiteSpace(input.Job))
+                return BadRequest("اطلاعات فرم ناقص است. لطفا شغل را پر کنید.");
+
+            //birthday validation
+            if (dateString.Length != 10)
+                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+
+            int slashQuantity = 0;
+            foreach (var character in dateString)
+            {
+                if (character == '/')
+                    slashQuantity++;
+            }
+
+            if (slashQuantity != 2)
+                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+
+            var birth = dateString.PersianToEnglish().Split('/');
+            int year = Convert.ToInt32(birth[0]);
+            int month = Convert.ToInt32(birth[1]);
+            int day = Convert.ToInt32(birth[2]);
+
+            if ((year < 1300 || year > 1400) || (month < 1 || month > 12) || (day < 1 || day > 31))
+                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+            //birthday validation
+
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId) && a.UserId.Equals(_userManager.GetUserId(User)));
             if (applicantInfo == null)
                 return NotFound();
@@ -572,11 +654,10 @@ namespace Hanyco.Coop.Controllers
             db.Update(applicantInfo);
 
             var date = dateString.PersianToEnglish().Split('/');
-            input.Birth = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+            input.Birth = new PersianDateTime(year, month, day).ToDateTime();
 
             var item = await db.FamilyInformation.FindAsync(input.Id);
-            item.Gender = input.Gender;
-            item.Education = input.Education;
+            item.Education = input.Education.Replace("-", ""); ;
             item.Firstname = input.Firstname;
             item.Job = input.Job;
             item.Lastname = input.Lastname;
@@ -636,7 +717,7 @@ namespace Hanyco.Coop.Controllers
             ViewBag.FormId = db.ApplicantInfo.AsNoTracking().Single(a => a.UserId.Equals(_userManager.GetUserId(User))).Id;
 
             var fields = await db.FieldOfStudy.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
-            ViewData["AcademicOrientations"] = await db.AcademicOrientation.AsNoTracking().Where(a => a.FieldOfStudyId.Equals(fields.First().Id)).OrderBy(a => a.Name).ToListAsync();
+            //ViewData["AcademicOrientations"] = await db.AcademicOrientation.AsNoTracking().Where(a => a.FieldOfStudyId.Equals(fields.First().Id)).OrderBy(a => a.Name).ToListAsync();
             ViewData["FieldOfStudies"] = fields;
             return PartialView("~/Views/Form/Create/EducationInformation.cshtml");
         }

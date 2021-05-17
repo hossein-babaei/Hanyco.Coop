@@ -1,7 +1,7 @@
 ﻿@model EducationInfo
 @{
     var fields = (List<FieldOfStudy>)ViewData["FieldOfStudies"];
-    var orientations = (List<AcademicOrientation>)ViewData["AcademicOrientations"];
+    //var orientations = (List<AcademicOrientation>)ViewData["AcademicOrientations"];
 }
 <div class="uk-modal-dialog">
     <div class="uk-modal-header uk-light">
@@ -27,6 +27,7 @@
                 <div>
                     <label asp-for="FieldOfStudyId" class="uk-form-label"></label>
                     <select asp-for="FieldOfStudyId" class="uk-select uk-border-rounded" onchange="getOrientations(this)">
+                        <option value="0" selected="selected">لطفا یکی از گزینه ها را انتخاب کنید...</option>
                         @foreach (var item in fields)
                         {
                             <option value="@item.Id">@item.Name</option>
@@ -37,10 +38,10 @@
                 <div>
                     <label asp-for="AcademicOrientationId" class="uk-form-label"></label>
                     <select asp-for="AcademicOrientationId" class="uk-select uk-border-rounded">
-                        @foreach (var item in orientations)
+                        @*@foreach (var item in orientations)
                         {
                             <option value="@item.Id">@item.Name</option>
-                        }
+                        }*@
                     </select>
                     <span asp-validation-for="AcademicOrientationId" class="uk-text-danger"></span>
                 </div>
@@ -51,7 +52,7 @@
                 </div>
                 <div>
                     <label asp-for="Date" class="uk-form-label"></label>
-                    <input name="dateString" class="uk-input uk-border-rounded date-picker" />
+                    <input name="dateString" class="uk-input uk-border-rounded date-picker" placeholder="yyyy/mm/dd" dir="ltr" />
                     <span asp-validation-for="Date" class="uk-text-danger"></span>
                 </div>
                 <div>

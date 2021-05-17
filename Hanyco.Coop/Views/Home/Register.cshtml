@@ -62,14 +62,6 @@
             <input asp-for="ConfirmPassword" dir="ltr" class="uk-input uk-border-rounded" />
             <span asp-validation-for="ConfirmPassword" class="uk-text-danger"></span>
         </div>
-        <div class="uk-width-1-1">
-            <label asp-for="Gender" class="uk-form-label"></label>
-            <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
-                <label><input class="uk-radio" type="radio" name="Gender" value="true" checked /> مرد</label>
-                <label><input class="uk-radio" type="radio" name="Gender" value="false" /> زن</label>
-            </div>
-            <span asp-validation-for="Gender" class="uk-text-danger"></span>
-        </div>
 
         @(Html.Recaptcha<RecaptchaV3HiddenInput>(RecaptchaSettings?.Value, new RecaptchaV3HiddenInput { Language = "fa", Settings = RecaptchaSettings?.Value }))
     </form>

@@ -5,7 +5,7 @@
         <h2 class="uk-modal-title">افزودن جدید</h2>
     </div>
     <div class="uk-modal-body">
-        <form id="create-form" method="post">
+        <form id="create-form" method="post" autocomplete="off">
             <input asp-for="FormId" type="hidden" value="@ViewBag.FormId" />
             <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
             <div class="uk-grid-small uk-child-width-1-1" uk-grid>
@@ -13,25 +13,26 @@
                     <label asp-for="Relationship" class="uk-form-label"></label>
                     <select asp-for="Relationship" class="uk-select uk-border-rounded">
                         <option value="همسر">همسر</option>
-                        <option value="فرزند">فرزند</option>
                         <option value="پدر">پدر</option>
                         <option value="مادر">مادر</option>
+                        <option value="فرزند پسر">فرزند پسر</option>
+                        <option value="فرزند دختر">فرزند دختر</option>
                     </select>
                     <span asp-validation-for="Relationship" class="uk-text-danger"></span>
                 </div>
-                <div class="uk-width-1-2@m">
+                <div>
                     <label asp-for="Birth" class="uk-form-label"></label>
-                    <input name="dateString" class="uk-input uk-border-rounded date-picker" />
+                    <input name="dateString" class="uk-input uk-border-rounded date-picker" placeholder="yyyy/mm/dd" dir="ltr"/>
                     <span asp-validation-for="Birth" class="uk-text-danger"></span>
                 </div>
-                <div class="uk-width-1-2@m">
+                @*<div class="uk-width-1-2@m">
                     <label asp-for="Gender" class="uk-form-label"></label>
                     <select asp-for="Gender" class="uk-select uk-border-rounded">
                         <option value="آقا" selected>آقا</option>
                         <option value="خانم">خانم</option>
                     </select>
                     <span asp-validation-for="Gender" class="uk-text-danger"></span>
-                </div>
+                </div>*@
                 <div>
                     <label asp-for="Firstname" class="uk-form-label"></label>
                     <input asp-for="Firstname" class="uk-input uk-border-rounded" />
@@ -45,6 +46,7 @@
                 <div>
                     <label asp-for="Education" class="uk-form-label"></label>
                     <select asp-for="Education" class="uk-select uk-border-rounded">
+                        <option value="0">---</option>
                         <option value="سیکل">سیکل</option>
                         <option value="دیپلم">دیپلم</option>
                         <option value="کاردانی">کاردانی</option>

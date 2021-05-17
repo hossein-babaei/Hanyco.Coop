@@ -128,8 +128,17 @@ namespace Hanyco.Coop.Controllers
                 }
             }
 
-            var stateIds = new List<int> { model.StateId.Value, model.BirthStateId.Value };
-            ViewData["Cities"] = await db.City.AsNoTracking().Where(a => stateIds.Contains(a.StateId.Value)).OrderBy(a => a.Name).ToListAsync();
+            var stateIds = new List<int>();
+            if (model.StateId.HasValue)
+                stateIds.Add(model.StateId.Value);
+            if (model.BirthStateId.HasValue)
+                stateIds.Add(model.BirthStateId.Value);
+
+            if (stateIds.Any())
+                ViewData["Cities"] = await db.City.AsNoTracking().Where(a => stateIds.Contains(a.StateId.Value)).OrderBy(a => a.Name).ToListAsync();
+            else
+                ViewData["Cities"] = new List<City>();
+
             ViewData["States"] = states;
 
             return View(model);
@@ -195,7 +204,39 @@ namespace Hanyco.Coop.Controllers
             c.Username = c.Username.PersianToEnglish();
             c.TelNumber = c.TelNumber.PersianToEnglish();
             c.IdentitySerialNumber = c.IdentitySerialNumber.PersianToEnglish();
+
+            //birthday validation
+            if (c.Birthday.Length != 10)
+            {
+                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            int slashQuantity = 0;
+            foreach (var character in c.Birthday)
+            {
+                if (character == '/')
+                    slashQuantity++;
+            }
+
+            if (slashQuantity != 2)
+            {
+                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
             var birth = c.Birthday.PersianToEnglish().Split('/');
+            int year = Convert.ToInt32(birth[0]);
+            int month = Convert.ToInt32(birth[1]);
+            int day = Convert.ToInt32(birth[2]);
+
+            if ((year < 1300 || year > 1400) || (month < 1 || month > 12) || (day < 1 || day > 31))
+            {
+                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            //birthday validation
+
 
             if (await db.ApplicantInfo.AnyAsync(a => a.UserId.Equals(c.UserId)))
             {
@@ -537,8 +578,45 @@ namespace Hanyco.Coop.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var date = dateString.PersianToEnglish().Split('/');
-            input.Birth = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+            if (!input.Relationship.Contains("فرزند") && string.IsNullOrWhiteSpace(input.Job))
+            {
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا شغل را پر کنید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            //birthday validation
+            if (dateString.Length != 10)
+            {
+                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            int slashQuantity = 0;
+            foreach (var character in dateString)
+            {
+                if (character == '/')
+                    slashQuantity++;
+            }
+
+            if (slashQuantity != 2)
+            {
+                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var birth = dateString.PersianToEnglish().Split('/');
+            int year = Convert.ToInt32(birth[0]);
+            int month = Convert.ToInt32(birth[1]);
+            int day = Convert.ToInt32(birth[2]);
+
+            if ((year < 1300 || year > 1400) || (month < 1 || month > 12) || (day < 1 || day > 31))
+            {
+                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            //birthday validation
+
+            input.Birth = new PersianDateTime(year, month, day).ToDateTime();
 
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
             if (applicantInfo == null)
@@ -546,6 +624,8 @@ namespace Hanyco.Coop.Controllers
 
             applicantInfo.LastEdit = DateTime.Now;
             db.Update(applicantInfo);
+
+            input.Education = input.Education.Replace("-", "");
 
             db.Add(input);
             try
@@ -575,6 +655,44 @@ namespace Hanyco.Coop.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
+            if (!input.Relationship.Contains("فرزند") && string.IsNullOrWhiteSpace(input.Job))
+            {
+                TempData["msg"] = "اطلاعات فرم ناقص است. لطفا شغل را پر کنید. |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            //birthday validation
+            if (dateString.Length != 10)
+            {
+                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            int slashQuantity = 0;
+            foreach (var character in dateString)
+            {
+                if (character == '/')
+                    slashQuantity++;
+            }
+
+            if (slashQuantity != 2)
+            {
+                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var birth = dateString.PersianToEnglish().Split('/');
+            int year = Convert.ToInt32(birth[0]);
+            int month = Convert.ToInt32(birth[1]);
+            int day = Convert.ToInt32(birth[2]);
+
+            if ((year < 1300 || year > 1400) || (month < 1 || month > 12) || (day < 1 || day > 31))
+            {
+                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            //birthday validation
+
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
             if (applicantInfo == null)
                 return NotFound();
@@ -582,12 +700,10 @@ namespace Hanyco.Coop.Controllers
             applicantInfo.LastEdit = DateTime.Now;
             db.Update(applicantInfo);
 
-            var date = dateString.PersianToEnglish().Split('/');
-            input.Birth = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
+            input.Birth = new PersianDateTime(year, month, day).ToDateTime();
 
             var item = await db.FamilyInformation.FindAsync(input.Id);
-            item.Gender = input.Gender;
-            item.Education = input.Education;
+            item.Education = input.Education.Replace("-", "");
             item.Firstname = input.Firstname;
             item.Job = input.Job;
             item.Lastname = input.Lastname;
@@ -638,9 +754,9 @@ namespace Hanyco.Coop.Controllers
 
             if (form == null) return NotFound();
 
-            if (!await db.FamilyInformation.AnyAsync(a => a.FormId.Equals(form.Id)))
+            if (await db.FamilyInformation.AsNoTracking().CountAsync(a => a.FormId.Equals(form.Id)) < 2)
             {
-                TempData["msg"] = "حداقل یک مورد در این قسمت باید درج کنید سپس به مرحله بعدی بروید. |danger";
+                TempData["msg"] = "حداقل دو مورد در این قسمت باید درج کنید سپس به مرحله بعدی بروید. |danger";
                 return RedirectToAction(nameof(FamilyInformation), new { id = id });
             }
 

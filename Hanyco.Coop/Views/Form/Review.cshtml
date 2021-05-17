@@ -156,7 +156,6 @@
                     <th>میزان تحصیلات</th>
                     <th>شغل</th>
                     <th>تاریخ تولد</th>
-                    <th>جنسیت</th>
                 </tr>
             </thead>
             <tbody>
@@ -170,7 +169,6 @@
                         <td>@item.Education</td>
                         <td>@item.Job</td>
                         <td>@(new PersianDateTime(item.Birth).ToShortDateString())</td>
-                        <td>@item.Gender</td>
                     </tr>
                     i++;
                 }

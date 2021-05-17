@@ -59,15 +59,26 @@
 
         <div>
             <label asp-for="Birthday" class="uk-form-label"></label>
-            <input asp-for="Birthday" dir="ltr" class="uk-input uk-border-rounded date-picker" readonly />
+            <input asp-for="Birthday" dir="ltr" class="uk-input uk-border-rounded date-picker" placeholder="yyyy/mm/dd" />
             <span asp-validation-for="Birthday" class="uk-text-danger"></span>
         </div>
         <div>
             <label asp-for="BirthStateId" class="uk-form-label"></label>
             <select asp-for="BirthStateId" class="uk-select uk-border-rounded" data-append-tag="#BirthLocation" onchange="getCities(this)">
+                @if (!Model.BirthStateId.HasValue)
+                {
+                    <option value="0" selected="selected">لطفا یک استان انتخاب کنید...</option>
+                }
                 @foreach (var item in states)
                 {
-                    <!option value="@item.Id" @if (Model.BirthStateId.Value.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                    if (Model.BirthStateId.HasValue)
+                    {
+                        <!option value="@item.Id" @if (Model.BirthStateId.Value.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                    }
+                    else
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
                 }
             </select>
             <span asp-validation-for="BirthStateId" class="uk-text-danger"></span>
@@ -75,18 +86,21 @@
         <div>
             <label asp-for="BirthLocation" class="uk-form-label"></label>
             <select asp-for="BirthLocation" class="uk-select uk-border-rounded">
-                @if (Model.BirthLocation.HasValue)
+                @if (cities.Any())
                 {
-                    foreach (var item in cities.Where(a => a.StateId.Equals(Model.BirthStateId.Value)))
+                    if (Model.BirthLocation.HasValue)
                     {
-                        <!option value="@item.Id" @if (Model.BirthLocation.Value.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                        foreach (var item in cities.Where(a => a.StateId.Equals(Model.BirthStateId.Value)))
+                        {
+                            <!option value="@item.Id" @if (Model.BirthLocation.Value.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                        }
                     }
-                }
-                else
-                {
-                    foreach (var item in cities.Where(a => a.StateId.Equals(Model.BirthStateId.Value)))
+                    else
                     {
-                        <option value="@item.Id">@item.Name</option>
+                        foreach (var item in cities.Where(a => a.StateId.Equals(Model.BirthStateId.Value)))
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
                     }
                 }
             </select>
@@ -148,9 +162,21 @@
         <div>
             <label asp-for="StateId" class="uk-form-label"></label>
             <select asp-for="StateId" class="uk-select uk-border-rounded" data-append-tag="#CityId" onchange="getCities(this)">
+                @if (!Model.StateId.HasValue)
+                {
+                    <option value="0" selected="selected">لطفا یک استان انتخاب کنید...</option>
+                }
                 @foreach (var item in states)
                 {
-                    <!option value="@item.Id" @if (Model.StateId.Value.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                    if (Model.StateId.HasValue)
+                    {
+                        <!option value="@item.Id" @if (Model.StateId.Value.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                    }
+                    else
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+
                 }
             </select>
             <span asp-validation-for="StateId" class="uk-text-danger"></span>
@@ -158,18 +184,21 @@
         <div>
             <label asp-for="CityId" class="uk-form-label"></label>
             <select asp-for="CityId" class="uk-select uk-border-rounded">
-                @if (Model.CityId.HasValue)
+                @if (cities.Any())
                 {
-                    @foreach (var item in cities.Where(a => a.StateId.Equals(Model.StateId.Value)))
+                    if (Model.CityId.HasValue)
                     {
-                        <!option value="@item.Id" @if (Model.CityId.Value.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                        foreach (var item in cities.Where(a => a.StateId.Equals(Model.StateId.Value)))
+                        {
+                            <!option value="@item.Id" @if (Model.CityId.Value.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                        }
                     }
-                }
-                else
-                {
-                    @foreach (var item in cities.Where(a => a.StateId.Equals(Model.StateId.Value)))
+                    else
                     {
-                        <option value="@item.Id">@item.Name</option>
+                        foreach (var item in cities.Where(a => a.StateId.Equals(Model.StateId.Value)))
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
                     }
                 }
             </select>

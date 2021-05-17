@@ -120,7 +120,7 @@ namespace Hanyco.Coop.Models
 
         [Display(Name = "تلفن منزل")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [StringLength(50, MinimumLength = 11, ErrorMessage = "{0}  به همراه کد شهر وارد شود و میبایست {1} رقم باشد.")]
+        [StringLength(50, MinimumLength = 11, ErrorMessage = "{0}  به همراه کد شهر وارد شود و میبایست {2} رقم باشد.")]
         public string TelNumber { get; set; }
 
         [Display(Name = "وضعیت نظام وظیفه")]
@@ -144,7 +144,6 @@ namespace Hanyco.Coop.Models
         public string Street { get; set; }
 
         [Display(Name = "پلاک")]
-        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(16, ErrorMessage = "{0} حداکثر می تواند {1} رقم باشد.")]
         public string Number { get; set; }
 
@@ -342,7 +341,7 @@ namespace Hanyco.Coop.Models
 
         [Display(Name = "تلفن منزل")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        [StringLength(50, MinimumLength = 11, ErrorMessage = "{0}  به همراه کد شهر وارد شود، حداقل میبایست {1} رقم باشد.")]
+        [StringLength(50, MinimumLength = 11, ErrorMessage = "{0}  به همراه کد شهر وارد شود، حداقل میبایست {2} رقم باشد.")]
         public string TelNumber { get; set; }
 
         [Display(Name = "وضعیت نظام وظیفه")]
@@ -366,7 +365,6 @@ namespace Hanyco.Coop.Models
         public string Street { get; set; }
 
         [Display(Name = "پلاک")]
-        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(16, ErrorMessage = "{0} حداکثر می تواند {1} رقم باشد.")]
         public string Number { get; set; }
 
