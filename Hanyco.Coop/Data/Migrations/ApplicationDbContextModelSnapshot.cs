@@ -123,11 +123,6 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
-                    b.Property<string>("Firstname")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
                     b.Property<string>("Gender")
                         .HasMaxLength(5)
                         .HasColumnType("nvarchar(5)");
@@ -151,11 +146,6 @@ namespace Hanyco.Coop.Data.Migrations
 
                     b.Property<DateTime>("LastSeen")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("Lastname")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("MaritalStatus")
                         .IsRequired()

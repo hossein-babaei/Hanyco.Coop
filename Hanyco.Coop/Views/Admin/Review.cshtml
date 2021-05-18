@@ -165,8 +165,8 @@
                         <td>@item.Relationship</td>
                         <td>@item.Firstname</td>
                         <td>@item.Lastname</td>
-                        <td>@item.Education</td>
-                        <td>@item.Job</td>
+                        <td>@(string.IsNullOrEmpty(item.Education) ? "---" : item.Education)</td>
+                        <td>@(string.IsNullOrEmpty(item.Job) ? "---" : item.Job)</td>
                         <td>@(new PersianDateTime(item.Birth).ToShortDateString())</td>
                     </tr>
                     i++;
@@ -334,9 +334,9 @@
             <input asp-for="NgoMembershipHistory" class="uk-input uk-form-small uk-border-rounded" readonly />
         </div>
         @*<div>
-            <label asp-for="FamiliarPeopleNames" class="uk-form-label"></label>
-            <input asp-for="FamiliarPeopleNames" class="uk-input uk-form-small uk-border-rounded" readonly />
-        </div>*@
+                <label asp-for="FamiliarPeopleNames" class="uk-form-label"></label>
+                <input asp-for="FamiliarPeopleNames" class="uk-input uk-form-small uk-border-rounded" readonly />
+            </div>*@
         <div>
             <label asp-for="PossibilityOfGuarantee" class="uk-form-label"></label>
             <div class="uk-margin uk-grid-small uk-child-width-auto uk-grid">

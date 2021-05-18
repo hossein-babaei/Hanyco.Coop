@@ -37,16 +37,6 @@
     <hr />
     <form id="auth-form" autocomplete="off" asp-action="Register" method="post" class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m" data-uk-grid>
         <input name="returnUrl" type="hidden" value="@ViewBag.returnUrl" />
-        <div>
-            <label asp-for="Firstname" class="uk-form-label"></label>
-            <input asp-for="Firstname" class="uk-input uk-border-rounded" />
-            <span asp-validation-for="Firstname" class="uk-text-danger"></span>
-        </div>
-        <div>
-            <label asp-for="Lastname" class="uk-form-label"></label>
-            <input asp-for="Lastname" class="uk-input uk-border-rounded" />
-            <span asp-validation-for="Lastname" class="uk-text-danger"></span>
-        </div>
         <div class="uk-width-1-1">
             <label asp-for="PhoneNumber" class="uk-form-label"></label>
             <input asp-for="PhoneNumber" maxlength="11" dir="ltr" class="uk-input uk-border-rounded" />

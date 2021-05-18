@@ -136,11 +136,15 @@ namespace Hanyco.Coop.Controllers
                 {
                     Input.PhoneNumber = Input.PhoneNumber.Trim().PersianToEnglish();
 
+                    if (await _userManager.Users.AnyAsync(a => a.PhoneNumber.Equals(Input.PhoneNumber)))
+                    {
+                        ModelState.AddModelError(string.Empty, "شماره تلفن همراه وارد شده تکراری می باشد.");
+                        return View();
+                    }
+
                     var user = new ApplicationUser
                     {
                         UserName = Input.PhoneNumber,
-                        Firstname = Input.Firstname,
-                        Lastname = Input.Lastname,
                         RegisterDate = DateTime.Now,
                         PhoneNumber = Input.PhoneNumber,
                         IsBlocked = false

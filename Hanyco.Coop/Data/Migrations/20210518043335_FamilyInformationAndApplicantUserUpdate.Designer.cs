@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Hanyco.Coop.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20210517124202_RemoveGenderFromFamilyInformation")]
-    partial class RemoveGenderFromFamilyInformation
+    [Migration("20210518043335_FamilyInformationAndApplicantUserUpdate")]
+    partial class FamilyInformationAndApplicantUserUpdate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -125,11 +125,6 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
-                    b.Property<string>("Firstname")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
                     b.Property<string>("Gender")
                         .HasMaxLength(5)
                         .HasColumnType("nvarchar(5)");
@@ -153,11 +148,6 @@ namespace Hanyco.Coop.Data.Migrations
 
                     b.Property<DateTime>("LastSeen")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("Lastname")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("MaritalStatus")
                         .IsRequired()

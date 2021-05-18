@@ -124,6 +124,13 @@ function getStepContent(step) {
             if (hasForm) {
                 parseValidator(page + ' form');
             }
+            if (step == 1) {
+                if ($('.date-picker').val() == null || $('.date-picker').val() == '') {
+                    initializeDatePicker(false);
+                } else {
+                    initializeDatePicker(true);
+                }
+            }
             if (step == 7) {
                 if ($('input.DrivingLicense').not('input.DrivingLicense[value="خیر"]').is(':checked')) {
                     $('input.DrivingLicense[value="خیر"]').attr('disabled', true);

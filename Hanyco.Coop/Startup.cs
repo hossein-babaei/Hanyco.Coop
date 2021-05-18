@@ -46,6 +46,7 @@ namespace Hanyco.Coop
                 options.Password.RequireLowercase = true;
                 options.Password.RequireNonAlphanumeric = false;
                 options.User.RequireUniqueEmail = false;
+                options.ClaimsIdentity.UserNameClaimType = System.Security.Claims.ClaimTypes.MobilePhone;
                 options.User.AllowedUserNameCharacters = "0123456789";
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = System.TimeSpan.FromMinutes(5);

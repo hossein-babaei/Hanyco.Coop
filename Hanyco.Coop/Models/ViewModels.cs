@@ -519,22 +519,10 @@ namespace Hanyco.Coop.Models
 
     public class RegisterVM
     {
-        [Display(Name = "نام")]
-        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        public string Firstname { get; set; }
-
-        [Display(Name = "نام خانوادگی")]
-        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        public string Lastname { get; set; }
-
         [Display(Name = "شماره تلفن همراه")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
         public string PhoneNumber { get; set; }
-
-        [Display(Name = "جنسیت")]
-        [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
-        public bool Gender { get; set; }
 
         [Display(Name = "کلمه عبور")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]

@@ -77,8 +77,6 @@ namespace Hanyco.Coop.Controllers
 
             if (data == null)
             {
-                model.Firstname = user.Firstname;
-                model.Lastname = user.Lastname;
                 model.Gender = "آقا";
                 model.MaritalStatus = "مجرد";
                 model.MilitaryServiceStatus = "خدمت کرده است";
@@ -92,10 +90,10 @@ namespace Hanyco.Coop.Controllers
                 model.Birthday = new PersianDateTime(data.Birth).ToShortDateString();
                 model.BirthLocation = data.BirthLocationId;
                 model.FatherName = data.Fathername;
-                model.Firstname = string.IsNullOrWhiteSpace(data.Firstname) ? user.Firstname : data.Firstname;
+                model.Firstname = user.Firstname;
                 model.Gender = data.Gender;
                 model.IdentitySerialNumber = data.IdentitySerialNumber;
-                model.Lastname = string.IsNullOrWhiteSpace(data.Lastname) ? user.Lastname : data.Lastname;
+                model.Lastname = user.Lastname;
                 model.MaritalStatus = data.MaritalStatus;
                 model.MilitaryServiceStatus = data.MilitaryServiceStatus;
                 model.NationalCode = data.NationalCode;
@@ -213,10 +211,8 @@ namespace Hanyco.Coop.Controllers
                 i.Birth = new PersianDateTime(year, month, day).ToDateTime();
                 i.BirthLocationId = s.BirthLocation.Value;
                 i.Fathername = s.FatherName;
-                i.Firstname = s.Firstname;
                 i.Gender = s.Gender;
                 i.IdentitySerialNumber = s.IdentitySerialNumber;
-                i.Lastname = s.Lastname;
                 i.MaritalStatus = s.MaritalStatus;
                 i.MilitaryServiceStatus = s.MilitaryServiceStatus;
                 i.NationalCode = s.NationalCode;
@@ -237,12 +233,14 @@ namespace Hanyco.Coop.Controllers
                 //    Helpers.ImageFileHelper.Delete(_webHostEnvironment.WebRootPath, i.PersonnelImage);
                 //    i.PersonnelImage = Helpers.ImageFileHelper.Save(_webHostEnvironment.WebRootPath, HttpContext.Request.Form.Files);
                 //}
+
                 if (user.PersonnelImage != null && user.PersonnelImage.Remove(user.PersonnelImage.Length - 4, 4) != i.NationalCode)
                 {
                     Helpers.ImageFileHelper.RenameFile(_webHostEnvironment.WebRootPath, user.PersonnelImage, i.NationalCode + user.PersonnelImage.Substring(user.PersonnelImage.Length - 4, 4));
                     user.PersonnelImage = i.NationalCode + user.PersonnelImage.Substring(user.PersonnelImage.Length - 4, 4);
                     userInfoHasBeenChanged = true;
                 }
+
                 db.Update(i);
             }
             else
@@ -253,10 +251,8 @@ namespace Hanyco.Coop.Controllers
                     Birth = new PersianDateTime(Convert.ToInt32(birth[0]), Convert.ToInt32(birth[1]), Convert.ToInt32(birth[2])).ToDateTime(),
                     BirthLocationId = s.BirthLocation.Value,
                     Fathername = s.FatherName,
-                    Firstname = s.Firstname,
                     Gender = s.Gender,
                     IdentitySerialNumber = s.IdentitySerialNumber,
-                    Lastname = s.Lastname,
                     MaritalStatus = s.MaritalStatus,
                     MilitaryServiceStatus = s.MilitaryServiceStatus,
                     NationalCode = s.NationalCode,
@@ -290,6 +286,18 @@ namespace Hanyco.Coop.Controllers
             if (s.Email != user.Email)
             {
                 user.Email = s.Email;
+                userInfoHasBeenChanged = true;
+            }
+
+            if (user.Firstname != s.Firstname)
+            {
+                user.Firstname = s.Firstname;
+                userInfoHasBeenChanged = true;
+            }
+
+            if (user.Lastname != s.Lastname)
+            {
+                user.Lastname = s.Lastname;
                 userInfoHasBeenChanged = true;
             }
 
@@ -454,9 +462,12 @@ namespace Hanyco.Coop.Controllers
                 try
                 {
                     await db.SaveChangesAsync();
+
                     //sending email as notification to admin
+
+                    var name = await _userManager.Users.Where(a => a.Id.Equals(form.UserId)).Select(a => new { a.Firstname, a.Lastname }).FirstOrDefaultAsync();
                     await _emailSender.SendEmailAsync(ConfigurationManager.AppSetting["Smtp:AdminNotificationEmail"], "درخواست جدید در همکاری با ما",
-                                $"<div dir='rtl'><p>درخواست همکاری توسط {form.Firstname} {form.Lastname}, ثبت شد.</p><p>لطفا اقدامات لازم را انجام دهید.</p></div>");
+                                $"<div dir='rtl'><p>درخواست همکاری توسط {name.Firstname} {name.Lastname}, ثبت شد.</p><p>لطفا اقدامات لازم را انجام دهید.</p></div>");
                 }
                 catch (Exception)
                 {
@@ -490,13 +501,13 @@ namespace Hanyco.Coop.Controllers
                     EducationInfos = a.EducationInfos,
                     FamilyInformation = a.FamilyInformations,
                     FatherName = a.Fathername,
-                    Firstname = a.Firstname,
+                    Firstname = a.ApplicationUser.Firstname,
                     Gender = a.Gender,
                     HistoryOfMembershipInScientificCenters = a.HistoryOfMembershipInScientificCenters,
                     IdentitySerialNumber = a.IdentitySerialNumber,
                     KnowledgeOfTheOrganization = a.KnowledgeOfTheOrganization,
                     LanguageSkills = a.LanguageSkills,
-                    Lastname = a.Lastname,
+                    Lastname = a.ApplicationUser.Lastname,
                     MaritalStatus = a.MaritalStatus,
                     MilitaryServiceStatus = a.MilitaryServiceStatus,
                     MissionPreparation = a.MissionPreparation,
@@ -592,7 +603,7 @@ namespace Hanyco.Coop.Controllers
             applicantInfo.LastEdit = DateTime.Now;
             db.Update(applicantInfo);
 
-            input.Education = input.Education.Replace("-", "");
+            input.Education = input.Education.Replace("0", "");
 
             input.Birth = new PersianDateTime(year, month, day).ToDateTime();
 
@@ -657,7 +668,7 @@ namespace Hanyco.Coop.Controllers
             input.Birth = new PersianDateTime(year, month, day).ToDateTime();
 
             var item = await db.FamilyInformation.FindAsync(input.Id);
-            item.Education = input.Education.Replace("-", ""); ;
+            item.Education = input.Education.Replace("0", ""); ;
             item.Firstname = input.Firstname;
             item.Job = input.Job;
             item.Lastname = input.Lastname;

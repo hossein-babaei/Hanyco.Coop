@@ -29,8 +29,8 @@
                         <td>@item.Relationship</td>
                         <td>@item.Firstname</td>
                         <td>@item.Lastname</td>
-                        <td>@item.Education</td>
-                        <td>@item.Job</td>
+                        <td>@(string.IsNullOrEmpty(item.Education) ? "---" : item.Education)</td>
+                        <td>@(string.IsNullOrEmpty(item.Job) ? "---" : item.Job)</td>
                         <td>@(new PersianDateTime(item.Birth).ToShortDateString())</td>
                         <td><a class="uk-button uk-button-primary uk-button-small" onclick="getEditForm(@item.Id, '@Url.Action("EditFamilyInformation")')" data-uk-icon="pencil"></a></td>
                         <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id, '@Url.Action("DeleteFamilyInformation")')" data-uk-icon="trash"></a></td>

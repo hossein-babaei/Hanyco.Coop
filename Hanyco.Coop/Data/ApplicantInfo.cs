@@ -16,14 +16,6 @@ namespace Hanyco.Coop.Data
 
         [Required]
         [StringLength(64)]
-        public string Firstname { get; set; }
-
-        [Required]
-        [StringLength(64)]
-        public string Lastname { get; set; }
-
-        [Required]
-        [StringLength(64)]
         public string Fathername { get; set; }
 
         [StringLength(5)]

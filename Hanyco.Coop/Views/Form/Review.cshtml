@@ -166,8 +166,8 @@
                         <td>@item.Relationship</td>
                         <td>@item.Firstname</td>
                         <td>@item.Lastname</td>
-                        <td>@item.Education</td>
-                        <td>@item.Job</td>
+                        <td>@(string.IsNullOrEmpty(item.Education) ? "---" : item.Education)</td>
+                        <td>@(string.IsNullOrEmpty(item.Job) ? "---" : item.Job)</td>
                         <td>@(new PersianDateTime(item.Birth).ToShortDateString())</td>
                     </tr>
                     i++;

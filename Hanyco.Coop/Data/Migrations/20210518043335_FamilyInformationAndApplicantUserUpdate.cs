@@ -2,7 +2,7 @@
 
 namespace Hanyco.Coop.Data.Migrations
 {
-    public partial class RemoveGenderFromFamilyInformation : Migration
+    public partial class FamilyInformationAndApplicantUserUpdate : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -10,6 +10,16 @@ namespace Hanyco.Coop.Data.Migrations
                 name: "Gender",
                 schema: "dbo",
                 table: "FamilyInformation");
+
+            migrationBuilder.DropColumn(
+                name: "Firstname",
+                schema: "dbo",
+                table: "ApplicantInfo");
+
+            migrationBuilder.DropColumn(
+                name: "Lastname",
+                schema: "dbo",
+                table: "ApplicantInfo");
 
             migrationBuilder.AlterColumn<string>(
                 name: "Job",
@@ -68,6 +78,24 @@ namespace Hanyco.Coop.Data.Migrations
                 table: "FamilyInformation",
                 type: "nvarchar(5)",
                 maxLength: 5,
+                nullable: false,
+                defaultValue: "");
+
+            migrationBuilder.AddColumn<string>(
+                name: "Firstname",
+                schema: "dbo",
+                table: "ApplicantInfo",
+                type: "nvarchar(64)",
+                maxLength: 64,
+                nullable: false,
+                defaultValue: "");
+
+            migrationBuilder.AddColumn<string>(
+                name: "Lastname",
+                schema: "dbo",
+                table: "ApplicantInfo",
+                type: "nvarchar(64)",
+                maxLength: 64,
                 nullable: false,
                 defaultValue: "");
         }

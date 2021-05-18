@@ -73,8 +73,6 @@ namespace Hanyco.Coop.Controllers
                 model.Gender = "آقا";
                 model.MaritalStatus = "مجرد";
                 model.MilitaryServiceStatus = "خدمت کرده است";
-                model.BirthStateId = states.First().Id;
-                model.StateId = states.First().Id;
             }
             else
             {
@@ -94,8 +92,6 @@ namespace Hanyco.Coop.Controllers
                     model.Gender = "آقا";
                     model.MaritalStatus = "مجرد";
                     model.MilitaryServiceStatus = "خدمت کرده است";
-                    model.BirthStateId = states.First().Id;
-                    model.StateId = states.First().Id;
                     model.PersonnelImage = user.PersonnelImage;
                     model.Email = user.Email;
                 }
@@ -105,10 +101,10 @@ namespace Hanyco.Coop.Controllers
                     model.Birthday = new PersianDateTime(applicantInfo.Birth).ToShortDateString();
                     model.BirthLocation = applicantInfo.BirthLocationId;
                     model.FatherName = applicantInfo.Fathername;
-                    model.Firstname = applicantInfo.Firstname;
+                    model.Firstname = user.Firstname;
                     model.Gender = applicantInfo.Gender;
                     model.IdentitySerialNumber = applicantInfo.IdentitySerialNumber;
-                    model.Lastname = applicantInfo.Lastname;
+                    model.Lastname = user.Lastname;
                     model.MaritalStatus = applicantInfo.MaritalStatus;
                     model.MilitaryServiceStatus = applicantInfo.MilitaryServiceStatus;
                     model.NationalCode = applicantInfo.NationalCode;
@@ -242,13 +238,11 @@ namespace Hanyco.Coop.Controllers
             {
                 var i = await db.ApplicantInfo.SingleAsync(a => a.UserId.Equals(c.UserId));
                 i.Address = c.Address;
-                i.Birth = new PersianDateTime(Convert.ToInt32(birth[0]), Convert.ToInt32(birth[1]), Convert.ToInt32(birth[2])).ToDateTime();
+                i.Birth = new PersianDateTime(year, month, day).ToDateTime();
                 i.BirthLocationId = c.BirthLocation.Value;
                 i.Fathername = c.FatherName;
-                i.Firstname = c.Firstname;
                 i.Gender = c.Gender;
                 i.IdentitySerialNumber = c.IdentitySerialNumber;
-                i.Lastname = c.Lastname;
                 i.MaritalStatus = c.MaritalStatus;
                 i.MilitaryServiceStatus = c.MilitaryServiceStatus;
                 i.NationalCode = c.NationalCode;
@@ -281,13 +275,11 @@ namespace Hanyco.Coop.Controllers
                 ApplicantInfo applicantInfo = new()
                 {
                     Address = c.Address,
-                    Birth = new PersianDateTime(Convert.ToInt32(birth[0]), Convert.ToInt32(birth[1]), Convert.ToInt32(birth[2])).ToDateTime(),
+                    Birth = new PersianDateTime(year, month, day).ToDateTime(),
                     BirthLocationId = c.BirthLocation.Value,
                     Fathername = c.FatherName,
-                    Firstname = c.Firstname,
                     Gender = c.Gender,
                     IdentitySerialNumber = c.IdentitySerialNumber,
-                    Lastname = c.Lastname,
                     MaritalStatus = c.MaritalStatus,
                     MilitaryServiceStatus = c.MilitaryServiceStatus,
                     NationalCode = c.NationalCode,
@@ -318,6 +310,18 @@ namespace Hanyco.Coop.Controllers
             if (c.Email != userInfo.Email)
             {
                 userInfo.Email = c.Email;
+                userInfoHasBeenChanged = true;
+            }
+
+            if (userInfo.Firstname != c.Firstname)
+            {
+                userInfo.Firstname = c.Firstname;
+                userInfoHasBeenChanged = true;
+            }
+
+            if (userInfo.Lastname != c.Lastname)
+            {
+                userInfo.Lastname = c.Lastname;
                 userInfoHasBeenChanged = true;
             }
 
@@ -510,13 +514,13 @@ namespace Hanyco.Coop.Controllers
                     EducationInfos = a.EducationInfos,
                     FamilyInformation = a.FamilyInformations,
                     FatherName = a.Fathername,
-                    Firstname = a.Firstname,
+                    Firstname = a.ApplicationUser.Firstname,
                     Gender = a.Gender,
                     HistoryOfMembershipInScientificCenters = a.HistoryOfMembershipInScientificCenters,
                     IdentitySerialNumber = a.IdentitySerialNumber,
                     KnowledgeOfTheOrganization = a.KnowledgeOfTheOrganization,
                     LanguageSkills = a.LanguageSkills,
-                    Lastname = a.Lastname,
+                    Lastname = a.ApplicationUser.Lastname,
                     MaritalStatus = a.MaritalStatus,
                     MilitaryServiceStatus = a.MilitaryServiceStatus,
                     MissionPreparation = a.MissionPreparation,
@@ -625,7 +629,7 @@ namespace Hanyco.Coop.Controllers
             applicantInfo.LastEdit = DateTime.Now;
             db.Update(applicantInfo);
 
-            input.Education = input.Education.Replace("-", "");
+            input.Education = input.Education.Replace("0", "");
 
             db.Add(input);
             try
@@ -703,7 +707,7 @@ namespace Hanyco.Coop.Controllers
             input.Birth = new PersianDateTime(year, month, day).ToDateTime();
 
             var item = await db.FamilyInformation.FindAsync(input.Id);
-            item.Education = input.Education.Replace("-", "");
+            item.Education = input.Education.Replace("0", "");
             item.Firstname = input.Firstname;
             item.Job = input.Job;
             item.Lastname = input.Lastname;
