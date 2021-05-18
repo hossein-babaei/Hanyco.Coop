@@ -292,13 +292,13 @@ function submitCreate(action) {
             },
             success: function (r) {
                 $(page).html(r);
+                UIkit.modal(modal).hide();
             },
             error: function (e) {
-                uiAlert(e.responseText, 'danger')
+                uiAlert(e.responseText, 'danger');
             },
             complete: function () {
                 preloader();
-                UIkit.modal(modal).hide();
             }
         });
     }
@@ -349,13 +349,13 @@ function submitEdit(action) {
             },
             success: function (r) {
                 $(page).html(r);
+                UIkit.modal(modal).hide();
             },
             error: function (e) {
                 uiAlert(e.responseText, 'danger')
             },
             complete: function () {
                 preloader();
-                UIkit.modal(modal).hide();
             }
         });
     }
