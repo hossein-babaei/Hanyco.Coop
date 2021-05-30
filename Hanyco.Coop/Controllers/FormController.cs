@@ -305,6 +305,8 @@ namespace Hanyco.Coop.Controllers
             {
                 await db.SaveChangesAsync();
 
+                HttpContext.Session.SetString("Name", $"{s.Firstname} {s.Lastname}");
+
                 if (userInfoHasBeenChanged)
                     await _userManager.UpdateAsync(user);
 
