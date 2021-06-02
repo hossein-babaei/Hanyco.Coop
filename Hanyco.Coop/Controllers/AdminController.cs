@@ -94,6 +94,7 @@ namespace Hanyco.Coop.Controllers
                     model.MilitaryServiceStatus = "خدمت کرده است";
                     model.PersonnelImage = user.PersonnelImage;
                     model.Email = user.Email;
+                    model.Username = user.UserName;
                 }
                 else
                 {
@@ -190,16 +191,16 @@ namespace Hanyco.Coop.Controllers
                 userInfo = await _userManager.FindByIdAsync(c.UserId);
             }
 
-            c.NationalCode = c.NationalCode.PersianToEnglish();
+            c.NationalCode = c.NationalCode.PersianToEnglish().Replace(" ", "").Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
             if (await db.ApplicantInfo.AnyAsync(a => a.NationalCode.Equals(c.NationalCode) && !a.UserId.Equals(c.UserId)))
             {
                 TempData["msg"] = "کد ملی وارد شده توسط شما، قبلا در سیستم ثبت شده است. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            c.Username = c.Username.PersianToEnglish();
-            c.TelNumber = c.TelNumber.PersianToEnglish();
-            c.IdentitySerialNumber = c.IdentitySerialNumber.PersianToEnglish();
+            c.Username = c.Username.PersianToEnglish().Replace(" ", "").Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
+            c.TelNumber = c.TelNumber.PersianToEnglish().Replace(" ", "").Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
+            c.IdentitySerialNumber = c.IdentitySerialNumber.PersianToEnglish().Replace(" ", "").Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
 
             //birthday validation
             if (c.Birthday.Length != 10)

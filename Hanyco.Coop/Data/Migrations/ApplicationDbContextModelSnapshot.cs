@@ -208,8 +208,8 @@ namespace Hanyco.Coop.Data.Migrations
 
                     b.Property<string>("TelNumber")
                         .IsRequired()
-                        .HasMaxLength(11)
-                        .HasColumnType("nvarchar(11)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("UserId")
                         .IsRequired()

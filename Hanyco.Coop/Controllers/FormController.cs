@@ -169,13 +169,13 @@ namespace Hanyco.Coop.Controllers
 
             string userId = _userManager.GetUserId(User);
 
-            s.NationalCode = s.NationalCode.PersianToEnglish();
+            s.NationalCode = s.NationalCode.PersianToEnglish().Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
             if (await db.ApplicantInfo.AnyAsync(a => a.NationalCode.Equals(s.NationalCode) && !a.UserId.Equals(userId)))
                 return BadRequest("کد ملی وارد شده توسط شما، قبلا در سیستم ثبت شده است.");
 
-            s.Phonenumber = s.Phonenumber.PersianToEnglish();
-            s.TelNumber = s.TelNumber.PersianToEnglish();
-            s.IdentitySerialNumber = s.IdentitySerialNumber.PersianToEnglish();
+            s.Phonenumber = s.Phonenumber.PersianToEnglish().Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
+            s.TelNumber = s.TelNumber.PersianToEnglish().Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
+            s.IdentitySerialNumber = s.IdentitySerialNumber.PersianToEnglish().Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
 
             //birthday validation
             if (s.Birthday.Length != 10) 

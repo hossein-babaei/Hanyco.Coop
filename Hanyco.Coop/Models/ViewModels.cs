@@ -66,16 +66,19 @@ namespace Hanyco.Coop.Models
         [Display(Name = "نام")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        [RegularExpression(@"[^a-zA-Z0-9@#$%^&*():;<>,'!~`]+", ErrorMessage = "کاراکتر غیر مجاز وارد کرده اید.")]
         public string Firstname { get; set; }
 
         [Display(Name = "نام خانوادگی")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        [RegularExpression(@"[^a-zA-Z0-9@#$%^&*():;<>,'!~`]+", ErrorMessage = "کاراکتر غیر مجاز وارد کرده اید.")]
         public string Lastname { get; set; }
 
         [Display(Name = "نام پدر")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        [RegularExpression(@"[^a-zA-Z0-9@#$%^&*():;<>,'!~`]+", ErrorMessage = "کاراکتر غیر مجاز وارد کرده اید.")]
         public string FatherName { get; set; }
 
         [Display(Name = "تاریخ تولد")]
@@ -278,11 +281,13 @@ namespace Hanyco.Coop.Models
         [Display(Name = "نام")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        [RegularExpression(@"[^a-zA-Z0-9@#$%^&*():;<>,'!~`]+", ErrorMessage = "کاراکتر غیر مجاز وارد کرده اید.")]
         public string Firstname { get; set; }
 
         [Display(Name = "نام خانوادگی")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        [RegularExpression(@"[^a-zA-Z0-9@#$%^&*():;<>,'!~`]+", ErrorMessage = "کاراکتر غیر مجاز وارد کرده اید.")]
         public string Lastname { get; set; }
 
         [Display(Name = "ایمیل شخصی")]
@@ -292,6 +297,7 @@ namespace Hanyco.Coop.Models
         [Display(Name = "نام پدر")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} باید متنی بین {2} الی {1} کاراکتر باشد.")]
+        [RegularExpression(@"[^a-zA-Z0-9@#$%^&*():;<>,'!~`]+", ErrorMessage = "کاراکتر غیر مجاز وارد کرده اید.")]
         public string FatherName { get; set; }
 
         [Display(Name = "تاریخ تولد")]
@@ -451,6 +457,7 @@ namespace Hanyco.Coop.Models
         [Display(Name = "نام و نام خانوادگی")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(128, ErrorMessage = "حداکثر تعداد حروف مجاز برای {0}, {1} حرف می باشد.")]
+        [RegularExpression(@"[^a-zA-Z0-9@#$%^&*():;<>,'!~`]+", ErrorMessage = "کاراکتر غیر مجاز وارد کرده اید.")]
         public string FullName { get; set; }
 
         [Display(Name = "نوع آشنایی")]
@@ -480,6 +487,7 @@ namespace Hanyco.Coop.Models
         [Display(Name = "نام و نام خانوادگی")]
         [Required(ErrorMessage = "وارد کردن {0} الزامی است.")]
         [StringLength(128, ErrorMessage = "حداکثر تعداد حروف مجاز برای {0}, {1} حرف می باشد.")]
+        [RegularExpression(@"[^a-zA-Z0-9@#$%^&*():;<>,'!~`]+", ErrorMessage = "کاراکتر غیر مجاز وارد کرده اید.")]
         public string FullName { get; set; }
 
         [Display(Name = "نوع آشنایی")]

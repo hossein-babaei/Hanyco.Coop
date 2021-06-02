@@ -50,7 +50,7 @@ namespace Hanyco.Coop.Data
         public string Phonenumber { get; set; }
 
         [Required]
-        [StringLength(11)]
+        [StringLength(50)]
         public string TelNumber { get; set; }
 
         [Required]
