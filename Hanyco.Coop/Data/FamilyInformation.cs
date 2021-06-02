@@ -12,11 +12,13 @@ namespace Hanyco.Coop.Data
         [Display(Name = "نام")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
+        [RegularExpression(@"[^a-zA-Z0-9@#$%^&*():;<>,'!~`]+", ErrorMessage = "کاراکتر غیر مجاز وارد کرده اید.")]
         public string Firstname { get; set; }
 
         [Display(Name = "فامیلی")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         [StringLength(50, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
+        [RegularExpression(@"[^a-zA-Z0-9@#$%^&*():;<>,'!~`]+", ErrorMessage = "کاراکتر غیر مجاز وارد کرده اید.")]
         public string Lastname { get; set; }
 
         [Display(Name = "نسبت")]
