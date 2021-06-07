@@ -178,8 +178,13 @@ namespace Hanyco.Coop.Controllers
             s.IdentitySerialNumber = s.IdentitySerialNumber.PersianToEnglish().Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
 
             //birthday validation
-            if (s.Birthday.Length != 10) 
-                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+            if (!string.IsNullOrWhiteSpace(s.Birthday))
+            {
+                if (s.Birthday.Length != 10)
+                    return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+            }
+            else
+                return BadRequest("لطفا تاریخ تولد را ارسال نمائید.");
 
             int slashQuantity = 0;
             foreach (var character in s.Birthday)
@@ -576,8 +581,13 @@ namespace Hanyco.Coop.Controllers
                 return BadRequest("اطلاعات فرم ناقص است. لطفا شغل را پر کنید.");
 
             //birthday validation
-            if (dateString.Length != 10)
-                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+            if (!string.IsNullOrWhiteSpace(dateString))
+            {
+                if (dateString.Length != 10)
+                    return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+            }
+            else
+                return BadRequest("لطفا تاریخ تولد را ارسال نمائید.");
 
             int slashQuantity = 0;
             foreach (var character in dateString)
@@ -637,8 +647,13 @@ namespace Hanyco.Coop.Controllers
                 return BadRequest("اطلاعات فرم ناقص است. لطفا شغل را پر کنید.");
 
             //birthday validation
-            if (dateString.Length != 10)
-                return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+            if (!string.IsNullOrWhiteSpace(dateString))
+            {
+                if (dateString.Length != 10)
+                    return BadRequest("تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd");
+            }
+            else
+                return BadRequest("لطفا تاریخ تولد را ارسال نمائید.");
 
             int slashQuantity = 0;
             foreach (var character in dateString)

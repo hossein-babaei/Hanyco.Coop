@@ -203,9 +203,17 @@ namespace Hanyco.Coop.Controllers
             c.IdentitySerialNumber = c.IdentitySerialNumber.PersianToEnglish().Replace(" ", "").Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
 
             //birthday validation
-            if (c.Birthday.Length != 10)
+            if (!string.IsNullOrWhiteSpace(c.Birthday))
             {
-                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                if (c.Birthday.Length != 10)
+                {
+                    TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+            }
+            else
+            {
+                TempData["msg"] = "لطفا تاریخ تولد را ارسال نمائید.";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -590,9 +598,17 @@ namespace Hanyco.Coop.Controllers
             }
 
             //birthday validation
-            if (dateString.Length != 10)
+            if (!string.IsNullOrWhiteSpace(dateString))
             {
-                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                if (dateString.Length != 10)
+                {
+                    TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+            }
+            else
+            {
+                TempData["msg"] = "لطفا تاریخ تولد را ارسال نمائید.";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -667,9 +683,17 @@ namespace Hanyco.Coop.Controllers
             }
 
             //birthday validation
-            if (dateString.Length != 10)
+            if (!string.IsNullOrWhiteSpace(dateString))
             {
-                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                if (dateString.Length != 10)
+                {
+                    TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+            }
+            else
+            {
+                TempData["msg"] = "لطفا تاریخ تولد را ارسال نمائید.";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
