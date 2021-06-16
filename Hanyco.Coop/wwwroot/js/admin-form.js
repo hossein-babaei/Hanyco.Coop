@@ -276,7 +276,25 @@ function getCreateForm(action) {
                     addCommas('#Salary');
                 });
             }
+            if ($("#EducationLevel").length > 0) {
+                $("#EducationLevel").on('change', function () {
+                    var educationLevel = $("#EducationLevel").find(":selected").text();
+                    if (educationLevel == 'سیکل') {
+                        $("#FieldOfStudyId").attr('disabled', 'disabled');
+                        $("#AcademicOrientationId").attr('disabled', 'disabled');
+                        getOrientations($("#FieldOfStudyId").val("76"));
+                    }
+                    else if (educationLevel == 'دیپلم') {
+                        $("#FieldOfStudyId").attr('disabled', 'disabled');
+                        getOrientations($("#FieldOfStudyId").val("77"));
+                    }
+                    else {
+                        $("#FieldOfStudyId").removeAttr('disabled');
+                        $("#AcademicOrientationId").removeAttr('disabled');
+                    }
 
+                })
+            }
             parseValidator(createForm);
             UIkit.modal(modal).show();
         },
@@ -288,6 +306,8 @@ function getCreateForm(action) {
         }
     });
 }
+
+
 
 function submitCreate(action) {
     if ($(createForm).valid() == true) {
@@ -355,6 +375,7 @@ function submitEdit(action) {
     }
 }
 
+
 function remove(id) {
     $('#delete-modal input').val(id);
     UIkit.modal('#delete-modal').show();
@@ -364,6 +385,7 @@ function submitDelete() {
     preloader();
     $('#delete-form').submit();
 }
+
 
 function submitCreateAcquaintance(action) {
     if ($(createForm).valid() == true) {

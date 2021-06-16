@@ -75,8 +75,11 @@
 </div>
 
 @section Modals{
-    <div id="append-modal" uk-modal="bg-close: false"></div>
 
+    <div id="append-modal" uk-modal="bg-close: false"></div>
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/js/Education.js"></script>
+    
     <div id="delete-modal" class="uk-flex-top" uk-modal>
         <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
             <form id="delete-form" asp-action="DeleteEducationInformation" method="post">
@@ -104,4 +107,6 @@
     <environment exclude="Development">
         <script src="~/js/admin-form.min.js" asp-append-version="true"></script>
     </environment>
+
+
 }

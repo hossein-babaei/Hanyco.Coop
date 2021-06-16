@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,43 +23,148 @@ namespace Hanyco.Coop.Controllers
         private readonly ApplicationDbContext db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly IMemoryCache _memoryCache;
 
-        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment webHostEnvironment)
+        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment webHostEnvironment, IMemoryCache memoryCache)
         {
             db = context;
             _userManager = userManager;
             _webHostEnvironment = webHostEnvironment;
+            _memoryCache = memoryCache;
         }
 
-        public async Task<IActionResult> Index(int? p)
+        public async Task<IActionResult> Index(int p = 1, bool resetFilter = false, int status = 0)
         {
-            var pageNum = p ?? 1;
+            ViewData["Status"] = status;
+
+            if (_memoryCache.Get("SearchFilter") == null || resetFilter)
+            {
+                _memoryCache.Set("SearchFilter", new KeyValuePair<string, string>());
+                ViewBag.key = null;
+                ViewBag.searchBy = null;
+            }
+
+
+            var pageNum = p;
 
             var admins = await _userManager.GetUsersInRoleAsync("Admin");
-            return View(await db.ApplicationUser.Where(a => !admins.Select(ad => ad.Id).Contains(a.Id)).Include(a => a.ApplicantInfo).OrderByDescending(a => a.RegisterDate).ToPagedListAsync(p, 25));
+
+
+            if (((KeyValuePair<string, string>)_memoryCache.Get("SearchFilter")).Key != null)
+            {
+                var searchData = (KeyValuePair<string, string>)_memoryCache.Get("SearchFilter");
+                var searchBy = searchData.Key;
+                var key = searchData.Value;
+
+                ViewBag.key = key;
+                ViewBag.searchBy = searchBy;
+
+
+                var data = await SearchingApplication(admins, searchBy, key, p, status);
+
+                return View(data);
+            }
+            else
+            {
+                var data = await SearchingApplication(admins, "", "", p, status); //await db.ApplicationUser.Where(a => !admins.Select(ad => ad.Id).Contains(a.Id)).Include(a => a.ApplicantInfo).OrderByDescending(a => a.RegisterDate).ToPagedListAsync(p, 25);
+                if (Request.IsAjaxRequest())
+                    return PartialView("_SearchUsers", data);
+                else
+                    return View(data);
+            }
         }
 
         [HttpPost]
-        public async Task<IActionResult> SearchUsers(string searchBy, string key, int? p)
+        public async Task<IActionResult> SearchUsers(string searchBy, string key, int? p, int status)
         {
-            var pageNum = p ?? 1;
+            ViewData["Status"] = status;
 
-            var admins = await _userManager.GetUsersInRoleAsync("Admin");
-
-            var data = db.ApplicationUser.Where(a => !admins.Select(ad => ad.Id).Contains(a.Id)).Include(a => a.ApplicantInfo).AsQueryable();
-
-            data = searchBy switch
+            if (key == null && ((KeyValuePair<string, string>)_memoryCache.Get("SearchFilter")).Key != null)
             {
-                "mobile" => data.Where(a => a.PhoneNumber.Equals(key)),
-                "name" => data.Where(a => key.Contains(a.Firstname + " " + a.Lastname)),
-                "nationalId" => data.Where(a => a.ApplicantInfo.NationalCode.Equals(key)),
-                _ => data.Where(a => a.PhoneNumber.Equals(key)),
-            };
+                var searchData = (KeyValuePair<string, string>)_memoryCache.Get("SearchFilter");
+                searchBy = searchData.Key;
+                key = searchData.Value;
+            }
+            else _memoryCache.Set("SearchFilter", new KeyValuePair<string, string>(searchBy, key));
+
+            if (p == null) p = 1;
 
             ViewBag.key = key;
             ViewBag.searchBy = searchBy;
 
-            return PartialView("_SearchUsers", await data.OrderByDescending(a => a.RegisterDate).ToPagedListAsync(p, 25));
+            var admins = await _userManager.GetUsersInRoleAsync("Admin");
+
+            var data = await SearchingApplication(admins, searchBy, key, p, status);
+
+            return PartialView("_SearchUsers", data);
+        }
+        private async Task<IPagedList<ApplicationUser>> SearchingApplication(IList<ApplicationUser> admins, string searchBy, string key, int? p, int status)
+        {
+            var data = db.ApplicationUser.Where(a => !admins.Select(ad => ad.Id).Contains(a.Id)).Include(a => a.ApplicantInfo).ThenInclude(a => a.Skills).Include(a => a.ApplicantInfo)
+               .ThenInclude(a => a.EducationInfos).ThenInclude(a => a.AcademicOrientation)
+               .Include(a => a.ApplicantInfo).ThenInclude(a => a.WorkExperiences).AsQueryable();
+
+            data = searchBy switch
+            {
+                "Mobile" => data.Where(a => a.PhoneNumber.Contains(key)),
+                "Name" => data.Where(a => a.Firstname.Contains(key) || a.Lastname.Contains(key)),
+                "NationalId" => data.Where(a => a.ApplicantInfo.NationalCode.Contains(key)),
+                "Skill" => data.Where(d => d.ApplicantInfo.Skills.Any(o => o.SkillName.Contains(key))),
+                "FieldOfStudyId" => data.Where(d => d.ApplicantInfo.EducationInfos.Any(o => o.FieldOfStudy.Name.Contains(key))),
+                "AcademicOrientationId" => data.Where(d => d.ApplicantInfo.EducationInfos.Any(o => o.AcademicOrientation.Name.Contains(key))),
+                "WorkExperiance" => data.Where(a => a.ApplicantInfo.WorkExperiences.Any(o => o.OrganizationalPosition.Contains(key) || o.CompanyName.Contains(key))),
+                _ => data.Where(a => true)
+            };
+
+            data = data.Where(a => status == -2 || a.ApplicantInfo.ApplicantStatus == status);
+
+            return await data.OrderByDescending(a => a.RegisterDate).ToPagedListAsync(p, 10);
+        }
+
+        [Route("{controller}/{action}/{userId?}")]
+        public async Task<IActionResult> DeleteApplicant(string userId)
+        {
+            var u = await _userManager.FindByIdAsync(userId);
+
+            if (u == null)
+                return NotFound();
+
+            db.ApplicationUser.Remove(u);
+            _ = await db.SaveChangesAsync();
+
+            TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
+            return RedirectToAction(nameof(Index));
+        }
+        [Route("{controller}/{action}/{userId?}")]
+        public async Task<IActionResult> ArchiveApplicant(string userId)
+        {
+            var u = await db.ApplicantInfo.FirstOrDefaultAsync(o => o.UserId == userId);
+
+            if (u == null)
+                return NotFound();
+
+            u.ApplicantStatus = -1;
+
+            _ = await db.SaveChangesAsync();
+
+            TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [Route("{controller}/{action}/{userId?}")]
+        public async Task<IActionResult> UnArchiveApplicant(string userId)
+        {
+            var u = await db.ApplicantInfo.FirstOrDefaultAsync(o => o.UserId == userId);
+
+            if (u == null)
+                return NotFound();
+            if (u.ApplicantStatus == -1)
+                u.ApplicantStatus = 0;
+
+            _ = await db.SaveChangesAsync();
+
+            TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
+            return RedirectToAction(nameof(Index));
         }
 
         [Route("{controller}/{action}/{userId?}")]
@@ -191,6 +297,8 @@ namespace Hanyco.Coop.Controllers
                 userInfo = await _userManager.FindByIdAsync(c.UserId);
             }
 
+
+
             c.NationalCode = c.NationalCode.PersianToEnglish().Replace(" ", "").Replace(((char)10).ToString(), "").Replace(((char)13).ToString(), "");
             if (await db.ApplicantInfo.AnyAsync(a => a.NationalCode.Equals(c.NationalCode) && !a.UserId.Equals(c.UserId)))
             {
@@ -315,6 +423,8 @@ namespace Hanyco.Coop.Controllers
 
                 db.Add(applicantInfo);
             }
+
+            userInfo.PhoneNumberConfirmed = true;
 
             if (c.Email != userInfo.Email)
             {
@@ -818,6 +928,12 @@ namespace Hanyco.Coop.Controllers
             if (applicantInfo == null)
                 return NotFound();
 
+            if (dateString == null)
+            {
+                TempData["msg"] = "تاریخ اخذ مدرک تحصیلی را وارد نمایید |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
             var date = dateString.PersianToEnglish().Split('/');
             input.Date = new PersianDateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2])).ToDateTime();
 
@@ -837,10 +953,11 @@ namespace Hanyco.Coop.Controllers
                 TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                throw;
+                TempData["msg"] = $"{ex.Message}. |danger";
             }
+            return Redirect(Request.Headers["Referer"].ToString());
         }
 
         [HttpGet]

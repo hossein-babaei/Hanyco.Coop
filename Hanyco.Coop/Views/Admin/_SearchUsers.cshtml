@@ -9,6 +9,7 @@
     {
         i = (Model.PageSize * p) - (Model.PageSize - 1);
     }
+    var status = (int)ViewData["Status"];
 }
 
 @if (Model.Any())
@@ -17,34 +18,94 @@
         <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th>ردیف</th>
+                    <th>کد درخواست</th>
                     <th>نام و نام خانوادگی</th>
                     <th>تاریخ درج</th>
                     <th>آخرین ویرایش فرم</th>
                     <th>شماره تلفن همراه</th>
+                    <th>تحصیلات</th>
+                    <th>مهارت</th>
+                    <th>تجربه</th>
                     <th>وضعیت تایید</th>
                     <th>وضعیت تکمیل فرم</th>
                     <th width="50">مشاهده</th>
                     <th width="50">ویرایش</th>
+                    @{
+                        bool canBeArchive(int c) => c is -2 or 0;
+
+                        if (canBeArchive((int)ViewData["Status"]))
+                        {
+                            <th width="50">حذف  بایگانی</th>
+                        }
+                        else if (((int)ViewData["Status"]) == -1)
+                        {
+                            <th width="50">خروج از بایگانی</th>
+                        }
+                    }
                 </tr>
             </thead>
             <tbody>
                 @foreach (var item in Model)
                 {
+                    bool hasApplication = item.ApplicantInfo != null;
+
                     var pd = new PersianDateTime(item.RegisterDate);
-                    var ped = new PersianDateTime(item.ApplicantInfo.LastEdit);
-                    <tr class="uk-text-center">
+                    var ped = pd;
+                    if (hasApplication)
+                        ped = new PersianDateTime(item.ApplicantInfo.LastEdit);
+
+
+                    <tr class="uk-text-center sm">
                         <td>
                             @i
                         </td>
-                        <td>@item.Firstname @item.Lastname</td>
-                        <td class="sm" dir="ltr">
+                        <td>
+                            @(hasApplication ? item.ApplicantInfo.Id : "---")
+                        </td>
+                        <td>@(item.Firstname != null ? $"{item.Firstname}  {item.Lastname}" : "---")</td>
+
+                        <td dir="ltr">
                             @pd.ToShortDateString() - @pd.ToLongTimeString()
                         </td>
-                        <td class="sm" dir="ltr">
+                        <td dir="ltr">
                             @ped.ToShortDateString() - @ped.ToLongTimeString()
                         </td>
                         <td>@item.PhoneNumber</td>
+
+                        <td class="uk-text-right">
+                            @if (hasApplication)
+                            {
+                                var c = 1;
+                                foreach (var e in item.ApplicantInfo.EducationInfos)
+                                {
+                                    <span>@($"{c}) {(e.FieldOfStudy != null ? e.FieldOfStudy.Name : "")} {(e.AcademicOrientation != null ? e.AcademicOrientation.Name : "")}  {new PersianDateTime(e.Date).ToShortDateString()}{Environment.NewLine}") <br></span>
+                                    c++;
+                                }
+                            }
+                        </td>
+                        <td class="uk-text-right">
+                            @if (hasApplication)
+                            {
+                                var c = 1;
+                                foreach (var e in item.ApplicantInfo.Skills)
+                                {
+                                    <span>@($"{c}) {e.SkillName}-{e.SkillLevel}") <br></span>
+                                    c++;
+                                }
+                            }
+                        </td>
+                        <td class="uk-text-right">
+                            @if (hasApplication)
+                            {
+                                var c = 1;
+                                foreach (var e in item.ApplicantInfo.WorkExperiences)
+                                {
+                                    <span> @($"{c}) {e.CompanyName}-{e.OrganizationalPosition}") <br></span>
+                                    c++;
+                                }
+                            }
+                        </td>
                         <td>
                             @if (item.PhoneNumberConfirmed)
                             {
@@ -56,7 +117,7 @@
                             }
                         </td>
                         <td>
-                            @if (item.ApplicantInfo.IsCompleted)
+                            @if (hasApplication && (item.ApplicantInfo.IsCompleted))
                             {
                                 <span class="uk-text-success" data-uk-icon="check"></span>
                             }
@@ -67,6 +128,24 @@
                         </td>
                         <td><a asp-action="Review" asp-controller="Admin" asp-route-userId="@item.Id" class="uk-button uk-button-primary uk-button-small uk-border-rounded"><i data-uk-icon="info"></i></a></td>
                         <td><a asp-action="FirstStep" asp-controller="Admin" asp-route-userId="@item.Id" class="uk-button uk-button-primary uk-button-small uk-border-rounded"><i data-uk-icon="pencil"></i></a></td>
+                        @if (!hasApplication)
+                        {
+                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove('@item.Id')" data-uk-icon="trash"></a></td>
+                        }
+                        else
+                        {
+
+
+                            if (canBeArchive((int)ViewData["Status"]))
+                            {
+                                <td><a onclick="archive('@item.Id')" class="uk-button uk-button-primary uk-button-small uk-border-rounded"><i data-uk-icon="album" disabled></i></a></td>
+                            }
+                            else if (((int)ViewData["Status"]) == -1)
+                            {
+                                <td><a onclick="unArchive('@item.Id')" class="uk-button uk-button-primary uk-button-small uk-border-rounded"><i data-uk-icon="album" disabled></i></a></td>
+                            }
+
+                        }
                     </tr>
                     i++;
                 }
@@ -76,9 +155,10 @@
     @if (Model.PageCount > 1)
     {
         <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
-            @Html.PagedListPager(Model, page => Url.Action("SearchUsers", new { p = page, searchBy = ViewBag.searchBy, key = ViewBag.key }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "#preloader", OnSuccess = "goUp" }))
+            @Html.PagedListPager(Model, page => Url.Action("SearchUsers", new { p = page, status = (int)ViewData["Status"], searchBy = ViewBag.searchBy, key = ViewBag.key }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "#preloader", OnSuccess = "goUp" }))
         </div>
     }
+
 }
 else
 {
@@ -88,11 +168,15 @@ else
             <div>
                 <h2>نتیجه ای یافت نشد.</h2>
             </div>
-            <div>
-                <div class="uk-text-center">
-                    <a asp-action="Index" asp-controller="Admin" class="uk-button uk-button-text">ریست کردن نتایج</a>
-                </div>
-            </div>
+
+        </div>
+    </div>
+}
+@if (ViewBag.key != null)
+{
+    <div>
+        <div class="uk-text-center uk-margin-small-top resetSearch">
+            <a onclick="resetSearch()" class="uk-button uk-button-text">ریست کردن نتایج</a>
         </div>
     </div>
 }

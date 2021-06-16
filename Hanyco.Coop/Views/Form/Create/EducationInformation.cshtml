@@ -3,6 +3,7 @@
     var fields = (List<FieldOfStudy>)ViewData["FieldOfStudies"];
     //var orientations = (List<AcademicOrientation>)ViewData["AcademicOrientations"];
 }
+
 <div class="uk-modal-dialog">
     <div class="uk-modal-header uk-light">
         <h2 class="uk-modal-title">افزودن جدید</h2>
@@ -18,7 +19,7 @@
                         <option value="سیکل">سیکل</option>
                         <option value="دیپلم">دیپلم</option>
                         <option value="کاردانی">کاردانی</option>
-                        <option value="کارشناسی">کارشناسی</option>
+                        <option value="کارشناسی" selected>کارشناسی</option>
                         <option value="کارشناسی ارشد">کارشناسی ارشد</option>
                         <option value="دکترا">دکترا</option>
                     </select>
@@ -39,9 +40,9 @@
                     <label asp-for="AcademicOrientationId" class="uk-form-label"></label>
                     <select asp-for="AcademicOrientationId" class="uk-select uk-border-rounded">
                         @*@foreach (var item in orientations)
-                        {
-                            <option value="@item.Id">@item.Name</option>
-                        }*@
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }*@
                     </select>
                     <span asp-validation-for="AcademicOrientationId" class="uk-text-danger"></span>
                 </div>

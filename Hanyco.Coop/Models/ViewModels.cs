@@ -1,7 +1,9 @@
 ﻿using Hanyco.Coop.Data;
 using MD.PersianDateTime.Standard;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using X.PagedList.Mvc.Core;
 
 namespace Hanyco.Coop.Models
 {
@@ -587,4 +589,24 @@ namespace Hanyco.Coop.Models
         [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "شماره همراه وارد شده معتبر نیست.")]
         public string PhoneNumber { get; set; }
     }
+
+    //public class ApplicantVM
+    //{
+    //    public string Id { get; set; }
+    //    public int ApplicantId { get; set; }
+    //    public string Firstname { get; set; }
+    //    public string Lastname { get; set; }
+    //    public DateTime RegisterDate { get; set; }
+    //    public DateTime LastEdit { get; set; }
+    //    public string PhoneNumber { get; set; }
+    //    public string Education { get; set; }
+    //    public string Skill { get; set; }
+    //    public string WorkExprience { get; set; }
+    //    public bool PhoneNumberConfirmed { get; set; }
+    //    public bool HasApplicant { get; set; }
+    //    public bool IsCompleted { get; set; }
+        
+
+    //}
+
 }

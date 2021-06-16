@@ -16,4 +16,12 @@
         Normal,
         High
     }
+
+    public enum ApplicantStatus
+    {
+        All =-2,
+        Archive = -1,
+        IsNotEmployee = 0,
+        IsEmployee = 1
+    }
 }
