@@ -32,9 +32,11 @@ namespace Hanyco.Coop.Data
 
         [Display(Name = "شغل")]
         [StringLength(128, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         public string Job { get; set; }
 
         [Display(Name = "تاریخ تولد")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         public DateTime Birth { get; set; }
 
         //[Display(Name = "جنسیت")]

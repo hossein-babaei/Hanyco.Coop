@@ -49,6 +49,11 @@
         margin-right: 0;
     }
 
+.uk-button-Export {
+    background-color:  #151515 /*#28a745*/;
+    color: white;
+}
+
 @keyframes wave {
     0% {
         top: 0;

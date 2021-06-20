@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
@@ -73,6 +74,102 @@ namespace Hanyco.Coop.Controllers
                     return View(data);
             }
         }
+
+
+
+        public async Task<IActionResult> ExportExcel(int status)
+        {
+            string handle = Guid.NewGuid().ToString();
+            var searchData = new KeyValuePair<string, string>();
+            var searchBy = "";
+            var key = "";
+            if (((KeyValuePair<string, string>)_memoryCache.Get("SearchFilter")).Key != null)
+            {
+                searchData = (KeyValuePair<string, string>)_memoryCache.Get("SearchFilter");
+                searchBy = searchData.Key;
+                key = searchData.Value;
+
+                ViewBag.key = key;
+                ViewBag.searchBy = searchBy;
+            }
+            var data = db.ApplicantInfo.Where(a => status == -2 || a.ApplicantStatus == status)
+            .Include(a => a.ApplicationUser)
+            .Include(a => a.FamilyInformations)
+            .Include(a => a.WorkExperiences)
+            .Include(a => a.LanguageSkills)
+            .Include(a => a.Skills)
+            .Include(a => a.City)
+            .Include(a => a.BirthLocation)
+            .Include(a => a.ApplicantAcquaintances)
+            .Include(a => a.EducationInfos).ThenInclude(a => a.AcademicOrientation).ThenInclude(a => a.FieldOfStudy)
+            .Select(a => new ReviewVM
+            {
+                RequestId = a.Id,
+                Address = a.Address,
+                Birthday = a.Birth.ToShortDateString(),
+                BirthLocation = a.BirthLocation.Name,
+                DetentionHistory = a.DetentionHistory,
+                DrivingLicense = a.DrivingLicense,
+                EducationInfos = a.EducationInfos,
+                FamilyInformation = a.FamilyInformations,
+                FatherName = a.Fathername,
+                Firstname = a.ApplicationUser.Firstname,
+                Gender = a.Gender,
+                HistoryOfMembershipInScientificCenters = a.HistoryOfMembershipInScientificCenters,
+                IdentitySerialNumber = a.IdentitySerialNumber,
+                KnowledgeOfTheOrganization = a.KnowledgeOfTheOrganization,
+                LanguageSkills = a.LanguageSkills,
+                Lastname = a.ApplicationUser.Lastname,
+                MaritalStatus = a.MaritalStatus,
+                MilitaryServiceStatus = a.MilitaryServiceStatus,
+                MissionPreparation = a.MissionPreparation,
+                NationalCode = a.NationalCode,
+                Nationality = a.Nationality,
+                NgoMembershipHistory = a.NgoMembershipHistory,
+                Phonenumber = a.Phonenumber,
+                PossibilityOfGuarantee = a.PossibilityOfGuarantee,
+                PossibilityOfPermanentWork = a.PossibilityOfPermanentWork,
+                Religion = a.Religion,
+                RequestedSalary = a.RequestedSalary,
+                Skills = a.Skills,
+                SpecialDisease = a.SpecialDisease,
+                TelNumber = a.TelNumber,
+                WorkExperiences = a.WorkExperiences,
+                City = a.City.Name,
+                LastEdit = new PersianDateTime(a.LastEdit),
+                IsCompleted = a.IsCompleted,
+                ApplicantAcquaintances = a.ApplicantAcquaintances,
+                District = a.District,
+                ZipCode = a.ZipCode,
+                Number = a.Number,
+                Street = a.Street,
+                Email = a.ApplicationUser.Email,
+                ApplicantStatus = a.ApplicantStatus
+            }).AsQueryable();
+
+            data = searchBy switch
+            {
+                "Mobile" => data.Where(a => a.Phonenumber.Contains(key)),
+                "Name" => data.Where(a => a.Firstname.Contains(key) || a.Lastname.Contains(key)),
+                "NationalId" => data.Where(a => a.NationalCode.Contains(key)),
+                "Skill" => data.Where(d => d.Skills.Any(o => o.SkillName.Contains(key))),
+                "FieldOfStudyId" => data.Where(d => d.EducationInfos.Any(o => o.FieldOfStudy.Name.Contains(key))),
+                "AcademicOrientationId" => data.Where(d => d.EducationInfos.Any(o => o.AcademicOrientation.Name.Contains(key))),
+                "WorkExperiance" => data.Where(a => a.WorkExperiences.Any(o => o.OrganizationalPosition.Contains(key) || o.CompanyName.Contains(key))),
+                _ => data.Where(a => true)
+            };
+
+            var workbook = Helpers.Excel.ExportToExcel(await data.ToListAsync());
+            using MemoryStream memoryStream = new MemoryStream();
+
+            workbook.SaveAs(memoryStream);
+            //memoryStream.Position = 0;
+            //TempData[handle] = memoryStream.ToArray();
+
+            // Note we are returning a filename as well as the handle
+            return File(memoryStream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "TestReportOutput.xlsx");
+        }
+
 
         [HttpPost]
         public async Task<IActionResult> SearchUsers(string searchBy, string key, int? p, int status)
@@ -321,7 +418,7 @@ namespace Hanyco.Coop.Controllers
             }
             else
             {
-                TempData["msg"] = "لطفا تاریخ تولد را ارسال نمائید.";
+                TempData["msg"] = "لطفا تاریخ تولد را ارسال نمائید.|danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -718,7 +815,7 @@ namespace Hanyco.Coop.Controllers
             }
             else
             {
-                TempData["msg"] = "لطفا تاریخ تولد را ارسال نمائید.";
+                TempData["msg"] = "لطفا تاریخ تولد را ارسال نمائید.|danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
@@ -803,7 +900,7 @@ namespace Hanyco.Coop.Controllers
             }
             else
             {
-                TempData["msg"] = "لطفا تاریخ تولد را ارسال نمائید.";
+                TempData["msg"] = "لطفا تاریخ تولد را ارسال نمائید.|danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 

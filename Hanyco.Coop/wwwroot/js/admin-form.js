@@ -286,9 +286,11 @@ function getCreateForm(action) {
                     }
                     else if (educationLevel == 'دیپلم') {
                         $("#FieldOfStudyId").attr('disabled', 'disabled');
+                        $("#AcademicOrientationId").removeAttr('disabled');
                         getOrientations($("#FieldOfStudyId").val("77"));
                     }
                     else {
+                        getOrientations($("#FieldOfStudyId").val("0"));
                         $("#FieldOfStudyId").removeAttr('disabled');
                         $("#AcademicOrientationId").removeAttr('disabled');
                     }

@@ -115,8 +115,8 @@
             $.ajax({
                 type: 'POST',
                 url: '/Admin/Index',
-                data: { 'resetFilter': true },
-                dataType: 'html',
+                data: { 'resetFilter': true, 'status': @status },
+               dataType: 'html',
                 beforeSend: function () {
                     $('#preloader').fadeIn();
                 },
@@ -136,6 +136,9 @@
             e.preventDefault();
             filter();
         });
+        
+       
+
     </script>
 }
 <div class="uk-card-body uk-position-top uk-margin-top ">
@@ -151,6 +154,9 @@
                 </div>
                 <div>
                     <button class="uk-button uk-button-secondary uk-button-small uk-border-rounded" uk-toggle="#search-modal">جستجو</button>
+                </div>
+                <div>
+                    <a class="uk-button uk-button-Export uk-button-small uk-border-rounded" asp-action="ExportExcel" asp-route-status="@status"  uk-icon="icon: database">خروجی اکسل</a>
                 </div>
             </div>
         </div>

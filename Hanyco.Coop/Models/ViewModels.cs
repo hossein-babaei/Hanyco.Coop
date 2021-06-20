@@ -264,6 +264,8 @@ namespace Hanyco.Coop.Models
         [Display(Name = "آیا گواهینامه دارید:")]
         public string DrivingLicense { get; set; }
 
+        public int RequestId;
+
         public PersianDateTime LastEdit { get; set; }
 
         public bool IsCompleted { get; set; }
