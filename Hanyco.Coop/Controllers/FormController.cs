@@ -554,7 +554,7 @@ namespace Hanyco.Coop.Controllers
         }
 
         #region FamilyInformation
-        [HttpGet]
+        [HttpPost]
         public async Task<IActionResult> FamilyInformation()
         {
             var form = await db.ApplicantInfo.AsNoTracking().SingleOrDefaultAsync(a => a.UserId.Equals(_userManager.GetUserId(User)));
