@@ -129,7 +129,7 @@ namespace Hanyco.Coop.Controllers
 
         [HttpPost]
         [ValidateDNTCaptcha(ErrorMessage = "لطفا کد امنیتی را به صورت یک عدد وارد نمائید.",
-                    CaptchaGeneratorLanguage = Language.English,
+                    CaptchaGeneratorLanguage = Language.Persian,
                     CaptchaGeneratorDisplayMode = DisplayMode.SumOfTwoNumbers)]
         public async Task<IActionResult> Register(RegisterVM Input, string returnUrl = null)
         {
