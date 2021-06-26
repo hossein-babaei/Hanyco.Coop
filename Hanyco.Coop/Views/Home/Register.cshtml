@@ -1,8 +1,12 @@
 ﻿@model RegisterVM
-@using reCAPTCHA.AspNetCore
+@*@using reCAPTCHA.AspNetCore
 @using reCAPTCHA.AspNetCore.Versions
 @using Microsoft.Extensions.Options
-@inject IOptions<RecaptchaSettings> RecaptchaSettings
+@inject IOptions<RecaptchaSettings> RecaptchaSettings*@
+
+@section Links{
+    <link href="~/fontawesome/css/all.min.css" rel="stylesheet" />
+}
 
 @section Scripts{
     <script>
@@ -31,7 +35,14 @@
             }
         }
     </script>
+    <script src="~/lib/jquery-unobtrusive-ajax/jquery.unobtrusive-ajax.min.js"></script>
 }
+<style>
+    #DNTCaptchaInputText::placeholder{
+        direction: rtl !important;
+        text-align: right
+    }
+</style>
 <div class="uk-card uk-card-default uk-card-body uk-border-rounded">
     <h3 class="uk-card-title">جهت تکمیل فرم همکاری با ما و مراجعات بعدی در سیستم ثبت نام کنید.</h3>
     <hr />
@@ -53,7 +64,26 @@
             <span asp-validation-for="ConfirmPassword" class="uk-text-danger"></span>
         </div>
 
-        @(Html.Recaptcha<RecaptchaV3HiddenInput>(RecaptchaSettings?.Value, new RecaptchaV3HiddenInput { Language = "fa", Settings = RecaptchaSettings?.Value }))
+        <div class="uk-width-1-1">
+            <dnt-captcha asp-captcha-generator-max="20"
+                         asp-captcha-generator-min="1"
+                         asp-captcha-generator-language="Persian"
+                         asp-captcha-generator-display-mode="SumOfTwoNumbers"
+                         asp-use-relative-urls="true"
+                         asp-placeholder="جمع دو عدد مشاهده شده را وارد کنید."
+                         asp-validation-error-message="لطفا کد امنیتی را به صورت یک عدد وارد نمائید."
+                         asp-font-name="Tahoma"
+                         asp-font-size="20"
+                         asp-fore-color="#333333"
+                         asp-back-color="#ccc"
+                         asp-text-box-class="uk-input uk-border-rounded"
+                         asp-text-box-template="{0}"
+                         asp-validation-message-class="uk-text-danger"
+                         asp-refresh-button-class="fas fa-redo btn-sm"
+                         asp-use-noise="false" />
+        </div>
+
+        @*@(Html.Recaptcha<RecaptchaV3HiddenInput>(RecaptchaSettings?.Value, new RecaptchaV3HiddenInput { Language = "fa", Settings = RecaptchaSettings?.Value }))*@
     </form>
     <div class="uk-margin-medium-top">
         <button onclick="submitForm()" class="uk-button uk-button-primary uk-border-rounded">ثبت نام</button>
