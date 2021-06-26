@@ -1,3 +1,4 @@
+using DNTCaptcha.Core;
 using Hanyco.Coop.Data;
 using Helpers;
 using Microsoft.AspNetCore.Builder;
@@ -10,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using reCAPTCHA.AspNetCore;
+using System.IO;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 
@@ -63,9 +65,22 @@ namespace Hanyco.Coop
             });
 
             services.AddSession();
+            services.AddDNTCaptcha(o=> o.AbsoluteExpiration(minutes: 7)
+            .UseCookieStorageProvider()
+                .ShowThousandsSeparators(false)
+                .WithEncryptionKey("u7x!A%D*G-KaPdSgVkYp3s6v8y/B?E(H")
+                .InputNames(// This is optional. Change it if you don't like the default names.
+                    new DNTCaptchaComponent
+                    {
+                        CaptchaHiddenInputName = "DNTCaptchaText",
+                        CaptchaHiddenTokenName = "DNTCaptchaToken",
+                        CaptchaInputName = "DNTCaptchaInputText"
+                    })
+                .Identifier("dntCaptcha")// This is optional. Change it if you don't like its default name.
+                );
             services.AddSingleton(HtmlEncoder.Create(allowedRanges: new[] { UnicodeRanges.BasicLatin, UnicodeRanges.Arabic }));
 
-            services.AddRecaptcha(Configuration.GetSection("RecaptchaSettings"));
+            /*services.AddRecaptcha(Configuration.GetSection("RecaptchaSettings"));*/
             
             services.AddScoped<IEmailSender, EmailSender>();
         }

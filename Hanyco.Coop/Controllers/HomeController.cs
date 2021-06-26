@@ -1,4 +1,5 @@
-﻿using Hanyco.Coop.Data;
+﻿using DNTCaptcha.Core;
+using Hanyco.Coop.Data;
 using Hanyco.Coop.Models;
 using Helpers;
 using Microsoft.AspNetCore.Identity;
@@ -18,20 +19,20 @@ namespace Hanyco.Coop.Controllers
     public class HomeController : Controller
     {
         private readonly IMemoryCache _memoryCache;
-        private readonly IRecaptchaService _recaptcha;
+        //private readonly IRecaptchaService _recaptcha;
         private readonly ApplicationDbContext db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
 
         public HomeController(
             IMemoryCache memoryCache,
-            IRecaptchaService recaptcha,
+            //IRecaptchaService recaptcha,
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager)
         {
             _memoryCache = memoryCache;
-            _recaptcha = recaptcha;
+            //_recaptcha = recaptcha;
             db = context;
             _userManager = userManager;
             _signInManager = signInManager;
@@ -127,11 +128,14 @@ namespace Hanyco.Coop.Controllers
         }
 
         [HttpPost]
+        [ValidateDNTCaptcha(ErrorMessage = "لطفا کد امنیتی را به صورت یک عدد وارد نمائید.",
+                    CaptchaGeneratorLanguage = Language.English,
+                    CaptchaGeneratorDisplayMode = DisplayMode.SumOfTwoNumbers)]
         public async Task<IActionResult> Register(RegisterVM Input, string returnUrl = null)
         {
-            var recaptcha = await _recaptcha.Validate(Request);
-            if (recaptcha.success)
-            {
+            //var recaptcha = await _recaptcha.Validate(Request);
+            //if (recaptcha.success)
+            //{
                 if (ModelState.IsValid)
                 {
                     Input.PhoneNumber = Input.PhoneNumber.Trim().PersianToEnglish();
@@ -195,7 +199,7 @@ namespace Hanyco.Coop.Controllers
                         ModelState.AddModelError(string.Empty, error.Description);
                     }
                 }
-            }
+            //}
 
             // If we got this far, something failed, redisplay form
             return View();
