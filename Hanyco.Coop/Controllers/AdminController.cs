@@ -24,23 +24,23 @@ namespace Hanyco.Coop.Controllers
         private readonly ApplicationDbContext db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
-        private readonly IMemoryCache _memoryCache;
 
-        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment webHostEnvironment, IMemoryCache memoryCache)
+        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment webHostEnvironment)
         {
             db = context;
             _userManager = userManager;
             _webHostEnvironment = webHostEnvironment;
-            _memoryCache = memoryCache;
         }
 
         public async Task<IActionResult> Index(int p = 1, bool resetFilter = false, int status = 0)
         {
+
+
             ViewData["Status"] = status;
 
-            if (_memoryCache.Get("SearchFilter") == null || resetFilter)
+            if (HttpContext.Session.Get("SearchFilter") == null || resetFilter)
             {
-                _memoryCache.Set("SearchFilter", new KeyValuePair<string, string>());
+                HttpContext.Session.SetString("SearchFilter", Newtonsoft.Json.JsonConvert.SerializeObject(new KeyValuePair<string, string>()));
                 ViewBag.key = null;
                 ViewBag.searchBy = null;
             }
@@ -50,12 +50,13 @@ namespace Hanyco.Coop.Controllers
 
             var admins = await _userManager.GetUsersInRoleAsync("Admin");
 
+            var searchFilter = Newtonsoft.Json.JsonConvert.DeserializeObject<KeyValuePair<string, string>>(HttpContext.Session.GetString("SearchFilter"));
 
-            if (((KeyValuePair<string, string>)_memoryCache.Get("SearchFilter")).Key != null)
+
+            if (searchFilter.Key != null)
             {
-                var searchData = (KeyValuePair<string, string>)_memoryCache.Get("SearchFilter");
-                var searchBy = searchData.Key;
-                var key = searchData.Value;
+                var searchBy = searchFilter.Key;
+                var key = searchFilter.Value;
 
                 ViewBag.key = key;
                 ViewBag.searchBy = searchBy;
@@ -83,11 +84,12 @@ namespace Hanyco.Coop.Controllers
             var searchData = new KeyValuePair<string, string>();
             var searchBy = "";
             var key = "";
-            if (((KeyValuePair<string, string>)_memoryCache.Get("SearchFilter")).Key != null)
+            var searchFilter = Newtonsoft.Json.JsonConvert.DeserializeObject<KeyValuePair<string, string>>(HttpContext.Session.GetString("SearchFilter"));
+
+            if (searchFilter.Key != null)
             {
-                searchData = (KeyValuePair<string, string>)_memoryCache.Get("SearchFilter");
-                searchBy = searchData.Key;
-                key = searchData.Value;
+                searchBy = searchFilter.Key;
+                key = searchFilter.Value;
 
                 ViewBag.key = key;
                 ViewBag.searchBy = searchBy;
@@ -176,13 +178,15 @@ namespace Hanyco.Coop.Controllers
         {
             ViewData["Status"] = status;
 
-            if (key == null && ((KeyValuePair<string, string>)_memoryCache.Get("SearchFilter")).Key != null)
+            var searchFilter = Newtonsoft.Json.JsonConvert.DeserializeObject<KeyValuePair<string, string>>(HttpContext.Session.GetString("SearchFilter"));
+
+
+            if (key == null && searchFilter.Key != null)
             {
-                var searchData = (KeyValuePair<string, string>)_memoryCache.Get("SearchFilter");
-                searchBy = searchData.Key;
-                key = searchData.Value;
+                searchBy = searchFilter.Key;
+                key = searchFilter.Value;
             }
-            else _memoryCache.Set("SearchFilter", new KeyValuePair<string, string>(searchBy, key));
+            else HttpContext.Session.SetString("SearchFilter", Newtonsoft.Json.JsonConvert.SerializeObject(new KeyValuePair<string, string>(searchBy, key)));
 
             if (p == null) p = 1;
 
@@ -1020,6 +1024,16 @@ namespace Hanyco.Coop.Controllers
                 TempData["msg"] = "اطلاعات فرم ناقص است. لطفا بررسی و دوباره ارسال نمائید. |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
             }
+            if (input.EducationLevel == "سیکل")
+            {
+                input.AcademicOrientationId = 2713;
+                input.FieldOfStudyId = 76;
+            }
+            else if (input.EducationLevel == "دیپلم")
+            {
+                input.AcademicOrientationId = 2713;
+                input.FieldOfStudyId = 77;
+            }
 
             var applicantInfo = await db.ApplicantInfo.SingleOrDefaultAsync(a => a.Id.Equals(input.FormId));
             if (applicantInfo == null)
@@ -1219,6 +1233,7 @@ namespace Hanyco.Coop.Controllers
                 CompanyName = a.CompanyName,
                 OrganizationalPosition = a.OrganizationalPosition,
                 Id = a.Id,
+                FormId = a.ApplicantInfo.Id,
                 Tel = a.Tel,
                 Salary = String.Format("{0:n0}", a.Salary),
 

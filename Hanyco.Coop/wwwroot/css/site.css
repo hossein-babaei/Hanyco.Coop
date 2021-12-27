@@ -231,6 +231,11 @@ main > div > div {
         border-radius: 5px
     }
 
+.uk-navbar-container > .uk-container .uk-navbar-left {
+    margin-left: -15px;
+    z-index:1000;
+}
+
 @media(max-width:960px) {
     .uk-logo {
         font-size: 0.9rem
@@ -247,3 +252,4 @@ main > div > div {
         padding: 0 10px
     }
 }
+

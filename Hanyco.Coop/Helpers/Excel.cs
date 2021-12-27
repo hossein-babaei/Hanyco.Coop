@@ -1,8 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using ClosedXML.Excel;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Hanyco.Coop.Models;
 using MD.PersianDateTime.Standard;
 
@@ -12,6 +16,21 @@ namespace Hanyco.Coop.Helpers
     {
         public static XLWorkbook ExportToExcel(List<ReviewVM> reviewVM)
         {
+            //using (MemoryStream mem = new MemoryStream())
+            //{
+            //    using (WordprocessingDocument wordDocument = WordprocessingDocument.Create(mem, WordprocessingDocumentType.Document, true))
+            //    {
+            //        MainDocumentPart mainPart = wordDocument.AddMainDocumentPart();
+
+            //        // Create the document structure and add some text.
+            //        mainPart.Document = new Document();
+            //        Body docBody = new Body();
+
+                  
+                    
+
+            //    }
+            //}
             var wb = new XLWorkbook();
             var ws = wb.Worksheets.Add("Export");
             ws.RightToLeft = true;

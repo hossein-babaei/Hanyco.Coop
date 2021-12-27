@@ -65,6 +65,7 @@ namespace Hanyco.Coop
             });
 
             services.AddSession();
+
             services.AddDNTCaptcha(o=> o.AbsoluteExpiration(minutes: 7)
             .UseCookieStorageProvider()
                 .ShowThousandsSeparators(false)
