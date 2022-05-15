@@ -89,10 +89,17 @@ namespace Hanyco.Coop.Data
         public string NgoMembershipHistory { get; set; }
         public double RequestedSalary { get; set; }
         public bool InternalRegistration { get; set; } = false;
-        public int ApplicantStatus { get; set; } = 0;
         public bool IsCompleted { get; set; } = false;
         public DateTime LastEdit { get; set; } = DateTime.Now;
         public DateTime LastSeen { get; set; } = DateTime.Now;
+
+        public DateTime? LastEditByAdmin { get; set; }
+        public string Note { get; set; }
+
+        [Required]
+        [ForeignKey(nameof(ApplicantStatusRelation))]
+        public int ApplicantStatusId { get; set; }
+        public ApplicantStatus ApplicantStatusRelation { get; set; }
 
 
         [Required]

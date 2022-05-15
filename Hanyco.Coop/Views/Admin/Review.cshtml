@@ -52,20 +52,20 @@
 
 <div id="content-wrapper">
     <h1 class="uk-text-center uk-h4 uk-text-bold">اطلاعات ثبت شده در یک نگاه <span class="sm">(آخرین ویرایش: <span dir="ltr">@Model.LastEdit.ToShortDateTimeString()</span>)</span></h1>
-    
-    @if (Model.ApplicantStatus == -1)
+
+    @if (Model.ApplicantStatus == 2)
     {
         <div class="uk-alert-primary" data-uk-alert>
             <p>اطلاعات این کاربر بایگانی شده است.</p>
         </div>
     }
-    @if (Model.ApplicantStatus == 0)
+    @if (Model.ApplicantStatus == 1)
     {
         <div class="uk-alert-primary" data-uk-alert>
             <p>اطلاعات در حال بررسی است.</p>
         </div>
     }
-    @if (Model.ApplicantStatus == 1)
+    @if (Model.ApplicantStatus == 3)
     {
         <div class="uk-alert-primary" data-uk-alert>
             <p>استخدام شده و مشغول کار می باشد.</p>

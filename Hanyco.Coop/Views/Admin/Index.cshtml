@@ -12,17 +12,116 @@
     Layout = "~/Views/Shared/_FormLayout.cshtml";
     var status = (int)ViewData["Status"];
 
+    var statusList = (List<Hanyco.Coop.Data.ApplicantStatus>)ViewData["StatusList"];
+
 }
 
 @section Links{
     <link href="~/css/pagedlist.min.css" rel="stylesheet" />
+    <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
 }
 
 @section Scripts{
+    <script src="~/lib/persian-date/persian-date.min.js"></script>
+    <script src="~/lib/persian-date/persian-datepicker.min.js"></script>
     <script src="~/lib/jquery-unobtrusive-ajax/jquery.unobtrusive-ajax.min.js"></script>
     <script src="~/lib/jquery-ui.min.js"></script>
 
     <script>
+        var
+            persianNumbers = [/۰/g, /۱/g, /۲/g, /۳/g, /۴/g, /۵/g, /۶/g, /۷/g, /۸/g, /۹/g],
+            arabicNumbers = [/٠/g, /١/g, /٢/g, /٣/g, /٤/g, /٥/g, /٦/g, /٧/g, /٨/g, /٩/g],
+            fixNumbers = function (str) {
+                if (typeof str === 'string') {
+                    for (var i = 0; i < 10; i++) {
+                        str = str.replace(persianNumbers[i], i).replace(arabicNumbers[i], i);
+                    }
+                }
+                return str;
+            };
+
+        let initialDateVal = $('.date-picker').val();
+        $(document).ready(function () {
+            $('.date-picker').persianDatepicker({
+                initialValue: true,
+                initialValueType: 'persian',
+                autoClose: true,
+                timePicker: {
+                    enabled: false
+                },
+                format: 'YYYY/MM/DD',
+                navigator: {
+                    enabled: true,
+                    scroll: {
+                        "enabled": true
+                    },
+                    text: {
+                        btnNextText: '>',
+                        btnPrevText: '<'
+                    }
+                },
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: false
+                    }
+                }
+
+            });
+        });
+        function showOpration(applicantId) {
+            let opModalStr = '#op-modal';
+            $.ajax({
+                type: 'POST',
+                url: '/Admin/GetApplicantStatusInfo',
+                data: { 'id': applicantId },
+                dataType: 'json',
+                beforeSend: function () {
+                    $('#preloader').fadeIn();
+                },
+                success: function (r) {
+
+                    $(`${opModalStr} pre`).text(r.Note);
+                    $(`${opModalStr} .uk-modal-body .uk-text-center`).text(r.Date);
+                    $(`${opModalStr} form select`).val(r.Id);
+                    $('#op-modal input[name=applicantId]').val(applicantId);
+                },
+                error: function (e) {
+                    uiAlert(e.responseText, 'danger');
+                },
+                complete: function () {
+                    $('#preloader').fadeOut();
+                }
+            });
+            UIkit.modal(opModalStr).show();
+        }
+
+        function submitDateFilter() {
+            let value = fixNumbers($('.date-picker').val()),
+                data = $('#search-modal form').serialize();
+            data += '&'
+            if (value != initialDateVal) {
+                $.ajax({
+                    type: 'POST',
+                    url: '/Admin/SearchUsers',
+                    data: data,
+                    dataType: 'html',
+                    beforeSend: function () {
+                        $('#preloader').fadeIn();
+                    },
+                    success: function (r) {
+                        $('#append').html(r);
+                        UIkit.modal('#search-modal').hide();
+                    },
+                    error: function (e) {
+                        uiAlert(e.responseText, 'danger');
+                    },
+                    complete: function () {
+                        $('#preloader').fadeOut();
+                    }
+                });
+            }
+            return false;
+        }
 
         function remove(id) {
             $('#delete-modal input').val(id);
@@ -136,14 +235,10 @@
             e.preventDefault();
             filter();
         });
-        
-       
 
     </script>
 }
 <div class="uk-card-body uk-position-top uk-margin-top ">
-
-
 
 
     <div id="content-wrapper">
@@ -156,23 +251,30 @@
                     <button class="uk-button uk-button-secondary uk-button-small uk-border-rounded" uk-toggle="#search-modal">جستجو</button>
                 </div>
                 <div>
-                    <a class="uk-button uk-button-Export uk-button-small uk-border-rounded" asp-action="ExportExcel" asp-route-status="@status"  uk-icon="icon: database">خروجی اکسل</a>
+                    <a class="uk-button uk-button-Export uk-button-small uk-border-rounded" asp-action="ExportExcel" asp-route-status="@status" uk-icon="icon: database">خروجی اکسل</a>
+                </div>
+                <div>
+                    <div class="uk-grid-collapse" uk-grid>
+                        <div class="uk-width-expand">
+                            <input class="uk-input uk-form-small uk-border-rounded date-picker" dir="ltr" value="@(new PersianDateTime(DateTime.Now.AddMonths(-6)).ToString("yyyy/MM/dd"))" />
+                        </div>
+                        <div class="uk-width-auto">
+                            <button class="uk-button uk-button-primary uk-border-rounded uk-button-small" onclick="submitDateFilter()"><span data-uk-icon="search"></span></button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
         <ul class="uk-tab">
-            <li class="@(status == -2 ? "uk-active" : "")">
-                <a asp-action="index" asp-route-p="1" asp-route-status="-2" data-status="-2">تمامی</a>
-            </li>
             <li class="@(status == 0 ? "uk-active" : "")">
-                <a asp-action="index" asp-route-p="1" asp-route-status="0" data-status="0">استخدام نشده</a>
+                <a asp-action="index" asp-route-p="1" asp-route-status="0" data-status="0">تمامی</a>
             </li>
-            <li class="@(status == -1 ? "uk-active" : "")">
-                <a asp-action="index" asp-route-p="1" asp-route-status="-1" data-status="-1">آرشیو</a>
-            </li>
-            <li class="@(status == 1 ? "uk-active" : "")">
-                <a asp-action="index" asp-route-p="1" asp-route-status="1" data-status="1">استخدام شده</a>
-            </li>
+            @foreach (var item in statusList)
+            {
+                <li class="@(status == item.Id ? "uk-active" : "")">
+                    <a asp-action="index" asp-route-p="1" asp-route-status="@item.Id" data-status="@item.Id">@item.Title</a>
+                </li>
+            }
         </ul>
         <div id="append">
             <div class="uk-overflow-auto uk-margin-small-top">
@@ -188,33 +290,24 @@
                             <th>تحصیلات</th>
                             <th>مهارت</th>
                             <th>تجربه</th>
+                            <th>وضعیت</th>
                             <th>وضعیت تایید</th>
                             <th>وضعیت تکمیل فرم</th>
                             <th width="50">مشاهده</th>
                             <th width="50">ویرایش</th>
-                            @{
-                                bool canBeArchive(int c) => c is -2 or 0;
-
-                                if (canBeArchive((int)ViewData["Status"]))
-                                {
-                                    <th width="50">حذف  بایگانی</th>
-                                }
-                                else if (((int)ViewData["Status"]) == -1)
-                                {
-                                    <th width="50">خروج از بایگانی</th>
-                                }
-                            }
+                            <th width="50">وضعیت</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var item in Model)
                         {
-                            bool hasApplication = item.ApplicantInfo != null;
+                            var applicantInfo = item.ApplicantInfo;
+                            bool hasApplication = applicantInfo != null;
 
                             var pd = new PersianDateTime(item.RegisterDate);
                             var ped = pd;
                             if (hasApplication)
-                                ped = new PersianDateTime(item.ApplicantInfo.LastEdit);
+                                ped = new PersianDateTime(applicantInfo.LastEdit);
 
 
                             <tr class="uk-text-center sm">
@@ -222,7 +315,7 @@
                                     @i
                                 </td>
                                 <td>
-                                    @(hasApplication ? item.ApplicantInfo.Id : "---")
+                                    @(hasApplication ? applicantInfo.Id : "---")
                                 </td>
                                 <td>@(item.Firstname != null ? $"{item.Firstname}  {item.Lastname}" : "---")</td>
 
@@ -238,7 +331,7 @@
                                     @if (hasApplication)
                                     {
                                         var c = 1;
-                                        foreach (var e in item.ApplicantInfo.EducationInfos)
+                                        foreach (var e in applicantInfo.EducationInfos)
                                         {
                                             <span>@($"{c}) {(e.FieldOfStudy != null ? e.FieldOfStudy.Name : "")} {(e.AcademicOrientation != null ? e.AcademicOrientation.Name : "")}  {new PersianDateTime(e.Date).ToShortDateString()}{Environment.NewLine}") <br></span>
                                             c++;
@@ -249,7 +342,7 @@
                                     @if (hasApplication)
                                     {
                                         var c = 1;
-                                        foreach (var e in item.ApplicantInfo.Skills)
+                                        foreach (var e in applicantInfo.Skills)
                                         {
                                             <span>@($"{c}) {e.SkillName}-{e.SkillLevel}") <br></span>
                                             c++;
@@ -260,13 +353,14 @@
                                     @if (hasApplication)
                                     {
                                         var c = 1;
-                                        foreach (var e in item.ApplicantInfo.WorkExperiences)
+                                        foreach (var e in applicantInfo.WorkExperiences)
                                         {
                                             <span> @($"{c}) {e.CompanyName}-{e.OrganizationalPosition}") <br></span>
                                             c++;
                                         }
                                     }
                                 </td>
+                                <td>@(hasApplication ? applicantInfo.ApplicantStatusRelation.Title : "---")</td>
                                 <td>
                                     @if (item.PhoneNumberConfirmed)
                                     {
@@ -278,7 +372,7 @@
                                     }
                                 </td>
                                 <td>
-                                    @if (hasApplication && (item.ApplicantInfo.IsCompleted))
+                                    @if (hasApplication && (applicantInfo.IsCompleted))
                                     {
                                         <span class="uk-text-success" data-uk-icon="check"></span>
                                     }
@@ -289,23 +383,13 @@
                                 </td>
                                 <td><a asp-action="Review" asp-controller="Admin" asp-route-userId="@item.Id" class="uk-button uk-button-primary uk-button-small uk-border-rounded"><i data-uk-icon="info"></i></a></td>
                                 <td><a asp-action="FirstStep" asp-controller="Admin" asp-route-userId="@item.Id" class="uk-button uk-button-primary uk-button-small uk-border-rounded"><i data-uk-icon="pencil"></i></a></td>
-                                @if (!hasApplication)
+                                @if (hasApplication)
                                 {
-                                    <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove('@item.Id')" data-uk-icon="trash"></a></td>
+                                    <td><a class="uk-button uk-button-primary uk-button-small" onclick="showOpration('@applicantInfo.Id')" data-uk-icon="album"></a></td>
                                 }
                                 else
                                 {
-
-
-                                    if (canBeArchive((int)ViewData["Status"]))
-                                    {
-                                        <td><a onclick="archive('@item.Id')" class="uk-button uk-button-primary uk-button-small uk-border-rounded"><i data-uk-icon="album" disabled></i></a></td>
-                                    }
-                                    else if (((int)ViewData["Status"]) == -1)
-                                    {
-                                        <td><a onclick="unArchive('@item.Id')" class="uk-button uk-button-primary uk-button-small uk-border-rounded"><i data-uk-icon="album" disabled></i></a></td>
-                                    }
-
+                                    <td><button class="uk-button uk-button-default uk-button-small"><span data-uk-icon="album"></span></button></td>
                                 }
                             </tr>
                             i++;
@@ -327,6 +411,41 @@
                 <a onclick="resetSearch()" class="uk-button uk-button-text">ریست کردن نتایج</a>
             </div>
         }
+    </div>
+</div>
+
+<div id="op-modal" uk-modal>
+    <div class="uk-modal-dialog draggable">
+        <div class="uk-modal-header uk-light">
+            <h4>عملیات کاربر</h4>
+        </div>
+        <div class="uk-modal-body">
+            <div class="uk-text-center"></div>
+            <pre></pre>
+
+            <form class="uk-grid-small uk-child-width-1-1" autocomplete="off" uk-grid>
+                <div>
+                    <label class="uk-form-label">نوع عملیات</label>
+                    <select name="searchBy" class="uk-select uk-border-rounded">
+                        @foreach (var item in statusList)
+                        {
+                            <option value="@item.Id">@item.Title</option>
+                        }
+                    </select>
+                </div>
+
+                <div>
+                    <label class="uk-form-label">یادداشت / توضیحات</label>
+                    <textarea class="uk-textarea uk-border-rounded" name="note" rows="2"></textarea>
+
+                    <input type="hidden" value="" name="applicantId" />
+                </div>
+            </form>
+        </div>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-secondary uk-button-small uk-border-rounded" onclick="">ثبت</button>
+            <button class="uk-button uk-button-danger uk-button-small uk-border-rounded uk-modal-close" type="button">انصراف</button>
+        </div>
     </div>
 </div>
 

@@ -16,16 +16,16 @@ namespace Hanyco.Coop.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("dbo")
-                .UseIdentityColumns()
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.2");
+                .HasAnnotation("ProductVersion", "5.0.7")
+                .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
             modelBuilder.Entity("Hanyco.Coop.Data.AcademicOrientation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<int?>("FieldOfStudyId")
                         .HasColumnType("int");
@@ -50,7 +50,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("AddressOrTel")
                         .IsRequired()
@@ -87,13 +87,13 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Address")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ApplicantStatus")
+                    b.Property<int>("ApplicantStatusId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("Birth")
@@ -147,6 +147,9 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<DateTime>("LastEdit")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("LastEditByAdmin")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("LastSeen")
                         .HasColumnType("datetime2");
 
@@ -174,6 +177,9 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("NgoMembershipHistory")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Note")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Number")
@@ -225,6 +231,8 @@ namespace Hanyco.Coop.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ApplicantStatusId");
+
                     b.HasIndex("BirthLocationId");
 
                     b.HasIndex("CityId");
@@ -235,12 +243,52 @@ namespace Hanyco.Coop.Data.Migrations
                     b.ToTable("ApplicantInfo");
                 });
 
+            modelBuilder.Entity("Hanyco.Coop.Data.ApplicantStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<bool>("IsSystemic")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ApplicantStatus");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsSystemic = true,
+                            Title = "استخدام نشده"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsSystemic = true,
+                            Title = "آرشیو"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsSystemic = true,
+                            Title = "استخدام شده"
+                        });
+                });
+
             modelBuilder.Entity("Hanyco.Coop.Data.City", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<int>("HRId")
                         .HasColumnType("int");
@@ -265,7 +313,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<int>("AcademicOrientationId")
                         .HasColumnType("int");
@@ -308,7 +356,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<DateTime>("Birth")
                         .HasColumnType("datetime2");
@@ -326,6 +374,7 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Job")
+                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
@@ -351,7 +400,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -368,7 +417,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<int>("FormId")
                         .HasColumnType("int");
@@ -410,7 +459,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<int>("FormId")
                         .HasColumnType("int");
@@ -442,7 +491,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -459,7 +508,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("CompanyName")
                         .IsRequired()
@@ -528,7 +577,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("ClaimType")
                         .HasColumnType("nvarchar(max)");
@@ -623,7 +672,7 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("ClaimType")
                         .HasColumnType("nvarchar(max)");
@@ -750,6 +799,12 @@ namespace Hanyco.Coop.Data.Migrations
 
             modelBuilder.Entity("Hanyco.Coop.Data.ApplicantInfo", b =>
                 {
+                    b.HasOne("Hanyco.Coop.Data.ApplicantStatus", "ApplicantStatusRelation")
+                        .WithMany("Applicants")
+                        .HasForeignKey("ApplicantStatusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Hanyco.Coop.Data.City", "BirthLocation")
                         .WithMany()
                         .HasForeignKey("BirthLocationId")
@@ -767,6 +822,8 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasForeignKey("Hanyco.Coop.Data.ApplicantInfo", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("ApplicantStatusRelation");
 
                     b.Navigation("ApplicationUser");
 
@@ -924,6 +981,11 @@ namespace Hanyco.Coop.Data.Migrations
                     b.Navigation("Skills");
 
                     b.Navigation("WorkExperiences");
+                });
+
+            modelBuilder.Entity("Hanyco.Coop.Data.ApplicantStatus", b =>
+                {
+                    b.Navigation("Applicants");
                 });
 
             modelBuilder.Entity("Hanyco.Coop.Data.City", b =>

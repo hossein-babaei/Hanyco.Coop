@@ -7,6 +7,14 @@ using X.PagedList.Mvc.Core;
 
 namespace Hanyco.Coop.Models
 {
+    public class AdminPageSearchModel
+    {
+        public string SearchBy { get; set; }
+        public string Key { get; set; }
+        public int Status { get; set; }
+        public string DateLimit { get; set; }
+    }
+
     public class WorkExperienceVM
     {
         [Key]

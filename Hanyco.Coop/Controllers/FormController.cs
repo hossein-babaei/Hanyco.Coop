@@ -539,7 +539,7 @@ namespace Hanyco.Coop.Controllers
                     Number = a.Number,
                     Street = a.Street,
                     Email = a.ApplicationUser.Email,
-                    ApplicantStatus = a.ApplicantStatus
+                    ApplicantStatus = a.ApplicantStatusId
                 }).SingleOrDefaultAsync();
 
             if (data == null || !data.IsCompleted) return RedirectToAction(nameof(Index));

@@ -18,6 +18,7 @@ namespace Hanyco.Coop.Data
         public DbSet<AcademicOrientation> AcademicOrientation { get; set; }
         public DbSet<ApplicantAcquaintances> Acquaintance { get; set; }
         public DbSet<ApplicantInfo> ApplicantInfo { get; set; }
+        public DbSet<ApplicantStatus> ApplicantStatus { get; set; }
         public DbSet<ApplicationUser> ApplicationUser { get; set; }
         public DbSet<City> City { get; set; }
         public DbSet<EducationInfo> EducationInfo { get; set; }
@@ -33,6 +34,28 @@ namespace Hanyco.Coop.Data
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.HasDefaultSchema("dbo");
+
+            modelBuilder.Entity<ApplicantStatus>().HasData(new ApplicantStatus[]
+           {
+                new ApplicantStatus
+                {
+                    Id = 1,
+                    Title = "استخدام نشده",
+                    IsSystemic = true
+                },
+                new ApplicantStatus
+                {
+                    Id = 2,
+                    Title = "آرشیو",
+                    IsSystemic = true
+                },
+                new ApplicantStatus
+                {
+                    Id = 3,
+                    Title = "استخدام شده",
+                    IsSystemic = true
+                }
+           });
 
             modelBuilder.Entity<ApplicantInfo>().HasOne(i => i.City).WithMany(a => a.ApplicantInfos).OnDelete(DeleteBehavior.NoAction);
         }

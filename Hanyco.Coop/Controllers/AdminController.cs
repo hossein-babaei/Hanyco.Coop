@@ -24,17 +24,19 @@ namespace Hanyco.Coop.Controllers
         private readonly ApplicationDbContext db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly IMemoryCache _memoryCache;
 
-        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment webHostEnvironment)
+        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment webHostEnvironment, IMemoryCache memoryCache)
         {
             db = context;
             _userManager = userManager;
             _webHostEnvironment = webHostEnvironment;
+            _memoryCache = memoryCache;
         }
 
         public async Task<IActionResult> Index(int p = 1, bool resetFilter = false, int status = 0)
         {
-
+            ViewData["StatusList"] = await db.ApplicantStatus.AsNoTracking().OrderBy(a => a.IsSystemic).ThenBy(a => a.Id).ToListAsync();
 
             ViewData["Status"] = status;
 
@@ -44,9 +46,6 @@ namespace Hanyco.Coop.Controllers
                 ViewBag.key = null;
                 ViewBag.searchBy = null;
             }
-
-
-            var pageNum = p;
 
             var admins = await _userManager.GetUsersInRoleAsync("Admin");
 
@@ -81,20 +80,19 @@ namespace Hanyco.Coop.Controllers
         public async Task<IActionResult> ExportExcel(int status)
         {
             string handle = Guid.NewGuid().ToString();
-            var searchData = new KeyValuePair<string, string>();
             var searchBy = "";
             var key = "";
-            var searchFilter = Newtonsoft.Json.JsonConvert.DeserializeObject<KeyValuePair<string, string>>(HttpContext.Session.GetString("SearchFilter"));
+            var searchFilter = _memoryCache.Get<AdminPageSearchModel>($"{User.Identity.Name}-SearchFilter");
 
-            if (searchFilter.Key != null)
+            if (searchFilter.SearchBy != null)
             {
-                searchBy = searchFilter.Key;
-                key = searchFilter.Value;
+                searchBy = searchFilter.SearchBy;
+                key = searchFilter.Key;
 
                 ViewBag.key = key;
                 ViewBag.searchBy = searchBy;
             }
-            var data = db.ApplicantInfo.Where(a => status == -2 || a.ApplicantStatus == status)
+            var data = db.ApplicantInfo.Where(a => status == 0 || a.ApplicantStatusId == status)
             .Include(a => a.ApplicationUser)
             .Include(a => a.FamilyInformations)
             .Include(a => a.WorkExperiences)
@@ -146,7 +144,7 @@ namespace Hanyco.Coop.Controllers
                 Number = a.Number,
                 Street = a.Street,
                 Email = a.ApplicationUser.Email,
-                ApplicantStatus = a.ApplicantStatus
+                ApplicantStatus = a.ApplicantStatusId
             }).AsQueryable();
 
             data = searchBy switch
@@ -174,36 +172,52 @@ namespace Hanyco.Coop.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> SearchUsers(string searchBy, string key, int? p, int status)
+        public async Task<IActionResult> SearchUsers(AdminPageSearchModel input, int? p)
         {
-            ViewData["Status"] = status;
+            var dateLimitArr = input.DateLimit.PersianToEnglish().Split('/');
+            int year = Convert.ToInt32(dateLimitArr[0]);
+            int month = Convert.ToInt32(dateLimitArr[1]);
+            int day = Convert.ToInt32(dateLimitArr[2]);
 
-            var searchFilter = Newtonsoft.Json.JsonConvert.DeserializeObject<KeyValuePair<string, string>>(HttpContext.Session.GetString("SearchFilter"));
-
-
-            if (key == null && searchFilter.Key != null)
+            if ((year < 1400 || year > 1420) || (month < 1 || month > 12) || (day < 1 || day > 31))
             {
-                searchBy = searchFilter.Key;
-                key = searchFilter.Value;
+                TempData["msg"] = "تاریخ تولد وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
+                return Redirect(Request.Headers["Referer"].ToString());
             }
-            else HttpContext.Session.SetString("SearchFilter", Newtonsoft.Json.JsonConvert.SerializeObject(new KeyValuePair<string, string>(searchBy, key)));
+            var dateLimit = new PersianDateTime(year, month, day).ToDateTime();
+
+            ViewData["Status"] = input.Status;
+
+            var searchFilter = _memoryCache.Get<AdminPageSearchModel>($"{User.Identity.Name}-SearchFilter");
+
+            if (input.Key == null && searchFilter.Key != null)
+            {
+                input.Key = searchFilter.Key;
+                input.SearchBy = searchFilter.SearchBy;
+            }
+            else
+                _memoryCache.Set($"{User.Identity.Name}-SearchFilter", input);
 
             if (p == null) p = 1;
 
-            ViewBag.key = key;
-            ViewBag.searchBy = searchBy;
+            ViewBag.key = input.Key;
+            ViewBag.searchBy = input.SearchBy;
 
             var admins = await _userManager.GetUsersInRoleAsync("Admin");
 
-            var data = await SearchingApplication(admins, searchBy, key, p, status);
+            var data = await SearchingApplication(admins, input.SearchBy, input.Key, p, input.Status, dateLimit);
 
             return PartialView("_SearchUsers", data);
         }
-        private async Task<IPagedList<ApplicationUser>> SearchingApplication(IList<ApplicationUser> admins, string searchBy, string key, int? p, int status)
+
+        private async Task<IPagedList<ApplicationUser>> SearchingApplication(IList<ApplicationUser> admins, string searchBy, string key, int? p, int status, DateTime dateLimit)
         {
-            var data = db.ApplicationUser.Where(a => !admins.Select(ad => ad.Id).Contains(a.Id)).Include(a => a.ApplicantInfo).ThenInclude(a => a.Skills).Include(a => a.ApplicantInfo)
-               .ThenInclude(a => a.EducationInfos).ThenInclude(a => a.AcademicOrientation)
-               .Include(a => a.ApplicantInfo).ThenInclude(a => a.WorkExperiences).AsQueryable();
+            var data = db.ApplicationUser.Where(a => !admins.Select(ad => ad.Id).Contains(a.Id))
+                .Include(a => a.ApplicantInfo).ThenInclude(a => a.ApplicantStatusRelation)
+                .Include(a => a.ApplicantInfo).ThenInclude(a => a.Skills)
+                .Include(a => a.ApplicantInfo).ThenInclude(a => a.EducationInfos).ThenInclude(a => a.AcademicOrientation)
+                .Include(a => a.ApplicantInfo).ThenInclude(a => a.WorkExperiences)
+                .Where(a => a.RegisterDate >= dateLimit).AsQueryable();
 
             data = searchBy switch
             {
@@ -217,9 +231,23 @@ namespace Hanyco.Coop.Controllers
                 _ => data.Where(a => true)
             };
 
-            data = data.Where(a => status == -2 || a.ApplicantInfo.ApplicantStatus == status);
+            data = data.Where(a => status == 0 || a.ApplicantInfo.ApplicantStatusId == status);
 
             return await data.OrderByDescending(a => a.RegisterDate).ToPagedListAsync(p, 10);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetApplicantStatusInfo(int id)
+        {
+            var applicant = await db.ApplicantInfo.AsNoTracking().Where(a => a.Id.Equals(id))
+                .Select(a => new
+                {
+                    Id = a.ApplicantStatusId,
+                    Date = a.LastEditByAdmin.HasValue ? new PersianDateTime(a.LastEditByAdmin.Value).ToShortDateTimeString() : "",
+                    Note = a.Note
+                }).ToListAsync();
+
+            return Json(applicant);
         }
 
         [Route("{controller}/{action}/{userId?}")]
@@ -236,6 +264,7 @@ namespace Hanyco.Coop.Controllers
             TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
             return RedirectToAction(nameof(Index));
         }
+
         [Route("{controller}/{action}/{userId?}")]
         public async Task<IActionResult> ArchiveApplicant(string userId)
         {
@@ -244,7 +273,7 @@ namespace Hanyco.Coop.Controllers
             if (u == null)
                 return NotFound();
 
-            u.ApplicantStatus = -1;
+            u.ApplicantStatusId = 2;
 
             _ = await db.SaveChangesAsync();
 
@@ -259,8 +288,8 @@ namespace Hanyco.Coop.Controllers
 
             if (u == null)
                 return NotFound();
-            if (u.ApplicantStatus == -1)
-                u.ApplicantStatus = 0;
+            if (u.ApplicantStatusId == 2)
+                u.ApplicantStatusId = 1;
 
             _ = await db.SaveChangesAsync();
 
@@ -765,7 +794,7 @@ namespace Hanyco.Coop.Controllers
                     Number = a.Number,
                     Street = a.Street,
                     Email = a.ApplicationUser.Email,
-                    ApplicantStatus = a.ApplicantStatus
+                    ApplicantStatus = a.ApplicantStatusId
                 }).SingleOrDefaultAsync();
 
             if (data == null || !data.IsCompleted) return RedirectToAction(nameof(Index));
