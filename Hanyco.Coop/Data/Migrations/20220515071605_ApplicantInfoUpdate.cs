@@ -7,6 +7,10 @@ namespace Hanyco.Coop.Data.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql(@"Update ApplicantInfo Set ApplicantStatusId=1 Where ApplicantStatus=0");
+            migrationBuilder.Sql(@"Update ApplicantInfo Set ApplicantStatusId=2 Where ApplicantStatus=-1");
+            migrationBuilder.Sql(@"Update ApplicantInfo Set ApplicantStatusId=3 Where ApplicantStatus=1");
+
             migrationBuilder.DropForeignKey(
                 name: "FK_ApplicantInfo_ApplicantStatus_ApplicantStatusId",
                 schema: "dbo",
@@ -70,6 +74,18 @@ namespace Hanyco.Coop.Data.Migrations
                 schema: "dbo",
                 table: "ApplicantInfo");
 
+            migrationBuilder.AddColumn<int>(
+                name: "ApplicantStatus",
+                schema: "dbo",
+                table: "ApplicantInfo",
+                type: "int",
+                nullable: false,
+                defaultValue: 0);
+
+            migrationBuilder.Sql(@"Update ApplicantInfo Set ApplicantStatus=0 Where ApplicantStatusId=1");
+            migrationBuilder.Sql(@"Update ApplicantInfo Set ApplicantStatus=-1 Where ApplicantStatusId=2");
+            migrationBuilder.Sql(@"Update ApplicantInfo Set ApplicantStatus=1 Where ApplicantStatusId=3");
+
             migrationBuilder.AlterColumn<int>(
                 name: "ApplicantStatusId",
                 schema: "dbo",
@@ -78,14 +94,6 @@ namespace Hanyco.Coop.Data.Migrations
                 nullable: true,
                 oldClrType: typeof(int),
                 oldType: "int");
-
-            migrationBuilder.AddColumn<int>(
-                name: "ApplicantStatus",
-                schema: "dbo",
-                table: "ApplicantInfo",
-                type: "int",
-                nullable: false,
-                defaultValue: 0);
 
             migrationBuilder.AddForeignKey(
                 name: "FK_ApplicantInfo_ApplicantStatus_ApplicantStatusId",

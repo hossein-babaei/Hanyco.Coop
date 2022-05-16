@@ -1,0 +1,86 @@
+﻿@model IEnumerable<Hanyco.Coop.Data.ApplicantStatus>
+
+@{
+    ViewData["Title"] = "مدیریت وضعیت متقاضی";
+    Layout = "~/Views/Shared/_FormLayout.cshtml";
+}
+
+@section Scripts{ 
+    <script>
+        function parseValidator(t) {
+            $(t).data('validator', null);
+            $.validator.unobtrusive.parse($(t));
+        }
+        function editItem(id) {
+            $('#preloader').fadeToggle();
+            $.get('@Url.Action("EditApplicantStatus")', { 'id': id }, (r) =>
+            {
+                $('#edit-modal').html(r);
+                parseValidator('#edit-modal');
+                UIkit.modal('#edit-modal').show();
+            }, 'html')
+                .then(() => { $('#preloader').fadeToggle(); })
+        }
+        function removePrompt(id) {
+            $('#delete-modal input').val(id);
+            UIkit.modal('#delete-modal').show();
+        }
+        function submitDelete() {
+            $('#delete-modal form').submit();
+        }
+    </script>
+}
+
+<div class="uk-card-body uk-position-top uk-margin-top ">
+
+    <div id="content-wrapper">
+        <div>
+            <div class="uk-grid-small uk-child-width-auto" uk-grid>
+                <div>
+                    <button class="uk-button uk-button-primary uk-button-small uk-border-rounded" data-uk-toggle="#create-modal">افزودن جدید</button>
+                </div>
+            </div>
+        </div>
+        <div id="append">
+            <div class="uk-overflow-auto uk-margin-small-top">
+                <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+                    <thead>
+                        <tr>
+                            <th>@Html.DisplayNameFor(a => a.Title)</th>
+                            <th width="50">ویرایش</th>
+                            <th width="50">حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="uk-text-center sm">
+                                <td>@item.Title</td>
+                                <td><button class="uk-button uk-button-primary uk-button-small" onclick="editItem(@item.Id)"><span data-uk-icon="pencil"></span></button></td>
+                                <td><button class="uk-button uk-button-secondary uk-button-small" onclick="removePrompt(@item.Id)"><span data-uk-icon="trash"></span></button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Modals{
+    <partial name="~/Views/Admin/Create/ApplicantStatus.cshtml" model="@new Hanyco.Coop.Data.ApplicantStatus()" />
+    <div id="edit-modal" uk-modal="bg-close: false"></div>
+    <div id="delete-modal" class="uk-flex-top" uk-modal>
+        <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+            <form id="delete-form" asp-action="DeleteApplicantStatus" method="post">
+                <input type="hidden" name="id" />
+            </form>
+            <h3>آیا از حذف این مورد اطمینان دارید؟</h3>
+            <p class="uk-text-danger uk-text-bold">هشدار! این عملیات قابل بازگشت نیست</p>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary uk-border-rounded" onclick="submitDelete()" type="button">بلی</button>
+                <button class="uk-button uk-button-secondary uk-border-rounded uk-modal-close" type="button">خیر</button>
+            </div>
+        </div>
+    </div>
+}

@@ -13,6 +13,7 @@ namespace Hanyco.Coop.Data
         [StringLength(32, ErrorMessage = "{0} حداکثر می تواند {1} باشد.")]
         public string Title { get; set; }
         public bool IsSystemic { get; set; }
+        public bool IsDisabled { get; set; }
 
         public ICollection<ApplicantInfo> Applicants { get; set; }
     }

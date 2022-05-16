@@ -9,7 +9,7 @@
     }
 
         .pagination > li > a {
-            color: #ffa200
+            color: #761d1b
         }
 
         .pagination > li > a,
@@ -21,7 +21,7 @@
             line-height: 1.428571429;
             text-decoration: none;
             background-color: #fff;
-            border: 1px solid #ffa200;
+            border: 1px solid #761d1b;
         }
 
         .pagination > li:first-child > a,
@@ -45,8 +45,8 @@
         z-index: 2;
         color: #f1f1f1;
         cursor: default;
-        background-color: #ffa200;
-        border-color: #ffa200;
+        background-color: #761d1b;
+        border-color: #761d1b;
     }
 
     .pagination > .disabled > span,
@@ -107,7 +107,7 @@
             display: inline-block;
             padding: 5px 14px;
             background-color: #ffffff;
-            border: 1px solid #ffa200;
+            border: 1px solid #761d1b;
             border-radius: 15px;
         }
 

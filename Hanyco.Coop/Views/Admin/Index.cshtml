@@ -13,6 +13,7 @@
     var status = (int)ViewData["Status"];
 
     var statusList = (List<Hanyco.Coop.Data.ApplicantStatus>)ViewData["StatusList"];
+    var searchFilter = (AdminPageSearchModel)ViewData["SearchFilter"];
 
 }
 
@@ -68,6 +69,7 @@
 
             });
         });
+
         function showOpration(applicantId) {
             let opModalStr = '#op-modal';
             $.ajax({
@@ -79,10 +81,14 @@
                     $('#preloader').fadeIn();
                 },
                 success: function (r) {
-
-                    $(`${opModalStr} pre`).text(r.Note);
-                    $(`${opModalStr} .uk-modal-body .uk-text-center`).text(r.Date);
-                    $(`${opModalStr} form select`).val(r.Id);
+                    if ($.trim(r.note) == '') {
+                        $(`${opModalStr} .pre`).css('display', 'none');
+                    } else {
+                        $(`${opModalStr} .pre`).css('display', 'block');
+                        $(`${opModalStr} pre`).text(r.note);
+                    }
+                    $(`${opModalStr} .uk-modal-body .uk-text-center`).text(r.date);
+                    $(`${opModalStr} form select`).val(r.id);
                     $('#op-modal input[name=applicantId]').val(applicantId);
                 },
                 error: function (e) {
@@ -98,7 +104,8 @@
         function submitDateFilter() {
             let value = fixNumbers($('.date-picker').val()),
                 data = $('#search-modal form').serialize();
-            data += '&'
+            data += '&DateLimit=' + value;
+
             if (value != initialDateVal) {
                 $.ajax({
                     type: 'POST',
@@ -123,6 +130,36 @@
             return false;
         }
 
+        function submitOpration() {
+            if ($('#op-modal select[name=opType]').val() === null) {
+                uiAlert('لطفا یک وضعیت انتخاب کنید.', 'danger');
+                return false;
+            }
+
+            $.ajax({
+                type: 'POST',
+                url: '/Admin/SaveApplicantStatusOpration',
+                data: $('#op-modal form').serialize(),
+                dataType: 'json',
+                beforeSend: function () {
+                    $('#preloader').fadeIn();
+                },
+                success: function (r) {
+                    $(`#tr-${$('#op-modal input[name=applicantId]').val()} td:nth-child(10)`)
+                        .text($('#op-modal select[name=opType] option:selected').text());
+
+                    uiAlert(r.message, r.status);
+                    UIkit.modal('#op-modal').hide();
+                },
+                error: function (e) {
+                    uiAlert(e.responseText, 'danger');
+                },
+                complete: function () {
+                    $('#preloader').fadeOut();
+                }
+            });
+        }
+
         function remove(id) {
             $('#delete-modal input').val(id);
             UIkit.modal('#delete-modal').show();
@@ -130,23 +167,6 @@
 
         function submitDelete() {
             $('#delete-form').submit();
-        }
-
-        function archive(id) {
-            $('#archive-modal input').val(id);
-            UIkit.modal('#archive-modal').show();
-        }
-
-        function submitArchive() {
-            $('#archive-form').submit();
-        }
-        function unArchive(id) {
-            $('#unArchive-modal input').val(id);
-            UIkit.modal('#unArchive-modal').show();
-        }
-
-        function submitUnArchive() {
-            $('#unArchive-form').submit();
         }
 
         function getdate() {
@@ -182,9 +202,11 @@
 
             var status = $(".uk-tab > .uk-active > a").data("status");
 
-            var key = $('#search-modal input[name=key]').val();
+            var key = $('#search-modal input[name=Key]').val();
             if ($.trim(key) != '') {
-                var data = $('#search-modal form').serialize();
+                let value = fixNumbers($('.date-picker').val()),
+                    data = $('#search-modal form').serialize();
+                data += '&DateLimit=' + value;
 
                 $.ajax({
                     type: 'POST',
@@ -221,6 +243,7 @@
                 },
                 success: function (r) {
                     $("#append").html(r);
+                    UIkit.modal('#search-modal').hide();
                 },
                 complete: function () {
                     $('#preloader').fadeOut();
@@ -239,8 +262,6 @@
     </script>
 }
 <div class="uk-card-body uk-position-top uk-margin-top ">
-
-
     <div id="content-wrapper">
         <div>
             <div class="uk-grid-small uk-child-width-auto" uk-grid>
@@ -256,7 +277,19 @@
                 <div>
                     <div class="uk-grid-collapse" uk-grid>
                         <div class="uk-width-expand">
-                            <input class="uk-input uk-form-small uk-border-rounded date-picker" dir="ltr" value="@(new PersianDateTime(DateTime.Now.AddMonths(-6)).ToString("yyyy/MM/dd"))" />
+                            @{
+                                var initialValue = new PersianDateTime(DateTime.Now.AddMonths(-6)).ToString("yyyy/MM/dd");
+
+                                if (searchFilter != null)
+                                {
+                                    var dateLimitArr = searchFilter.DateLimit.Split('/');
+                                    int year = Convert.ToInt32(dateLimitArr[0]);
+                                    int month = Convert.ToInt32(dateLimitArr[1]);
+                                    int day = Convert.ToInt32(dateLimitArr[2]);
+                                    initialValue = new PersianDateTime(year, month, day).ToString("yyyy/MM/dd");
+                                }
+                            }
+                            <input class="uk-input uk-form-small uk-border-rounded date-picker" dir="ltr" value="@initialValue" />
                         </div>
                         <div class="uk-width-auto">
                             <button class="uk-button uk-button-primary uk-border-rounded uk-button-small" onclick="submitDateFilter()"><span data-uk-icon="search"></span></button>
@@ -296,6 +329,7 @@
                             <th width="50">مشاهده</th>
                             <th width="50">ویرایش</th>
                             <th width="50">وضعیت</th>
+                            <th width="50">حذف</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -310,7 +344,7 @@
                                 ped = new PersianDateTime(applicantInfo.LastEdit);
 
 
-                            <tr class="uk-text-center sm">
+                            <tr class="uk-text-center sm" id="@(hasApplication ? $"tr-{applicantInfo.Id}" : item.Id)">
                                 <td>
                                     @i
                                 </td>
@@ -389,7 +423,15 @@
                                 }
                                 else
                                 {
-                                    <td><button class="uk-button uk-button-default uk-button-small"><span data-uk-icon="album"></span></button></td>
+                                    <td><button class="uk-button uk-button-default uk-button-small" disabled><span data-uk-icon="album"></span></button></td>
+                                }
+                                @if (!item.PhoneNumberConfirmed || !(hasApplication && (applicantInfo.IsCompleted)))
+                                {
+                                    <td><button class="uk-button uk-button-primary uk-button-small" onclick="remove('@item.Id')"><span data-uk-icon="trash"></span></button></td>
+                                }
+                                else
+                                {
+                                    <td><button class="uk-button uk-button-default uk-button-small" disabled><span data-uk-icon="trash"></span></button></td>
                                 }
                             </tr>
                             i++;
@@ -404,86 +446,13 @@
                 </div>
             }
         </div>
-        @if (ViewBag.key != null)
+        @if (searchFilter != null)
         {
 
             <div class="uk-text-center uk-margin-small-top resetSearch">
                 <a onclick="resetSearch()" class="uk-button uk-button-text">ریست کردن نتایج</a>
             </div>
         }
-    </div>
-</div>
-
-<div id="op-modal" uk-modal>
-    <div class="uk-modal-dialog draggable">
-        <div class="uk-modal-header uk-light">
-            <h4>عملیات کاربر</h4>
-        </div>
-        <div class="uk-modal-body">
-            <div class="uk-text-center"></div>
-            <pre></pre>
-
-            <form class="uk-grid-small uk-child-width-1-1" autocomplete="off" uk-grid>
-                <div>
-                    <label class="uk-form-label">نوع عملیات</label>
-                    <select name="searchBy" class="uk-select uk-border-rounded">
-                        @foreach (var item in statusList)
-                        {
-                            <option value="@item.Id">@item.Title</option>
-                        }
-                    </select>
-                </div>
-
-                <div>
-                    <label class="uk-form-label">یادداشت / توضیحات</label>
-                    <textarea class="uk-textarea uk-border-rounded" name="note" rows="2"></textarea>
-
-                    <input type="hidden" value="" name="applicantId" />
-                </div>
-            </form>
-        </div>
-        <div class="uk-modal-footer uk-text-center">
-            <button class="uk-button uk-button-secondary uk-button-small uk-border-rounded" onclick="">ثبت</button>
-            <button class="uk-button uk-button-danger uk-button-small uk-border-rounded uk-modal-close" type="button">انصراف</button>
-        </div>
-    </div>
-</div>
-
-<div id="search-modal" uk-modal>
-    <div class="uk-modal-dialog draggable">
-        <div class="uk-modal-header uk-light">
-            <h4>جستجوی کاربر</h4>
-        </div>
-        <div class="uk-modal-body">
-            <form class="uk-grid-small uk-child-width-1-1" uk-grid>
-                <div>
-                    <label class="uk-form-label">جستجو بر اساس</label>
-                    <select name="searchBy" class="uk-select uk-border-rounded">
-                        <option value="Mobile" selected="selected">شماره تلفن همراه</option>
-                        <option value="Name">نام و نام خانوادگی</option>
-                        <option value="NationalId">کد ملی</option>
-                        <option value="Skill">مهارت</option>
-                        <option value="FieldOfStudyId">رشته تحصیلی</option>
-                        <option value="AcademicOrientationId">گرایش تحصیلی</option>
-                        <option value="WorkExperiance">تجربه کاری</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="uk-form-label">کلید جستجو</label>
-                    <input class="uk-input uk-border-rounded" name="key" />
-                    <input type="hidden" value="@status" name="status" />
-                </div>
-
-                <div class="uk-text-center">
-                    <a onclick="resetSearch()" class="uk-button uk-button-text">ریست کردن نتایج</a>
-                </div>
-            </form>
-        </div>
-        <div class="uk-modal-footer uk-text-center">
-            <button class="uk-button uk-button-secondary uk-button-small uk-border-rounded" onclick="filter()">جستجو</button>
-            <button class="uk-button uk-button-danger uk-button-small uk-border-rounded uk-modal-close" type="button">بازگشت</button>
-        </div>
     </div>
 </div>
 
@@ -505,30 +474,104 @@
     </div>
 
 
-    <div id="archive-modal" class="uk-flex-top" uk-modal>
-        <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
-            <form id="archive-form" asp-action="ArchiveApplicant" method="post">
-                <input type="hidden" name="userId" />
-            </form>
-            <h3>آیا از آرشیو شدن این مورد اطمینان دارید؟</h3>
+    <div id="op-modal" uk-modal>
+        <div class="uk-modal-dialog draggable">
+            <div class="uk-modal-header uk-light">
+                <h4>عملیات کاربر</h4>
+            </div>
+            <div class="uk-modal-body">
+                <div class="uk-text-center"></div>
+                <div class="pre">
+                    <label class="uk-form-label">یادداشت پیشین</label>
+                    <pre class="uk-margin-remove"></pre>
+                    <hr />
+                </div>
+
+                <form class="uk-grid-small uk-child-width-1-1" autocomplete="off" uk-grid>
+                    <div>
+                        <label class="uk-form-label">نوع عملیات</label>
+                        <select name="opType" class="uk-select uk-border-rounded">
+                            @foreach (var item in statusList)
+                            {
+                                <option value="@item.Id">@item.Title</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="uk-form-label">یادداشت / توضیحات</label>
+                        <textarea class="uk-textarea uk-border-rounded" name="note" rows="2"></textarea>
+
+                        <input type="hidden" value="" name="applicantId" />
+                    </div>
+                </form>
+            </div>
             <div class="uk-modal-footer uk-text-center">
-                <button class="uk-button uk-button-primary uk-border-rounded" onclick="submitArchive()" type="button">بلی</button>
-                <button class="uk-button uk-button-secondary uk-border-rounded uk-modal-close" type="button">خیر</button>
+                <button class="uk-button uk-button-secondary uk-button-small uk-border-rounded" onclick="submitOpration()">ثبت</button>
+                <button class="uk-button uk-button-danger uk-button-small uk-border-rounded uk-modal-close" type="button">انصراف</button>
             </div>
         </div>
     </div>
 
-    <div id="unArchive-modal" class="uk-flex-top" uk-modal>
-        <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
-            <form id="unArchive-form" asp-action="UnArchiveApplicant" method="post">
-                <input type="hidden" name="userId" />
-            </form>
-            <h3>آیا از خارج کردن از آرشیو شدن این مورد اطمینان دارید؟</h3>
+    <div id="search-modal" uk-modal>
+        <div class="uk-modal-dialog draggable">
+            <div class="uk-modal-header uk-light">
+                <h4>جستجوی کاربر</h4>
+            </div>
+            <div class="uk-modal-body">
+                <form class="uk-grid-small uk-child-width-1-1" uk-grid>
+                    @if (searchFilter == null)
+                    {
+                        <div>
+                            <label class="uk-form-label">جستجو بر اساس</label>
+                            <select name="SearchBy" class="uk-select uk-border-rounded">
+                                <option value="Mobile" selected="selected">شماره تلفن همراه</option>
+                                <option value="Name">نام و نام خانوادگی</option>
+                                <option value="NationalId">کد ملی</option>
+                                <option value="Skill">مهارت</option>
+                                <option value="FieldOfStudyId">رشته تحصیلی</option>
+                                <option value="AcademicOrientationId">گرایش تحصیلی</option>
+                                <option value="WorkExperiance">تجربه کاری</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="uk-form-label">کلید جستجو</label>
+                            <input class="uk-input uk-border-rounded" name="Key" />
+                            <input type="hidden" value="@status" name="status" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div>
+                            <label class="uk-form-label">جستجو بر اساس</label>
+                            <select name="SearchBy" class="uk-select uk-border-rounded">
+                                <!option value="Mobile" @if (searchFilter.SearchBy == "Mobile") { <text> selected="selected" </text> }>شماره تلفن همراه</!option>
+                                <!option value="Name" @if (searchFilter.SearchBy == "Name") { <text> selected="selected" </text> }>نام و نام خانوادگی</!option>
+                                <!option value="NationalId" @if (searchFilter.SearchBy == "NationalId") { <text> selected="selected" </text> }>کد ملی</!option>
+                                <!option value="Skill" @if (searchFilter.SearchBy == "Skill") { <text> selected="selected" </text> }>مهارت</!option>
+                                <!option value="FieldOfStudyId" @if (searchFilter.SearchBy == "FieldOfStudyId") { <text> selected="selected" </text> }>رشته تحصیلی</!option>
+                                <!option value="AcademicOrientationId" @if (searchFilter.SearchBy == "AcademicOrientationId") { <text> selected="selected" </text> }>گرایش تحصیلی</!option>
+                                <!option value="WorkExperiance" @if (searchFilter.SearchBy == "WorkExperiance") { <text> selected="selected" </text> }>تجربه کاری</!option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="uk-form-label">کلید جستجو</label>
+                            <input class="uk-input uk-border-rounded" name="Key" value="@searchFilter.Key" />
+                            <input type="hidden" value="@status" name="status" />
+                        </div>
+                    }
+
+                    <div class="uk-text-center">
+                        <a onclick="resetSearch()" class="uk-button uk-button-text">ریست کردن نتایج</a>
+                    </div>
+                </form>
+            </div>
             <div class="uk-modal-footer uk-text-center">
-                <button class="uk-button uk-button-primary uk-border-rounded" onclick="submitUnArchive()" type="button">بلی</button>
-                <button class="uk-button uk-button-secondary uk-border-rounded uk-modal-close" type="button">خیر</button>
+                <button class="uk-button uk-button-secondary uk-button-small uk-border-rounded" onclick="filter()">جستجو</button>
+                <button class="uk-button uk-button-danger uk-button-small uk-border-rounded uk-modal-close" type="button">بازگشت</button>
             </div>
         </div>
     </div>
-
 }

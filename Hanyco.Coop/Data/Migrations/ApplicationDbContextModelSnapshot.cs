@@ -250,6 +250,9 @@ namespace Hanyco.Coop.Data.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<bool>("IsDisabled")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsSystemic")
                         .HasColumnType("bit");
 
@@ -266,18 +269,21 @@ namespace Hanyco.Coop.Data.Migrations
                         new
                         {
                             Id = 1,
+                            IsDisabled = false,
                             IsSystemic = true,
                             Title = "استخدام نشده"
                         },
                         new
                         {
                             Id = 2,
+                            IsDisabled = false,
                             IsSystemic = true,
                             Title = "آرشیو"
                         },
                         new
                         {
                             Id = 3,
+                            IsDisabled = false,
                             IsSystemic = true,
                             Title = "استخدام شده"
                         });

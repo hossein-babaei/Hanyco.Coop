@@ -11,6 +11,7 @@
         i = (Model.PageSize * p) - (Model.PageSize - 1);
     }
     var status = (int)ViewData["Status"];
+    var searchFilter = (AdminPageSearchModel)ViewData["SearchFilter"];
 }
 
 @if (Model.Any())
@@ -34,6 +35,7 @@
                     <th width="50">مشاهده</th>
                     <th width="50">ویرایش</th>
                     <th width="50">وضعیت</th>
+                    <th width="50">حذف</th>
                 </tr>
             </thead>
             <tbody>
@@ -48,7 +50,7 @@
                         ped = new PersianDateTime(applicantInfo.LastEdit);
 
 
-                    <tr class="uk-text-center sm">
+                    <tr class="uk-text-center sm" id="@(hasApplication ? $"tr-{applicantInfo.Id}" : item.Id)">
                         <td>
                             @i
                         </td>
@@ -127,7 +129,15 @@
                         }
                         else
                         {
-                            <td><button class="uk-button uk-button-default uk-button-small"><span data-uk-icon="album"></span></button></td>
+                            <td><button class="uk-button uk-button-default uk-button-small" disabled><span data-uk-icon="album"></span></button></td>
+                        }
+                        @if (!item.PhoneNumberConfirmed || !(hasApplication && (applicantInfo.IsCompleted)))
+                        {
+                            <td><button class="uk-button uk-button-primary uk-button-small" onclick="remove('@item.Id')"><span data-uk-icon="trash"></span></button></td>
+                        }
+                        else
+                        {
+                            <td><button class="uk-button uk-button-default uk-button-small" disabled><span data-uk-icon="trash"></span></button></td>
                         }
                     </tr>
                     i++;
@@ -138,7 +148,14 @@
     @if (Model.PageCount > 1)
     {
         <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
-            @Html.PagedListPager(Model, page => Url.Action("SearchUsers", new { p = page, status = (int)ViewData["Status"], searchBy = ViewBag.searchBy, key = ViewBag.key }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "#preloader", OnSuccess = "goUp" }))
+            @Html.PagedListPager(Model, page => Url.Action("SearchUsers", new
+        {
+           p = page,
+                Status = (int)ViewData["Status"],
+                SearchBy = searchFilter.SearchBy,
+                Key = searchFilter.Key,
+                DateLimit = searchFilter.DateLimit
+       }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "#preloader", OnSuccess = "goUp" }))
         </div>
     }
 
