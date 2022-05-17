@@ -566,7 +566,8 @@ namespace Hanyco.Coop.Controllers
                     District = c.District,
                     Street = c.Street,
                     Number = c.Number,
-                    ZipCode = c.ZipCode
+                    ZipCode = c.ZipCode,
+                    ApplicantStatusId = 1
                 };
 
                 if (avatar != null)

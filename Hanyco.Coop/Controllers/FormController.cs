@@ -273,7 +273,8 @@ namespace Hanyco.Coop.Controllers
                     District = s.District,
                     Street = s.Street,
                     Number = s.Number,
-                    ZipCode = s.ZipCode
+                    ZipCode = s.ZipCode,
+                    ApplicantStatusId = 1
                 };
 
                 if (user.PersonnelImage != null && user.PersonnelImage.Remove(user.PersonnelImage.Length - 4, 4) != applicantInfo.NationalCode)
