@@ -42,7 +42,12 @@
             };
 
         let initialDateVal = $('.date-picker').val();
+
         $(document).ready(function () {
+            if (window.location.href.indexOf('resetFilter') > -1) {
+                history.pushState('', document.title, window.location.pathname);
+            }
+
             $('.date-picker').persianDatepicker({
                 initialValue: true,
                 initialValueType: 'persian',
@@ -116,6 +121,7 @@
                         $('#preloader').fadeIn();
                     },
                     success: function (r) {
+                        $('.resetSearch').remove();
                         $('#append').html(r);
                         UIkit.modal('#search-modal').hide();
                     },
@@ -217,6 +223,7 @@
                         $('#preloader').fadeIn();
                     },
                     success: function (r) {
+                        $('.resetSearch').remove();
                         $('#append').html(r);
                         UIkit.modal('#search-modal').hide();
                     },
@@ -231,25 +238,7 @@
                 uiAlert('لطفا کلید جستجو را وارد نمائید.', 'danger');
             }
         }
-        function resetSearch() {
 
-            $.ajax({
-                type: 'POST',
-                url: '/Admin/Index',
-                data: { 'resetFilter': true, 'status': @status },
-               dataType: 'html',
-                beforeSend: function () {
-                    $('#preloader').fadeIn();
-                },
-                success: function (r) {
-                    $("#append").html(r);
-                    UIkit.modal('#search-modal').hide();
-                },
-                complete: function () {
-                    $('#preloader').fadeOut();
-                }
-            });
-        }
         $(".draggable").draggable({
             handle: ".uk-modal-header",
             cursor: "move"
@@ -300,12 +289,12 @@
         </div>
         <ul class="uk-tab">
             <li class="@(status == 0 ? "uk-active" : "")">
-                <a asp-action="index" asp-route-p="1" asp-route-status="0" data-status="0">تمامی</a>
+                <a asp-action="index" asp-route-p="1" asp-route-status="0" asp-route-tabChanged="true" data-status="0">تمامی</a>
             </li>
             @foreach (var item in statusList)
             {
                 <li class="@(status == item.Id ? "uk-active" : "")">
-                    <a asp-action="index" asp-route-p="1" asp-route-status="@item.Id" data-status="@item.Id">@item.Title</a>
+                    <a asp-action="index" asp-route-p="1" asp-route-status="@item.Id" asp-route-tabChanged="true" data-status="@item.Id">@item.Title</a>
                 </li>
             }
         </ul>
@@ -450,7 +439,7 @@
         {
 
             <div class="uk-text-center uk-margin-small-top resetSearch">
-                <a onclick="resetSearch()" class="uk-button uk-button-text">ریست کردن نتایج</a>
+                <a asp-action="Index" asp-route-resetFilter="true" class="uk-button uk-button-text">ریست کردن نتایج</a>
             </div>
         }
     </div>
@@ -564,7 +553,7 @@
                     }
 
                     <div class="uk-text-center">
-                        <a onclick="resetSearch()" class="uk-button uk-button-text">ریست کردن نتایج</a>
+                        <a asp-action="Index" asp-route-resetFilter="true" class="uk-button uk-button-text">ریست کردن نتایج</a>
                     </div>
                 </form>
             </div>

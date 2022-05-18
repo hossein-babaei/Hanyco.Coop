@@ -148,14 +148,22 @@
     @if (Model.PageCount > 1)
     {
         <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
-            @Html.PagedListPager(Model, page => Url.Action("SearchUsers", new
+            @if (searchFilter == null)
+            {
+                @Html.PagedListPager(Model, page => Url.Action("Index", new { p = page, status = (int)ViewData["Status"] }))
+            }
+            else
+            {
+                @Html.PagedListPager(Model, page => Url.Action("SearchUsers", new
         {
            p = page,
                 Status = (int)ViewData["Status"],
                 SearchBy = searchFilter.SearchBy,
                 Key = searchFilter.Key,
                 DateLimit = searchFilter.DateLimit
-       }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "#preloader", OnSuccess = "goUp" }))
+        }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "#preloader", OnSuccess = "goUp" }))
+            }
+
         </div>
     }
 
@@ -172,11 +180,11 @@ else
         </div>
     </div>
 }
-@if (ViewBag.key != null)
+@if (searchFilter != null)
 {
     <div>
         <div class="uk-text-center uk-margin-small-top resetSearch">
-            <a onclick="resetSearch()" class="uk-button uk-button-text">ریست کردن نتایج</a>
+            <a asp-action="Index" asp-route-resetFilter="true" class="uk-button uk-button-text">ریست کردن نتایج</a>
         </div>
     </div>
 }

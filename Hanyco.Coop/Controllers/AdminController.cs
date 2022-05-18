@@ -35,10 +35,9 @@ namespace Hanyco.Coop.Controllers
             _memoryCache = memoryCache;
         }
 
-        public async Task<IActionResult> Index(int p = 1, bool resetFilter = false, int status = 0)
+        public async Task<IActionResult> Index(int p = 1, bool resetFilter = false, bool tabChanged = false, int status = 0)
         {
             ViewData["StatusList"] = await db.ApplicantStatus.AsNoTracking().Where(a => !a.IsDisabled).OrderByDescending(a => a.IsSystemic).ThenBy(a => a.Id).ToListAsync();
-            ViewData["Status"] = status;
 
             if (_memoryCache.TryGetValue($"{User.Identity.Name}-SearchFilter", out AdminPageSearchModel searchFilter))
             {
@@ -59,14 +58,19 @@ namespace Hanyco.Coop.Controllers
                 int month = Convert.ToInt32(dateLimitArr[1]);
                 int day = Convert.ToInt32(dateLimitArr[2]);
 
+                if (tabChanged && status != searchFilter.Status)
+                    searchFilter.Status = status;
+
+                ViewData["Status"] = searchFilter.Status;
                 var data = await SearchingApplication(admins, searchFilter.SearchBy, searchFilter.Key, p, searchFilter.Status, new PersianDateTime(year, month, day).ToDateTime());
 
                 return View(data);
             }
             else
             {
+                ViewData["Status"] = status;
                 var data = await SearchingApplication(admins, "", "", p, status, null); //await db.ApplicationUser.Where(a => !admins.Select(ad => ad.Id).Contains(a.Id)).Include(a => a.ApplicantInfo).OrderByDescending(a => a.RegisterDate).ToPagedListAsync(p, 25);
-                if (Request.IsAjaxRequest())
+                if (Request.IsAjaxRequest() && !resetFilter)
                     return PartialView("_SearchUsers", data);
                 else
                     return View(data);
@@ -81,7 +85,7 @@ namespace Hanyco.Coop.Controllers
             var key = "";
             var searchFilter = _memoryCache.Get<AdminPageSearchModel>($"{User.Identity.Name}-SearchFilter");
 
-            if (searchFilter.SearchBy != null)
+            if (searchFilter != null)
             {
                 searchBy = searchFilter.SearchBy;
                 key = searchFilter.Key;
@@ -176,7 +180,7 @@ namespace Hanyco.Coop.Controllers
             int month = Convert.ToInt32(dateLimitArr[1]);
             int day = Convert.ToInt32(dateLimitArr[2]);
 
-            if ((year < 1400 || year > 1420) || (month < 1 || month > 12) || (day < 1 || day > 31))
+            if ((year < 1300 || year > 1420) || (month < 1 || month > 12) || (day < 1 || day > 31))
             {
                 TempData["msg"] = "تاریخ وارد شده معتبر نمی باشد. تاریخ معتبر: yyyy/mm/dd |danger";
                 return Redirect(Request.Headers["Referer"].ToString());
@@ -231,7 +235,8 @@ namespace Hanyco.Coop.Controllers
                     _ => data.Where(a => true)
                 };
 
-            data = data.Where(a => status == 0 || a.ApplicantInfo.ApplicantStatusId == status);
+            if (status != 0)
+                data = data.Where(a => a.ApplicantInfo.ApplicantStatusId == status);
 
             return await data.OrderByDescending(a => a.RegisterDate).ToPagedListAsync(p, 10);
         }
