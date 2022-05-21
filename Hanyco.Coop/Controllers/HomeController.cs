@@ -136,69 +136,69 @@ namespace Hanyco.Coop.Controllers
             //var recaptcha = await _recaptcha.Validate(Request);
             //if (recaptcha.success)
             //{
-                if (ModelState.IsValid)
+            if (ModelState.IsValid)
+            {
+                Input.PhoneNumber = Input.PhoneNumber.Trim().PersianToEnglish();
+
+                if (await _userManager.Users.AnyAsync(a => a.PhoneNumber.Equals(Input.PhoneNumber)))
                 {
-                    Input.PhoneNumber = Input.PhoneNumber.Trim().PersianToEnglish();
+                    TempData["msg"] = "شماره تلفن همراه وارد شده تکراری می باشد.|danger";
+                    return View();
+                }
 
-                    if (await _userManager.Users.AnyAsync(a => a.PhoneNumber.Equals(Input.PhoneNumber)))
+                var user = new ApplicationUser
+                {
+                    UserName = Input.PhoneNumber,
+                    RegisterDate = DateTime.Now,
+                    PhoneNumber = Input.PhoneNumber,
+                    IsBlocked = false
+                };
+
+                Input.Password = Input.Password.Trim().PersianToEnglish();
+                Input.ConfirmPassword = Input.ConfirmPassword.Trim().PersianToEnglish();
+                var result = await _userManager.CreateAsync(user, Input.Password);
+                if (result.Succeeded)
+                {
+                    var code = await _userManager.GenerateChangePhoneNumberTokenAsync(user, Input.PhoneNumber);
+
+                    var token = new Token().GetToken(ConfigurationManager.AppSetting["Sms:Key"], ConfigurationManager.AppSetting["Sms:Secret"]);
+                    var ultraFastSend = new UltraFastSend()
                     {
-                        ModelState.AddModelError(string.Empty, "شماره تلفن همراه وارد شده تکراری می باشد.");
-                        return View();
-                    }
-
-                    var user = new ApplicationUser
-                    {
-                        UserName = Input.PhoneNumber,
-                        RegisterDate = DateTime.Now,
-                        PhoneNumber = Input.PhoneNumber,
-                        IsBlocked = false
-                    };
-
-                    Input.Password = Input.Password.Trim().PersianToEnglish();
-                    Input.ConfirmPassword = Input.ConfirmPassword.Trim().PersianToEnglish();
-                    var result = await _userManager.CreateAsync(user, Input.Password);
-                    if (result.Succeeded)
-                    {
-                        var code = await _userManager.GenerateChangePhoneNumberTokenAsync(user, Input.PhoneNumber);
-
-                        var token = new Token().GetToken(ConfigurationManager.AppSetting["Sms:Key"], ConfigurationManager.AppSetting["Sms:Secret"]);
-                        var ultraFastSend = new UltraFastSend()
-                        {
-                            Mobile = Convert.ToInt64(Input.PhoneNumber),
-                            TemplateId = Convert.ToInt32(ConfigurationManager.AppSetting["Sms:VerificationCodeTemplateId"]),
-                            ParameterArray = new List<UltraFastParameters>()
+                        Mobile = Convert.ToInt64(Input.PhoneNumber),
+                        TemplateId = Convert.ToInt32(ConfigurationManager.AppSetting["Sms:VerificationCodeTemplateId"]),
+                        ParameterArray = new List<UltraFastParameters>()
                             {
                                 new UltraFastParameters()
                                 {
                                     Parameter = "Code", ParameterValue = code
                                 }
                             }.ToArray()
-                        };
-                        var ultraFastSendRespone = new UltraFast().Send(token, ultraFastSend);
-                        if (ultraFastSendRespone.IsSuccessful)
-                        {
-                            _memoryCache.Set("PhoneNumber", user.UserName, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
-                            return RedirectToAction(nameof(ConfirmPhoneNumber));
-                        }
-                        else
-                        {
-                            TempData["msg"] = $"{ultraFastSendRespone.Message} |danger";
-                            return RedirectToAction(nameof(SendNewCode), new { phoneNumber = user.PhoneNumber });
-                        }
-                    }
-                    foreach (var error in result.Errors)
+                    };
+                    var ultraFastSendRespone = new UltraFast().Send(token, ultraFastSend);
+                    if (ultraFastSendRespone.IsSuccessful)
                     {
-                        if (error.Code.Equals("PasswordRequiresLower"))
-                        {
-                            error.Description = "کلمه عبور باید حاوی یک حرف انگلیسی کوچک باشد ('a'-'z')";
-                        }
-                        if (error.Code.Equals("PasswordRequiresDigit"))
-                        {
-                            error.Description = "کلمه عبور باید حاوی یک عدد باشد ('0'-'9')";
-                        }
-                        ModelState.AddModelError(string.Empty, error.Description);
+                        _memoryCache.Set("PhoneNumber", user.UserName, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
+                        return RedirectToAction(nameof(ConfirmPhoneNumber));
+                    }
+                    else
+                    {
+                        TempData["msg"] = $"{ultraFastSendRespone.Message} |danger";
+                        return RedirectToAction(nameof(SendNewCode), new { phoneNumber = user.PhoneNumber });
                     }
                 }
+                foreach (var error in result.Errors)
+                {
+                    if (error.Code.Equals("PasswordRequiresLower"))
+                    {
+                        error.Description = "کلمه عبور باید حاوی یک حرف انگلیسی کوچک باشد ('a'-'z')";
+                    }
+                    if (error.Code.Equals("PasswordRequiresDigit"))
+                    {
+                        error.Description = "کلمه عبور باید حاوی یک عدد باشد ('0'-'9')";
+                    }
+                    TempData["msg"] = $"{error.Description}|danger";
+                }
+            }
             //}
 
             // If we got this far, something failed, redisplay form
